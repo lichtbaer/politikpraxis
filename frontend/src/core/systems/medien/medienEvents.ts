@@ -30,10 +30,19 @@ export function applyGesetzMedienAkteureNachBeschluss(
   content: ContentBundle,
 ): GameState {
   if (!featureActive(complexity, 'medien_akteure_3')) return state;
+  return applyAkteurReaktion(state, gesetzMedienReaktionsKey(law), complexity, content);
+}
+
+/**
+ * Ordnet ein Gesetz der progressiven oder konservativen Medienreaktion zu.
+ * Alle Achsen: negativ = progressiv / Umverteilung / Gemeinschaft (siehe POL_LABELS in core/ideologie.ts).
+ * Vorher ging die Gesellschafts-Achse mit falschem Vorzeichen ein: Sicherheits- und
+ * Migrationsgesetze galten als „progressiv“, Klimaschutz als „konservativ“.
+ */
+export function gesetzMedienReaktionsKey(law: Law): ReaktionsKey {
   const g = getGesetzIdeologie(law);
-  const tendenz = g.gesellschaft - g.staat - g.wirtschaft * 0.35;
-  const key: ReaktionsKey = tendenz > 1 ? 'gesetz_progressiv' : 'gesetz_konservativ';
-  return applyAkteurReaktion(state, key, complexity, content);
+  const tendenz = -g.gesellschaft - g.staat - g.wirtschaft * 0.35;
+  return tendenz > 1 ? 'gesetz_progressiv' : 'gesetz_konservativ';
 }
 
 /** Haushaltskrise-Event: Akteur-Reaktionen */

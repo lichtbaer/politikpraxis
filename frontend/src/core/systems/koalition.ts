@@ -389,7 +389,19 @@ function getPartnerForderung(
   return partner.forderungen?.find(f => f.id === forderungId);
 }
 
-/** Zugeständnis: 0 PK + KPI-Kosten → +15 Beziehung */
+/** PK-Kosten eines Zugeständnisses an den Koalitionspartner */
+export const ZUGESTAENDNIS_PK = 8;
+
+/** Ist die Forderung in dieser Legislatur bereits erfüllt worden? */
+export function istForderungErfuellt(state: GameState, forderungId: string): boolean {
+  return state.koalitionspartner?.erfuellteForderungen?.includes(forderungId) ?? false;
+}
+
+/**
+ * Zugeständnis: ZUGESTAENDNIS_PK + KPI-Kosten → +15 Beziehung.
+ * Jede Forderung ist nur einmal pro Legislatur erfüllbar (vorher: gratis und beliebig
+ * wiederholbar, damit ließ sich ein Koalitionsbruch per Klick-Spam verhindern).
+ */
 export function koalitionsZugestaendnis(
   state: GameState,
   forderungId: string,
@@ -398,11 +410,15 @@ export function koalitionsZugestaendnis(
 ): GameState {
   if (!featureActive(complexity, 'koalitionspartner')) return state;
   if (!state.koalitionspartner) return state;
+  if (istForderungErfuellt(state, forderungId)) return state;
 
   const forderung = getPartnerForderung(content, forderungId, state);
   if (!forderung) return state;
 
-  let next = scheduleEffects(state, {
+  const bezahlt = verbrauchePK(state, ZUGESTAENDNIS_PK);
+  if (!bezahlt) return state;
+
+  let next = scheduleEffects(bezahlt, {
     effekte: forderung.effekte as Record<string, number>,
     lag: 1,
     kurz: `Zugeständnis: ${forderung.label}`,
@@ -414,10 +430,9 @@ export function koalitionsZugestaendnis(
   next = {
     ...next,
     koalitionspartner: {
-      id: kp.id,
+      ...kp,
       beziehung: Math.min(100, kp.beziehung + 15),
-      koalitionsvertragScore: kp.koalitionsvertragScore,
-      schluesselthemenErfuellt: kp.schluesselthemenErfuellt,
+      erfuellteForderungen: [...(kp.erfuellteForderungen ?? []), forderungId],
     },
   };
 
