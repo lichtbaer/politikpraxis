@@ -2252,12 +2252,13 @@
   "auswertung": {
     "achievementUnlockedToast": "🏆 Achievement unlocked: {{title}}",
     "noteHint": "Overall grade from five dimensions (democracy, economy, society, communication, efficiency).",
-    "spielzielHint": "Overall grade combines legislative balance (30%), agenda (35%), and the long-term impact of passed laws (35%). Clearing the election threshold adds a small bonus.",
+    "spielzielHint": "Overall grade combines legislative balance (30%), agenda (35%), and the long-term impact of passed laws (35%). The election result acts as a bonus or penalty: up to +15 points above, up to −15 points below the election threshold.",
     "spielzielPunkte": "{{pts}} out of 100 points",
     "spielzielBilanz": "Balance (30%)",
     "spielzielAgenda": "Agenda (35%)",
     "spielzielUrteil": "Historical verdict (35%)",
     "spielzielWahlbonus": "Election bonus",
+    "spielzielWahlmalus": "Election penalty",
     "spielzielAgendaDetail": "Agenda fulfilled: player {{sE}}/{{sG}}, coalition {{kE}}/{{kG}}",
     "spielzielUrteilDetail": "Historical verdict is based on {{n}} passed laws (content long-term score).",
     "profilHint": "Additional profile breakdown (five dimensions):",
@@ -2504,7 +2505,7 @@
   },
   "kanzlerbilanz": {
     "title": "Chancellor's balance sheet",
-    "subtitle": "Balance, agenda, and long-term verdict feed into the overall grade (election bonus is shown separately in the full report).",
+    "subtitle": "Balance, agenda, and long-term verdict feed into the overall grade (election bonus/penalty is shown separately in the full report).",
     "cardBilanz": "Balance",
     "cardAgenda": "Agenda",
     "cardUrteil": "Verdict",
@@ -2613,7 +2614,7 @@
       },
       "zustimmung": {
         "term": "Approval / Election forecast",
-        "explanation": "How popular your government is. The election forecast influences the election bonus (0–4 points). Victory requires the three-pillar score (legislative balance 30%, agenda 35%, historical verdict 35% + election bonus) to reach ≥ 40 points."
+        "explanation": "How popular your government is. The election result acts as a bonus or penalty: above the election threshold up to +15, below it up to −15 points. Your government wears out over time — the forecast declines over the term unless you counter it. Victory requires the three-pillar score (legislative balance 30%, agenda 35%, historical verdict 35% ± election bonus/penalty) to reach ≥ 40 points."
       },
       "kongruenz": {
         "term": "Congruence",
@@ -2682,7 +2683,7 @@
     "losgehts": "Let's go!",
     "ziel": {
       "title": "Your goal: re-election",
-      "text": "You lead the federal government through 48 months. On the left you see your election forecast — it influences your election bonus (0–4 points). Victory is decided by the three-pillar score: legislative balance (30%), agenda (35%), and historical verdict of passed laws (35%), plus election bonus — ≥ 40 out of 100 points in total. At the entry level, you also need to reach all of your agenda goals."
+      "text": "You lead the federal government through 48 months. On the left you see your election forecast — it declines over the term as your government wears out. An election result above the threshold earns up to +15 points, below it up to −15. Victory is decided by the three-pillar score: legislative balance (30%), agenda (35%), and historical verdict of passed laws (35%), plus or minus the election result — ≥ 40 out of 100 points in total. At the entry level, you also need to reach all of your agenda goals."
     },
     "gesetze": {
       "title": "Introducing laws",
@@ -3186,7 +3187,7 @@
     },
     "wahlprognose": {
       "label": "Election forecast",
-      "text": "Current polling numbers — what percentage would vote for your party. The election forecast influences the election bonus (up to 4 points). The primary victory criterion is the three-pillar score ≥ 40 points — the election threshold alone does not decide the outcome."
+      "text": "Current polling numbers — what percentage would vote for your party. The election result earns up to +15 points above the election threshold and costs up to −15 below it; incumbency fatigue lowers the forecast over time. The primary victory criterion is the three-pillar score ≥ 40 points — the election threshold alone does not decide the outcome."
     }
   },
   "aufmerksamkeit": {

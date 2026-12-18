@@ -31,7 +31,7 @@
 
 ## 8.4 Schwierigkeitsgrade ✓ gelöst
 
-Umgesetzt als Komplexitätsstufen (Section 4) — nicht härtere Werte, sondern mehr aktive Systeme. Wahlhürde steigt leicht (35% → 42%) um die zusätzlichen Werkzeuge zu kompensieren.
+Umgesetzt als Komplexitätsstufen (Section 4) — nicht härtere Werte, sondern mehr aktive Systeme. Wahlhürde steigt leicht (36% → 44%) um die zusätzlichen Werkzeuge zu kompensieren; zusätzlich senkt Amtsabnutzung die Prognose über die Legislatur (siehe [Core Loop](core-loop.md)).
 
 ---
 

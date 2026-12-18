@@ -41,7 +41,7 @@ Das folgende Schema ist eine **inhaltliche Übersicht** (keine vollständige API
 ### Meta & Steuerung
 
 - `month`, `speed`, `speedBeforePause`, `pk`, `view`, `gameOver`, `won`
-- `complexity` (1–4), `electionThreshold` (Wahlhürde, z. B. 35–42)
+- `complexity` (1–4), `electionThreshold` (Wahlhürde, z. B. 36–44)
 - `tickLog`, ggf. `letzterMonatsDiff` (Monatsbilanz für UI)
 
 ### Spieler & Koalition

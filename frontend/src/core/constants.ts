@@ -110,10 +110,22 @@ export const BUNDESTAG_SITZE = 630;
 // --- Wahl / Spielende ---
 /** Wahlhürde in % je Komplexitätsstufe (1 = Einstieg … 4 = Vollständig) */
 export const ELECTION_THRESHOLDS_BY_COMPLEXITY: Record<number, number> = {
-  1: 35,
-  2: 38,
-  3: 40,
-  4: 42,
+  1: 36,
+  2: 42,
+  3: 43,
+  4: 44,
+};
+/**
+ * Amtsabnutzung: Abschlag auf die Wahlprognose in Prozentpunkten, der linear über die
+ * Legislatur von 0 (Monat 0) bis zum hier angegebenen Wert (Monat LEGISLATUR_MONATE) wächst.
+ * Regierungen verlieren mit der Zeit an Zustimmung — wer nichts tut, rutscht unter die Hürde.
+ * Kalibriert mit dem Balance-Report (docs/entwicklung/balance-report.md).
+ */
+export const AMTSABNUTZUNG_MAX_BY_COMPLEXITY: Record<number, number> = {
+  1: 9,
+  2: 17,
+  3: 12,
+  4: 11,
 };
 /** Standard-Wahlhürde in % — Fallback wenn keine Stufe bekannt ist (z. B. alte Spielstände) */
 export const DEFAULT_ELECTION_THRESHOLD = 40;

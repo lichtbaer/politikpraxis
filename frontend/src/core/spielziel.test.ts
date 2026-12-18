@@ -6,6 +6,9 @@ import {
   legislaturMisserfolgGrund,
   agendaPflicht,
   SPIELZIEL_ERFOLG_SCHWELLE,
+  SPIELZIEL_WAHLBONUS_MAX,
+  SPIELZIEL_WAHLMALUS_MAX,
+  SPIELZIEL_WAHL_SPANNE,
 } from './spielziel';
 import type { ContentBundle, GameState } from './types';
 
@@ -41,9 +44,60 @@ function minimalState(over: Partial<GameState> = {}): GameState {
 const emptyContent = { agendaZiele: [], koalitionsZiele: [] } as unknown as ContentBundle;
 
 describe('spielziel', () => {
-  it('berechneWahlbonus: 0 unter Hürde, positiv klar darüber', () => {
-    expect(berechneWahlbonus(39, 40)).toBe(0);
-    expect(berechneWahlbonus(50, 40)).toBeGreaterThan(0);
+  describe('berechneWahlbonus (Wahl als Bonus und Malus)', () => {
+    it('genau auf der Hürde: 0', () => {
+      expect(berechneWahlbonus(40, 40)).toBe(0);
+      expect(Object.is(berechneWahlbonus(40, 40), -0)).toBe(false);
+    });
+
+    it('über der Hürde: positiver Bonus, linear bis zur Spanne', () => {
+      expect(berechneWahlbonus(40 + SPIELZIEL_WAHL_SPANNE / 2, 40)).toBeCloseTo(SPIELZIEL_WAHLBONUS_MAX / 2, 1);
+      expect(berechneWahlbonus(40 + SPIELZIEL_WAHL_SPANNE, 40)).toBe(SPIELZIEL_WAHLBONUS_MAX);
+    });
+
+    it('unter der Hürde: negativer Malus, linear bis zur Spanne', () => {
+      expect(berechneWahlbonus(40 - SPIELZIEL_WAHL_SPANNE / 2, 40)).toBeCloseTo(-SPIELZIEL_WAHLMALUS_MAX / 2, 1);
+      expect(berechneWahlbonus(40 - SPIELZIEL_WAHL_SPANNE, 40)).toBe(-SPIELZIEL_WAHLMALUS_MAX);
+    });
+
+    it('ist auf ±Maximum gedeckelt', () => {
+      expect(berechneWahlbonus(95, 40)).toBe(SPIELZIEL_WAHLBONUS_MAX);
+      expect(berechneWahlbonus(0, 40)).toBe(-SPIELZIEL_WAHLMALUS_MAX);
+    });
+
+    it('ist monoton steigend und symmetrisch um die Hürde', () => {
+      let prev = -Infinity;
+      for (let w = 20; w <= 60; w += 0.5) {
+        const b = berechneWahlbonus(w, 40);
+        expect(b).toBeGreaterThanOrEqual(prev);
+        prev = b;
+      }
+      for (const d of [1, 3, 7, 12]) {
+        expect(berechneWahlbonus(40 + d, 40)).toBeCloseTo(-berechneWahlbonus(40 - d, 40), 5);
+      }
+    });
+
+    it('rundet auf eine Nachkommastelle', () => {
+      const b = berechneWahlbonus(41.23, 40);
+      expect(Math.round(b * 10) / 10).toBe(b);
+    });
+
+    it('ungültige Eingaben ⇒ 0', () => {
+      expect(berechneWahlbonus(Number.NaN, 40)).toBe(0);
+    });
+  });
+
+  it('Malus senkt Gesamtpunkte, Bonus erhöht sie (gedeckelt auf 0–100)', () => {
+    const s = minimalState();
+    const neutral = berechneSpielzielErgebnis(s, emptyContent, 60, 0);
+    const mitBonus = berechneSpielzielErgebnis(s, emptyContent, 60, 10);
+    const mitMalus = berechneSpielzielErgebnis(s, emptyContent, 60, -10);
+    expect(mitBonus.gesamtpunkte).toBeCloseTo(neutral.gesamtpunkte + 10, 5);
+    expect(mitMalus.gesamtpunkte).toBeCloseTo(neutral.gesamtpunkte - 10, 5);
+    expect(mitMalus.wahlbonus).toBe(-10);
+    // Über das Maximum hinaus wird gekappt
+    expect(berechneSpielzielErgebnis(s, emptyContent, 60, -99).wahlbonus).toBe(-SPIELZIEL_WAHLMALUS_MAX);
+    expect(berechneSpielzielErgebnis(s, emptyContent, 0, -SPIELZIEL_WAHLMALUS_MAX).gesamtpunkte).toBeGreaterThanOrEqual(0);
   });
 
   it('Gewichtung: Bilanz+Urteil max, Agenda neutral 55 → ~84 Punkte', () => {
