@@ -8,6 +8,7 @@ import {
   initEUKlima,
 } from './eu';
 import { seedRng, nextRandom } from '../rng';
+import { ROUTE_EFFEKT_ANTEIL, EU_ROUTE_EFFEKT_VERWAESSERT } from './levels';
 import type { GameState, Law, ContentBundle, Verband, EUEventContent } from '../types';
 
 function createMockState(overrides: Partial<GameState> = {}): GameState {
@@ -142,6 +143,39 @@ describe('resolveEURoute', () => {
     expect(result.eu?.aktiveRoute).toBeNull();
     expect(result.gesetze.find(g => g.id === 'ee')?.status).toBe('beschlossen');
     expect(result.log.some(l => l.msg.includes('Kofinanzierung'))).toBe(true);
+  });
+});
+
+describe('resolveEURoute: Effektanteil (Ebenenwechsel)', () => {
+  function euState(verwässert: boolean): GameState {
+    return createMockState({
+      pending: [],
+      eu: {
+        klima: { umwelt_energie: 50 }, klimaSperre: {}, ratsvorsitz: false, ratsvorsitzStartMonat: 0,
+        ratsvorsitzPrioritaeten: [], umsetzungsfristen: [], foerdermittelBeantragt: [],
+        // erfolgschance 1 → nextRandom() < 1 gilt immer
+        aktiveRoute: { gesetzId: 'ee', phase: 2, startMonat: 1, dauer: 8, erfolgschance: 1, verwässert },
+      },
+      gesetze: [{
+        ...createMockState().gesetze[0], status: 'ausweich', route: 'eu', rprog: 8, rdur: 8,
+        effekte: { zf: 2 },
+      }],
+    });
+  }
+  const zfDelta = (s: GameState) => s.pending.filter(p => p.key === 'zf').reduce((a, p) => a + p.delta, 0);
+
+  it('volle Wirkung bei unverwässerter Richtlinie', () => {
+    expect(zfDelta(resolveEURoute(euState(false)))).toBeCloseTo(2 * ROUTE_EFFEKT_ANTEIL.eu);
+    expect(ROUTE_EFFEKT_ANTEIL.eu).toBe(1);
+  });
+
+  it('fast volle Wirkung bei Kompromiss (verwässert)', () => {
+    expect(zfDelta(resolveEURoute(euState(true)))).toBeCloseTo(2 * EU_ROUTE_EFFEKT_VERWAESSERT);
+  });
+
+  it('EU wirkt stärker als Länder-Pilot und Städtebündnis', () => {
+    expect(EU_ROUTE_EFFEKT_VERWAESSERT).toBeGreaterThan(ROUTE_EFFEKT_ANTEIL.land);
+    expect(ROUTE_EFFEKT_ANTEIL.land).toBeGreaterThan(ROUTE_EFFEKT_ANTEIL.kommune);
   });
 });
 
