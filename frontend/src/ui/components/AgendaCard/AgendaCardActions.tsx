@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { featureActive } from '../../../core/systems/features';
 import { ROUTE_INFO, ROUTE_EFFEKT_ANTEIL, routeSperrgrund } from '../../../core/systems/levels';
+import {
+  istEinspruchsverfahren,
+  kannEinspruchZurueckweisen,
+} from '../../../core/systems/institutions/gesetzgebungsverfahren';
 import { VorbereitungModal } from '../VorbereitungModal/VorbereitungModal';
 import { FramingModal } from '../FramingModal/FramingModal';
 import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
@@ -124,26 +128,37 @@ export function AgendaCardActions({
         {law.status === 'br_einspruch' && (
           <div className={styles.einspruchActions}>
             <p className={styles.einspruchHint}>
-              {t('game:agenda.brEinspruchHint', 'Bundesrat hat Einspruch eingelegt (Art. 77 GG).')}
+              {law.brEinspruchQualifiziert
+                ? t('game:agenda.brEinspruchQualifiziertHint')
+                : t('game:agenda.brEinspruchHint')}
             </p>
             <button
               type="button"
               className={styles.btn}
-              disabled={pk < 15 || law.ja <= 50}
-              title={law.ja <= 50 ? t('game:agenda.ueberstimmenKeineMehrheit', 'Absolute Mehrheit im Bundestag nicht erreichbar') : undefined}
+              disabled={pk < 15 || !kannEinspruchZurueckweisen(law)}
+              title={!kannEinspruchZurueckweisen(law)
+                ? t(law.brEinspruchQualifiziert ? 'game:agenda.ueberstimmenKeineZweidrittel' : 'game:agenda.ueberstimmenKeineMehrheit')
+                : undefined}
               onClick={() => actions.ueberstimmeBReinspruch(law.id)}
             >
-              {t('game:agenda.ueberstimmen', 'Einspruch überstimmen')} (15 PK)
-            </button>
-            <button
-              type="button"
-              className={styles.btn}
-              disabled={pk < 20}
-              onClick={() => actions.vermittlungsausschuss(law.id)}
-            >
-              {t('game:agenda.vermittlungsausschuss', 'Vermittlungsausschuss')} (20 PK)
+              {t('game:agenda.ueberstimmen')} (15 PK)
             </button>
           </div>
+        )}
+        {law.status === 'blockiert' && law.blockiert === 'bundesrat'
+          && featureActive(complexity, 'vermittlungsausschuss')
+          && !istEinspruchsverfahren(law, complexity)
+          && !law.vermittlungDurchRegierung && (
+          // Art. 77 Abs. 2 S. 4 GG: Bundesregierung ruft den Ausschuss nur bei Zustimmungsgesetzen an
+          <button
+            type="button"
+            className={styles.btn}
+            disabled={pk < 20}
+            title={t('game:agenda.vermittlungsausschussTooltip')}
+            onClick={() => actions.vermittlungsausschuss(law.id)}
+          >
+            {t('game:agenda.vermittlungsausschuss')} (20 PK)
+          </button>
         )}
         {law.status === 'blockiert' && law.blockiert === 'bundesrat' && (
           <table className={styles.routeTable}>

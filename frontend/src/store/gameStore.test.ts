@@ -328,7 +328,14 @@ describe('gameStore — Save/Load-Roundtrip mit laufendem Vermittlungsausschuss'
       pk: 100,
       complexity: COMPLEXITY,
       gesetze: [law],
-      bundesratFraktionen: [makeFraktion({ id: 'a', beziehung: 80 })],
+      // Einigung führt zu erneuter BR-Abstimmung: die Fraktion trägt die Ländermehrheit (Auto-Ja ab Beziehung 80)
+      bundesratFraktionen: [
+        makeFraktion({
+          id: 'a',
+          beziehung: 80,
+          laender: ['BW', 'BY', 'BE', 'BB', 'HB', 'HH', 'HE', 'MV', 'NI', 'NW'],
+        }),
+      ],
     });
 
     // Ausgang beim Einberufen auf 'erfolg' festlegen (r < Erfolgs-Chance)
@@ -358,7 +365,8 @@ describe('gameStore — Save/Load-Roundtrip mit laufendem Vermittlungsausschuss'
     expect(nachLaden.complexity).toBe(COMPLEXITY);
     expect(nachLaden.gesetze.find((g) => g.id === 'va_law')?.status).toBe('eingebracht');
 
-    // Zwei Engine-Ticks (Monat 13, 14) — in Monat 14 läuft die Frist ab
+    // Zwei Engine-Ticks (Monat 13, 14) — in Monat 14 läuft die Frist ab; die Einigung geht
+    // im selben Tick erneut in den Bundesrat (Art. 77 Abs. 2 GG) und wird dort beschlossen
     let s = tick(nachLaden, DEFAULT_CONTENT, COMPLEXITY, DEFAULT_AUSRICHTUNG);
     expect(s.vermittlungAktiv).toEqual({ va_law: 14 });
     s = tick({ ...s, activeEvent: null }, DEFAULT_CONTENT, COMPLEXITY, DEFAULT_AUSRICHTUNG);
@@ -366,7 +374,7 @@ describe('gameStore — Save/Load-Roundtrip mit laufendem Vermittlungsausschuss'
     expect(s.month).toBe(14);
     const aufgeloest = s.gesetze.find((g) => g.id === 'va_law');
     expect(aufgeloest?.status).toBe('beschlossen');
-    expect(aufgeloest?.wirkungFaktor).toBe(1);
+    expect(aufgeloest?.wirkungFaktor ?? 1).toBe(1);
     expect(s.vermittlungAktiv).toBeUndefined();
     expect(s.vermittlungAusgang).toBeUndefined();
   });

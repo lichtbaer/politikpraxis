@@ -1828,7 +1828,7 @@
     "defaultGovName": "Kanzler/in",
     "erster_monat": "Erster Monat im Amt. Die Koalition ist vereidigt, die Ministerien besetzt. Jetzt geht es an die Arbeit.",
     "erstes_gesetz": "Dein erstes Gesetz. Politisches Kapital (PK) ist deine zentrale Ressource — für Einbringen, Lobbying und Abstimmungen.",
-    "bundesrat_intro": "Der Bundesrat ist aktiv. 16 Länder, 4 Fraktionen. Lobbying beeinflusst die Abstimmungsbereitschaft.",
+    "bundesrat_intro": "Der Bundesrat ist aktiv: Jedes Bundesgesetz geht nach dem Bundestag in die Länderkammer. 16 Länder, im Spiel vereinfacht zu 4 Fraktionen gebündelt. Lobbying beeinflusst die Abstimmungsbereitschaft.",
     "skandal_intro": "Ein politischer Skandal hat die Regierung erreicht. Wie reagierst du?",
     "wahlkampf_beginn": "Der Wahlkampf beginnt. Noch 6 Monate bis zur Wahl — Zeit für Reden, Koalitions-Aktionen und Medienoffensiven.",
     "kabinettText_one": "Dein Kabinett. {{count}} Persönlichkeit, {{count}} Agenda.",
@@ -2098,6 +2098,13 @@
     "routeKosten": "PK-Kosten",
     "routeDauer": "Dauer (Mo)",
     "routeStarten": "Starten",
+    "brEinspruchHint": "Der Bundesrat hat Einspruch eingelegt (Art. 77 Abs. 3 GG). Der Bundestag kann ihn mit absoluter Mehrheit zurückweisen.",
+    "brEinspruchQualifiziertHint": "Der Bundesrat hat mit Zweidrittelmehrheit Einspruch eingelegt (Art. 77 Abs. 4 GG). Zurückweisen kann ihn der Bundestag nur mit zwei Dritteln.",
+    "ueberstimmen": "Einspruch zurückweisen",
+    "ueberstimmenKeineMehrheit": "Absolute Mehrheit im Bundestag nicht erreichbar",
+    "ueberstimmenKeineZweidrittel": "Zweidrittelmehrheit im Bundestag nicht erreichbar",
+    "vermittlungsausschuss": "Vermittlungsausschuss anrufen",
+    "vermittlungsausschussTooltip": "Art. 77 Abs. 2 GG: Bei Zustimmungsgesetzen kann die Bundesregierung den Vermittlungsausschuss einmal anrufen. Ein Einigungsvorschlag geht zurück in den Bundesrat, der erneut abstimmt.",
     "routeWirkung": "Wirkung",
     "routeErfolg": "Erfolg",
     "routeErfolgSicher": "sicher",
@@ -2187,7 +2194,7 @@
   },
   "bundesrat": {
     "title": "Bundesrat",
-    "subtitle": "4 Fraktionen vertreten 16 Bundesländer. Lobbying beeinflusst die Abstimmungsbereitschaft.",
+    "subtitle": "Spielvereinfachung: 16 Länder in 4 „Fraktionen“ gebündelt (real stimmt jedes Land einheitlich, es gibt keine Fraktionen im Bundesrat). Jedes Bundesgesetz geht hierher; Lobbying beeinflusst die Abstimmungsbereitschaft.",
     "subtitleSimple": "Vereinfachte Darstellung der Länderzustimmung.",
     "aggregiertUnterstuetzen": "{{prozent}}% der Bundesländer unterstützen dieses Gesetz.",
     "beziehung": "Beziehung",
@@ -2205,9 +2212,9 @@
     "logVermittlungEinigung": "Vermittlungsausschuss zu {{gesetz}}: Einigung ohne Abstriche, {{anrufer}} lenkt ein — der Bundesrat stimmt erneut ab.",
     "logVermittlungKompromiss": "Vermittlungsausschuss zu {{gesetz}}: Kompromiss mit {{anrufer}} (Wirkung −50 %) — der Bundesrat stimmt erneut ab.",
     "logVermittlungGescheitert": "Vermittlungsausschuss zu {{gesetz}} gescheitert — {{anrufer}} setzt sich durch, der Bundesrat verweigert die Zustimmung.",
-    "logVermittlungGescheitertEinspruch": "Vermittlungsausschuss zu {{gesetz}} gescheitert — {{anrufer}} setzt sich durch, der Bundesrat legt Einspruch ein. Der Bundestag kann mit absoluter Mehrheit überstimmen.",
-    "mehrheitJa": "✓ Mehrheit",
-    "mehrheitNein": "✗ Keine Mehrheit",
+    "logVermittlungGescheitertEinspruch": "Vermittlungsausschuss zu {{gesetz}} gescheitert — {{anrufer}} setzt sich durch. Der Bundesrat entscheidet jetzt über den Einspruch (dafür braucht es eine Mehrheit der Stimmen).",
+    "mehrheitJa": "✓ Passiert den Bundesrat",
+    "mehrheitNein": "✗ Scheitert im Bundesrat",
     "mehrheitBei": "Mehrheit (9)",
     "mehrheitTitle": "Mehrheit bei 9 Stimmen",
     "laenderUebersicht": "Länder und Beziehungen",
@@ -2233,9 +2240,11 @@
     "bilateraleDesc": "Pflege die Beziehung zu einzelnen Bundesländern (10 PK, +10 Beziehung).",
     "bilateraleBtn": "Gespräch: {{name}}",
     "einspruchsgesetz": "Einspruchsgesetz",
-    "einspruchsgesetzTooltip": "Art. 77 GG: Der Bundesrat kann Einspruch einlegen, den der Bundestag mit absoluter Mehrheit überstimmen kann — eine Blockade ist nicht endgültig.",
+    "einspruchsgesetzTooltip": "Art. 77 Abs. 3–4 GG: Das Gesetz kommt zustande, wenn der Bundesrat keinen Einspruch einlegt — der Einspruch braucht selbst eine Mehrheit (35 von 69 Stimmen), Enthaltungen lassen das Gesetz passieren. Vor dem Einspruch ruft der Bundesrat den Vermittlungsausschuss an. Der Bundestag kann den Einspruch mit absoluter Mehrheit zurückweisen (bei einem 2/3-Einspruch mit 2/3).",
     "zustimmungsgesetz": "Zustimmungsgesetz",
-    "zustimmungsgesetzTooltip": "Art. 77 GG: Ohne Zustimmung des Bundesrats ist das Gesetz endgültig blockiert — nur ein Ebenenwechsel hilft."
+    "zustimmungsgesetzTooltip": "Art. 78 GG: Das Gesetz braucht die aktive Zustimmung des Bundesrats (35 von 69 Stimmen, Grundgesetzänderungen 46). Verweigert er sie, können Bundesregierung, Bundestag oder Bundesrat den Vermittlungsausschuss anrufen; danach stimmt der Bundesrat erneut ab. Scheitert auch das, ist das Gesetz gescheitert — im Spiel bleibt der Ebenenwechsel.",
+    "verfassungsaenderung": "Grundgesetzänderung (2/3)",
+    "verfassungsaenderungTooltip": "Art. 79 Abs. 2 GG: Änderungen des Grundgesetzes brauchen zwei Drittel der Mitglieder des Bundestages und zwei Drittel der Stimmen des Bundesrates (46 von 69). Ohne Teile der Opposition kaum erreichbar."
   },
   "endScreen": {
     "won": "Wiedergewählt",
@@ -2414,7 +2423,7 @@
       },
       "schuldenbremse": {
         "term": "Schuldenbremse",
-        "explanation": "Ab Stufe 3: Verfassungsgrenze für Neuverschuldung. Bei Verletzung drohen Sparmaßnahmen und Vertrauensverlust."
+        "explanation": "Ab Stufe 3: Verfassungsgrenze für Neuverschuldung (Art. 109, 115 GG). Der Bund darf strukturell höchstens 0,35 % des BIP neue Kredite aufnehmen, plus Konjunkturkomponente; Ausnahmen nur bei Notlagen. Bei Verletzung drohen Sparmaßnahmen und Vertrauensverlust."
       },
       "medienklima": {
         "term": "Medienklima",
@@ -2434,11 +2443,11 @@
       },
       "bundesrat": {
         "term": "Bundesrat",
-        "explanation": "4 Fraktionen vertreten 16 Bundesländer. Gesetze mit Land-Tag benötigen Bundesrats-Mehrheit. Beziehungspflege und Lobbying beeinflussen die Abstimmung."
+        "explanation": "Länderkammer (Art. 50 ff. GG): Jedes Bundesgesetz geht nach dem Bundestag in den Bundesrat. Zustimmungsgesetze brauchen seine Zustimmung (35 von 69 Stimmen), bei Einspruchsgesetzen kann er nur Einspruch einlegen. Spielvereinfachung: Die 16 Länder sind zu 4 „Fraktionen“ gebündelt — real gibt es im Bundesrat keine Fraktionen, jedes Land stimmt einheitlich."
       },
       "einspruchsgesetz": {
         "term": "Einspruchs- vs. Zustimmungsgesetz",
-        "explanation": "Art. 77 GG: Bei einem Einspruchsgesetz kann der Bundestag einen Bundesrats-Einspruch mit absoluter Mehrheit überstimmen — die meisten Bundesgesetze fallen darunter. Bei einem Zustimmungsgesetz (z. B. bei Eingriffen in Länderfinanzen oder -verwaltung) ist eine Ablehnung des Bundesrats endgültig; nur ein Ebenenwechsel hilft."
+        "explanation": "Art. 77/78 GG: Die meisten Bundesgesetze sind Einspruchsgesetze — sie kommen zustande, wenn der Bundesrat keinen Einspruch mit Mehrheit (35/69) einlegt; einen Einspruch kann der Bundestag mit absoluter Mehrheit zurückweisen (bei 2/3-Einspruch mit 2/3). Zustimmungsgesetze (z. B. Länderverwaltung, Steuern mit Länderanteil, Grundgesetzänderungen) brauchen die aktive Zustimmung; bei Ablehnung bleibt der Vermittlungsausschuss mit erneuter Abstimmung — erst danach ist das Gesetz endgültig gescheitert."
       }
     }
   },
@@ -3076,7 +3085,7 @@
     },
     "schuldenbremse": {
       "label": "Schuldenbremse",
-      "text": "Im Grundgesetz verankerte Regel die den Staat verpflichtet, nicht mehr Geld auszugeben als er einnimmt. Ausnahmen gelten nur in Krisen oder für Investitionen."
+      "text": "Im Grundgesetz verankerte Regel (Art. 109, 115 GG): Der Bund darf strukturell nur neue Schulden bis 0,35 % des BIP machen, die Länder gar keine. Dazu kommt eine Konjunkturkomponente; Ausnahmen gelten bei Naturkatastrophen und außergewöhnlichen Notlagen. Eine allgemeine Ausnahme für Investitionen gibt es nicht — Sonderregeln (z. B. für Verteidigung oder Infrastruktur) erfordern eine Grundgesetzänderung."
     },
     "haushaltssaldo": {
       "label": "Haushaltssaldo",
@@ -3092,7 +3101,7 @@
     },
     "sondervermoegen": {
       "label": "Sondervermögen",
-      "text": "Ein staatlicher Investitionsfonds außerhalb des regulären Haushalts. Ermöglicht große Ausgaben (z.B. Klimaschutz, Rüstung) ohne die Schuldenbremse zu verletzen — politisch umstritten."
+      "text": "Ein Fonds außerhalb des regulären Haushalts für große Ausgaben (z. B. Klimaschutz, Rüstung). Kreditfinanzierte Sondervermögen zählen grundsätzlich zur Schuldenbremse — ausgenommen sind sie nur, wenn das Grundgesetz es ausdrücklich erlaubt (wie 2022 bei der Bundeswehr). Politisch umstritten."
     },
     "koalitionsstabilitaet": {
       "label": "Koalitionsstabilität",
@@ -3104,11 +3113,11 @@
     },
     "abstimmungsbereitschaft": {
       "label": "Abstimmungsbereitschaft",
-      "text": "Wie wahrscheinlich eine Bundesratsfraktion für ein Gesetz stimmt. Wird durch Lobbying, Beziehungspflege und Trade-offs beeinflusst."
+      "text": "Wie wahrscheinlich eine Bundesratsfraktion für ein Gesetz stimmt. Die Fraktionen sind eine Spielvereinfachung (real stimmen die Länder). Wird durch Lobbying, Beziehungspflege und Trade-offs beeinflusst."
     },
     "bundesrat": {
       "label": "Bundesrat",
-      "text": "Vertretung der 16 Bundesländer auf Bundesebene. Bei bestimmten Gesetzen (z.B. Ländersachen) muss der Bundesrat zustimmen. Ist er von der Opposition dominiert, kann er Gesetze blockieren."
+      "text": "Vertretung der 16 Bundesländer auf Bundesebene. Jedes Bundesgesetz geht durch den Bundesrat: Zustimmungsgesetze (z. B. Länderverwaltung, Steuern mit Länderanteil) brauchen seine Zustimmung, gegen Einspruchsgesetze kann er nur Einspruch einlegen, den der Bundestag zurückweisen kann."
     },
     "pk": {
       "label": "Politisches Kapital (PK)",

@@ -1949,7 +1949,7 @@
     "defaultGovName": "Chancellor",
     "erster_monat": "First month in office. The coalition is sworn in, ministries are staffed. Now the work begins.",
     "erstes_gesetz": "Your first law. Political capital (PK) is your central resource — for introducing, lobbying and votes.",
-    "bundesrat_intro": "The Bundesrat (Federal Council) is active. 16 states, 4 factions. Lobbying affects willingness to vote.",
+    "bundesrat_intro": "The Bundesrat (Federal Council) is active: every federal law goes to the states' chamber after the Bundestag. 16 states, simplified into 4 factions in the game. Lobbying affects willingness to vote.",
     "skandal_intro": "A political scandal has reached the government. How do you respond?",
     "wahlkampf_beginn": "The campaign begins. 6 months until the election — time for speeches, coalition actions and media offensives.",
     "kabinettText_one": "Your cabinet. {{count}} personality, {{count}} portfolio.",
@@ -2072,6 +2072,13 @@
     "routeKosten": "PK cost",
     "routeDauer": "Duration (mo)",
     "routeStarten": "Start",
+    "brEinspruchHint": "The Bundesrat has lodged an objection (Art. 77(3) GG). The Bundestag can reject it with an absolute majority.",
+    "brEinspruchQualifiziertHint": "The Bundesrat has objected with a two-thirds majority (Art. 77(4) GG). The Bundestag can only reject it with two thirds.",
+    "ueberstimmen": "Reject objection",
+    "ueberstimmenKeineMehrheit": "Absolute majority in the Bundestag not achievable",
+    "ueberstimmenKeineZweidrittel": "Two-thirds majority in the Bundestag not achievable",
+    "vermittlungsausschuss": "Call mediation committee",
+    "vermittlungsausschussTooltip": "Art. 77(2) GG: For consent laws the federal government can call the mediation committee once. A proposed agreement goes back to the Bundesrat, which votes again.",
     "routeWirkung": "Effect",
     "routeErfolg": "Success",
     "routeErfolgSicher": "certain",
@@ -2161,7 +2168,7 @@
   },
   "bundesrat": {
     "title": "Bundesrat (Federal Council)",
-    "subtitle": "4 factions represent 16 Federal States. Lobbying influences voting readiness.",
+    "subtitle": "Game simplification: the 16 states are grouped into 4 “factions” (in reality each state votes as a block; there are no factions in the Bundesrat). Every federal law comes here; lobbying influences voting readiness.",
     "subtitleSimple": "Simplified display of state approval.",
     "aggregiertUnterstuetzen": "{{prozent}}% of federal states support this law.",
     "beziehung": "Relationship",
@@ -2179,9 +2186,9 @@
     "logVermittlungEinigung": "Mediation committee on {{gesetz}}: agreement without concessions, {{anrufer}} gives way — the Bundesrat votes again.",
     "logVermittlungKompromiss": "Mediation committee on {{gesetz}}: compromise with {{anrufer}} (effect −50%) — the Bundesrat votes again.",
     "logVermittlungGescheitert": "Mediation committee on {{gesetz}} failed — {{anrufer}} prevails, the Bundesrat withholds its consent.",
-    "logVermittlungGescheitertEinspruch": "Mediation committee on {{gesetz}} failed — {{anrufer}} prevails, the Bundesrat lodges an objection. The Bundestag can override it with an absolute majority.",
-    "mehrheitJa": "✓ Majority",
-    "mehrheitNein": "✗ No majority",
+    "logVermittlungGescheitertEinspruch": "Mediation committee on {{gesetz}} failed — {{anrufer}} prevails. The Bundesrat now decides on an objection (which needs a majority of votes).",
+    "mehrheitJa": "✓ Passes the Bundesrat",
+    "mehrheitNein": "✗ Fails in the Bundesrat",
     "mehrheitBei": "Majority (9)",
     "mehrheitTitle": "Majority at 9 votes",
     "laenderUebersicht": "States and relations",
@@ -2207,9 +2214,11 @@
     "bilateraleDesc": "Strengthen the relationship with individual federal states (10 PK, +10 relation).",
     "bilateraleBtn": "Talk: {{name}}",
     "einspruchsgesetz": "Objection law",
-    "einspruchsgesetzTooltip": "Art. 77 GG: The Bundesrat can raise an objection, which the Bundestag can override with an absolute majority — a blockade is not final.",
+    "einspruchsgesetzTooltip": "Art. 77(3)–(4) GG: The law is passed unless the Bundesrat lodges an objection — the objection itself needs a majority (35 of 69 votes); abstentions let the law pass. Before objecting, the Bundesrat calls the mediation committee. The Bundestag can reject the objection with an absolute majority (a 2/3 objection needs 2/3).",
     "zustimmungsgesetz": "Consent law",
-    "zustimmungsgesetzTooltip": "Art. 77 GG: Without the Bundesrat's consent, the law is permanently blocked — only a change of level helps."
+    "zustimmungsgesetzTooltip": "Art. 78 GG: The law needs the Bundesrat's active consent (35 of 69 votes, constitutional amendments 46). If it is withheld, the federal government, Bundestag or Bundesrat can call the mediation committee; the Bundesrat then votes again. If that fails too, the law has failed — in the game, a change of level remains.",
+    "verfassungsaenderung": "Constitutional amendment (2/3)",
+    "verfassungsaenderungTooltip": "Art. 79(2) GG: Amendments to the Basic Law need two thirds of the members of the Bundestag and two thirds of the Bundesrat's votes (46 of 69). Hardly achievable without parts of the opposition."
   },
   "endScreen": {
     "won": "Re-elected",
@@ -2645,7 +2654,7 @@
       },
       "schuldenbremse": {
         "term": "Debt brake",
-        "explanation": "From level 3: Constitutional limit on new debt. Violations risk austerity measures and loss of confidence."
+        "explanation": "From level 3: constitutional limit on new debt (Art. 109, 115 GG). The federal government may borrow at most 0.35% of GDP structurally, plus a cyclical component; exceptions only in emergencies. Violations risk austerity measures and loss of confidence."
       },
       "medienklima": {
         "term": "Media climate",
@@ -2665,11 +2674,11 @@
       },
       "bundesrat": {
         "term": "Bundesrat (Federal Council)",
-        "explanation": "4 factions represent 16 federal states. Laws with a state tag require Bundesrat majority. Relationship building and lobbying influence the vote."
+        "explanation": "States' chamber (Art. 50 ff. GG): every federal law goes to the Bundesrat after the Bundestag. Consent laws need its approval (35 of 69 votes); for objection laws it can only lodge an objection. Game simplification: the 16 states are grouped into 4 “factions” — in reality there are no factions in the Bundesrat, each state votes as a block."
       },
       "einspruchsgesetz": {
         "term": "Objection vs. consent law",
-        "explanation": "Art. 77 GG: For an objection law, the Bundestag can override a Bundesrat objection with an absolute majority — most federal laws fall into this category. For a consent law (e.g. affecting state finances or administration), a Bundesrat rejection is final; only a change of level helps."
+        "explanation": "Art. 77/78 GG: Most federal laws are objection laws — they pass unless the Bundesrat lodges an objection by majority (35/69); the Bundestag can reject an objection with an absolute majority (a 2/3 objection needs 2/3). Consent laws (e.g. state administration, taxes shared with the states, constitutional amendments) need active approval; if rejected, the mediation committee and a new vote remain — only then has the law definitively failed."
       }
     }
   },
@@ -3078,7 +3087,7 @@
     },
     "schuldenbremse": {
       "label": "Debt brake",
-      "text": "Constitutional rule obliging the state not to spend more money than it takes in. Exceptions apply only in crises or for investments."
+      "text": "Rule anchored in the Basic Law (Art. 109, 115 GG): the federal government may only borrow up to 0.35% of GDP structurally, the states not at all. A cyclical component is added; exceptions apply to natural disasters and extraordinary emergencies. There is no general exception for investment — special rules (e.g. for defence or infrastructure) require a constitutional amendment."
     },
     "haushaltssaldo": {
       "label": "Budget balance",
@@ -3094,7 +3103,7 @@
     },
     "sondervermoegen": {
       "label": "Special fund",
-      "text": "A state investment fund outside the regular budget. Enables large spending (e.g. climate protection, defence) without violating the debt brake — politically controversial."
+      "text": "A fund outside the regular budget for large spending (e.g. climate protection, defence). Credit-financed special funds generally count towards the debt brake — they are exempt only if the Basic Law expressly allows it (as for the Bundeswehr in 2022). Politically controversial."
     },
     "koalitionsstabilitaet": {
       "label": "Coalition stability",
@@ -3106,11 +3115,11 @@
     },
     "abstimmungsbereitschaft": {
       "label": "Voting readiness",
-      "text": "How likely a Bundesrat faction is to vote for a law. Influenced by lobbying, relationship building and trade-offs."
+      "text": "How likely a Bundesrat faction is to vote for a law. The factions are a game simplification (in reality the states vote). Influenced by lobbying, relationship building and trade-offs."
     },
     "bundesrat": {
       "label": "Bundesrat",
-      "text": "Representation of the 16 federal states at the federal level. Certain laws (e.g. state matters) require Bundesrat approval. If dominated by the opposition, it can block laws."
+      "text": "Representation of the 16 federal states at the federal level. Every federal law passes through the Bundesrat: consent laws (e.g. state administration, taxes shared with the states) need its approval; against objection laws it can only lodge an objection, which the Bundestag can reject."
     },
     "pk": {
       "label": "Political Capital (PK)",

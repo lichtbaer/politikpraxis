@@ -1,37 +1,36 @@
 /**
- * Vermittlungsausschuss-Mechanik (Art. 77 GG).
+ * Vermittlungsausschuss-Mechanik (Art. 77 Abs. 2–3 GG).
  *
- * Anrufung durch den Spieler (Bundesregierung): Wird ein Gesetz im Bundesrat
- * blockiert (oder legt der Bundesrat Einspruch ein), kann der Spieler den
- * Vermittlungsausschuss einberufen (20 PK). Der Ausgang ist offen und wird
- * bei Einberufung ausgewürfelt, gekoppelt an die durchschnittliche Beziehung
- * zu den Bundesrats-Fraktionen und abgelehnte Trade-off-Angebote:
- * voller Erfolg (Originaleffekte), Kompromiss (50% Effekte) oder Scheitern
- * (Bundesrat-Blockade bzw. Einspruch beim Einspruchsgesetz, PK verloren).
- * Nach 2 Monaten wird der vorab bestimmte Ausgang im Tick aufgelöst.
+ * Anrufung durch den Spieler (Bundesregierung): Nur bei Zustimmungsgesetzen
+ * (Art. 77 Abs. 2 S. 4 GG) und nur einmal je Gesetz. Verweigert der Bundesrat die
+ * Zustimmung, kann der Spieler den Ausschuss einberufen (20 PK). Der Ausgang wird
+ * bei Einberufung ausgewürfelt, gekoppelt an die Beziehung zu den BR-Fraktionen und
+ * abgelehnte Trade-off-Angebote: Einigung ohne Abstriche, Kompromiss (50 % Effekte)
+ * oder Scheitern (Blockade bleibt, PK verloren). Nach 2 Monaten wird der Ausgang im
+ * Tick aufgelöst. Eine Einigung ist nur ein Vorschlag: der Bundesrat stimmt erneut ab
+ * (mit Bereitschafts-Bonus), erst dann ist das Gesetz beschlossen.
  *
- * Anrufung durch den Bundesrat (#276, z. B. Kohl-Sonderregel): Das Gesetz liegt
- * noch zur Abstimmung im Bundesrat (`bt_passed`); die Abstimmung verschiebt sich
- * um 2 Monate. Der Ausgang wird erst bei Fristende ausgewürfelt, damit die
- * Reaktion des Spielers und Lobbying in der Zwischenzeit (Beziehungen) zählen.
- * Einigung/Kompromiss → erneute Bundesratsabstimmung, Scheitern → Blockade bzw.
- * Einspruch (vom Bundestag überstimmbar).
+ * Anrufung durch den Bundesrat (#276, z. B. Kohl-Sonderregel; bei Einspruchsgesetzen
+ * zwingend vor einem Einspruch, Art. 77 Abs. 3 GG): Das Gesetz liegt noch zur
+ * Abstimmung im Bundesrat (`bt_passed`); die Abstimmung verschiebt sich um 2 Monate.
+ * Der Ausgang wird erst bei Fristende ausgewürfelt. Einigung/Kompromiss → erneute
+ * Bundesratsabstimmung, Scheitern → Zustimmungsgesetz blockiert bzw. beim
+ * Einspruchsgesetz entscheidet der Bundesrat über den Einspruch (Mehrheit nötig).
  */
 import type { GameState, Law, LawEffects, ContentBundle } from '../../types';
 import { addLog } from '../../engine';
 import { verbrauchePK } from '../../pk';
 import { withPause } from '../../eventPause';
-import { scheduleEffects } from '../economics/economy';
-import { applyGesetzKosten } from '../economics/haushalt';
-import { applyMilieuEffekte } from '../medien/milieus';
-import { setPolitikfeldBeschluss } from '../parliament/politikfeldDruck';
-import { checkProaktiveErfuellung } from '../kabinett/ministerAgenden';
 import { featureActive } from '../features';
-import { isEinspruchsgesetz } from '../institutions/bundesrat';
-import { applyGesetzMedienAkteureNachBeschluss } from '../medien/medienEvents';
+import { istEinspruchsverfahren } from '../institutions/gesetzgebungsverfahren';
 import { nextRandom } from '../../rng';
 
 const PK_VERMITTLUNG = 20;
+/**
+ * Bereitschafts-Bonus der erneuten BR-Abstimmung nach einer Einigung: Der Ausschuss ist
+ * nach Länderproporz besetzt, sein Vorschlag hat daher gute — aber keine sicheren — Chancen.
+ */
+export const VERMITTLUNG_EINIGUNG_BR_BONUS = 25;
 const VERMITTLUNG_DELAY_MONATE = 2;
 const EFFEKT_FAKTOR = 0.5;
 
@@ -134,12 +133,12 @@ function formatiereVermittlungsLog(
   }
   if (ausgang === 'erfolg') {
     return akteure.vermittelnd
-      ? `Vermittlungsausschuss: ${lawKurz} mit vollem Erfolg beschlossen (Wirkung 100%) — ${akteure.vermittelnd} hat vermittelt`
-      : `Vermittlungsausschuss: ${lawKurz} mit vollem Erfolg beschlossen (Wirkung 100%)`;
+      ? `Vermittlungsausschuss: Einigung zu ${lawKurz} ohne Abstriche (Wirkung 100%) — ${akteure.vermittelnd} hat vermittelt. Der Bundesrat stimmt erneut ab.`
+      : `Vermittlungsausschuss: Einigung zu ${lawKurz} ohne Abstriche (Wirkung 100%). Der Bundesrat stimmt erneut ab.`;
   }
   return akteure.vermittelnd && akteure.blockierend && akteure.vermittelnd !== akteure.blockierend
-    ? `Vermittlungsausschuss: ${lawKurz} als Kompromiss beschlossen (Wirkung −50%) — zwischen ${akteure.vermittelnd} und ${akteure.blockierend}`
-    : `Vermittlungsausschuss: ${lawKurz} als Kompromiss beschlossen (Wirkung −50%)`;
+    ? `Vermittlungsausschuss: Kompromiss zu ${lawKurz} (Wirkung −50%) — zwischen ${akteure.vermittelnd} und ${akteure.blockierend}. Der Bundesrat stimmt erneut ab.`
+    : `Vermittlungsausschuss: Kompromiss zu ${lawKurz} (Wirkung −50%). Der Bundesrat stimmt erneut ab.`;
 }
 
 /** Prüft ob Vermittlungsausschuss für ein Gesetz möglich ist */
@@ -147,8 +146,12 @@ export function kannVermitteln(state: GameState, lawId: string, complexity: numb
   if (!featureActive(complexity, 'vermittlungsausschuss')) return false;
   const law = state.gesetze.find(g => g.id === lawId);
   if (!law) return false;
-  // Nur bei Bundesrat-Blockade (Zustimmungsgesetz) oder Einspruch (Einspruchsgesetz)
-  if (law.blockiert !== 'bundesrat' && law.status !== 'br_einspruch') return false;
+  // Art. 77 Abs. 2 S. 4 GG: Die Bundesregierung kann den Ausschuss nur bei Zustimmungsgesetzen
+  // anrufen — beim Einspruchsgesetz ruft ihn der Bundesrat (vor einem Einspruch) an.
+  if (law.status !== 'blockiert' || law.blockiert !== 'bundesrat') return false;
+  if (istEinspruchsverfahren(law, complexity)) return false;
+  // Jedes Organ ruft den Ausschuss je Gesetz höchstens einmal an
+  if (law.vermittlungDurchRegierung) return false;
   // Nicht wenn bereits in Vermittlung
   if (state.vermittlungAktiv?.[lawId] != null) return false;
   // Genug PK?
@@ -170,7 +173,7 @@ export function vermittlungsausschuss(state: GameState, lawId: string, complexit
   // Gesetz-Status auf 'eingebracht' (in Vermittlung) setzen, Blockade aufheben
   const gesetze = next.gesetze.map(g =>
     g.id === lawId
-      ? { ...g, status: 'eingebracht' as const, blockiert: null }
+      ? { ...g, status: 'eingebracht' as const, blockiert: null, vermittlungDurchRegierung: true }
       : g,
   );
 
@@ -225,18 +228,38 @@ export function bundesratRuftVermittlungAn(state: GameState, lawId: string, frak
 }
 
 /**
- * Gescheiterte Vermittlung: Beim Einspruchsgesetz legt der Bundesrat Einspruch ein
- * (vom Bundestag mit absoluter Mehrheit überstimmbar, #278), sonst bleibt/wird das
- * Gesetz im Bundesrat blockiert (Zustimmungsgesetz).
+ * Gescheiterte, von der Regierung angerufene Vermittlung: Das Zustimmungsgesetz bleibt im
+ * Bundesrat blockiert. (Altstände mit einer Regierungs-Vermittlung zu einem
+ * Einspruchsgesetz fallen auf den — überstimmbaren — Einspruch zurück.)
  */
 function nachGescheiterterVermittlung(law: Law, einspruch: boolean): Law {
+  const basis = { ...law, vermittlungAbgeschlossen: true };
   return einspruch
-    ? { ...law, status: 'br_einspruch', blockiert: null, brEinspruchEingelegt: true }
-    : { ...law, status: 'blockiert', blockiert: 'bundesrat' };
+    ? { ...basis, status: 'br_einspruch', blockiert: null, brEinspruchEingelegt: true }
+    : { ...basis, status: 'blockiert', blockiert: 'bundesrat' };
 }
 
 function istEinspruchAktiv(law: Law, complexity: number | undefined): boolean {
-  return featureActive(complexity ?? 4, 'einspruch_vs_zustimmung') && isEinspruchsgesetz(law);
+  return istEinspruchsverfahren(law, complexity ?? 4);
+}
+
+/**
+ * Einigung im Ausschuss: Der Vorschlag geht zurück in den Bundesrat, der noch im selben
+ * Monat erneut abstimmt (Engine-Phase 4) — mit Bereitschafts-Bonus. Beim Kompromiss
+ * halbiert sich die Wirkung (multiplikativ: ein schon verwässertes Gesetz bleibt verwässert).
+ */
+function nachEinigung(law: Law, month: number, kompromiss: boolean): Law {
+  const neu: Law = {
+    ...law,
+    status: 'bt_passed',
+    blockiert: null,
+    brVoteMonth: month,
+    vermittlungAbgeschlossen: true,
+    brVermittlungsBonus: VERMITTLUNG_EINIGUNG_BR_BONUS,
+  };
+  return kompromiss
+    ? { ...neu, effekte: reduziereEffekte(law.effekte), wirkungFaktor: (law.wirkungFaktor ?? 1) * EFFEKT_FAKTOR }
+    : neu;
 }
 
 /**
@@ -261,24 +284,25 @@ function loeseBundesratVermittlungAuf(
   };
 
   if (ausgang === 'scheitern') {
-    const einspruch = istEinspruchAktiv(law, complexity);
-    const gesetze = state.gesetze.map((g, i) => (i === lawIdx ? nachGescheiterterVermittlung(g, einspruch) : g));
+    if (istEinspruchAktiv(law, complexity)) {
+      // Art. 77 Abs. 3 GG: nach dem Vermittlungsverfahren entscheidet der Bundesrat über den
+      // Einspruch — erneute Abstimmung noch in diesem Monat (Einspruch braucht eine Mehrheit)
+      const gesetze = state.gesetze.map((g, i) =>
+        i === lawIdx ? { ...g, brVoteMonth: state.month, vermittlungAbgeschlossen: true } : g,
+      );
+      return addLog({ ...state, gesetze }, 'game:bundesrat.logVermittlungGescheitertEinspruch', 'r', params);
+    }
+    const gesetze = state.gesetze.map((g, i) => (i === lawIdx ? nachGescheiterterVermittlung(g, false) : g));
     return addLog(
       { ...state, gesetze, ...withPause(state) },
-      einspruch ? 'game:bundesrat.logVermittlungGescheitertEinspruch' : 'game:bundesrat.logVermittlungGescheitert',
+      'game:bundesrat.logVermittlungGescheitert',
       'r',
       params,
     );
   }
 
   const kompromiss = ausgang === 'kompromiss';
-  const gesetze = state.gesetze.map((g, i) => {
-    if (i !== lawIdx) return g;
-    const neu = { ...g, brVoteMonth: state.month };
-    return kompromiss
-      ? { ...neu, effekte: reduziereEffekte(g.effekte), wirkungFaktor: (g.wirkungFaktor ?? 1) * EFFEKT_FAKTOR }
-      : neu;
-  });
+  const gesetze = state.gesetze.map((g, i) => (i === lawIdx ? nachEinigung(g, state.month, kompromiss) : g));
   return addLog(
     { ...state, gesetze },
     kompromiss ? 'game:bundesrat.logVermittlungKompromiss' : 'game:bundesrat.logVermittlungEinigung',
@@ -356,38 +380,10 @@ export function tickVermittlungsausschuss(
       continue;
     }
 
-    // Faktor multiplikativ: ein bereits (z. B. durch eine BR-Vermittlung) verwässertes Gesetz bleibt verwässert
-    const wirkungFaktor = (law.wirkungFaktor ?? 1) * (ausgang === 'erfolg' ? 1 : EFFEKT_FAKTOR);
-    const vermittelteEffekte = ausgang === 'erfolg' ? law.effekte : reduziereEffekte(law.effekte);
-
-    const gesetze = s.gesetze.map((g, i) =>
-      i === lawIdx
-        ? { ...g, status: 'beschlossen' as const, effekte: vermittelteEffekte, wirkungFaktor }
-        : g,
-    );
+    // Einigung (voll oder Kompromiss): erneute Bundesratsabstimmung noch in diesem Monat
+    // (Engine-Phase 4) statt sofortigem Beschluss; Kosten/Effekte folgen erst dem BR-Beschluss.
+    const gesetze = s.gesetze.map((g, i) => (i === lawIdx ? nachEinigung(g, s.month, ausgang === 'kompromiss') : g));
     s = { ...s, gesetze };
-
-    // Kosten und Effekte anwenden
-    s = applyGesetzKosten(s, lawId);
-    s = scheduleEffects(s, {
-      effekte: vermittelteEffekte as Record<string, number>,
-      lag: law.lag,
-      kurz: `${law.kurz} (Vermittlung)`,
-      gesetzId: lawId,
-    });
-
-    if (context?.milieus && context.complexity != null) {
-      s = applyMilieuEffekte(s, lawId, context.milieus, context.complexity, context.gesetzRelationen);
-    }
-    if (law.politikfeldId) {
-      s = setPolitikfeldBeschluss(s, law.politikfeldId);
-    }
-    s = checkProaktiveErfuellung(s, lawId);
-    if (context?.content != null && context.complexity != null) {
-      const lawNow = s.gesetze[lawIdx];
-      s = applyGesetzMedienAkteureNachBeschluss(s, lawNow, context.complexity, context.content);
-    }
-
     s = addLog(s, formatiereVermittlungsLog(ausgang, law.kurz, akteure), 'g');
   }
 

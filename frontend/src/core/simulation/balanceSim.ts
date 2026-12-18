@@ -21,7 +21,7 @@ import { kabinettsgespraech } from '../systems/kabinett/characters';
 import { regierungserklaerung } from '../systems/institutions/regierung';
 import { verbandGespraech } from '../systems/verbaende';
 import { wahlkampfRede, wahlkampfKoalition, wahlkampfMedienoffensive } from '../systems/election/wahlkampf';
-import { lobbyFraktion } from '../systems/institutions/bundesrat';
+import { lobbyFraktion, ueberstimmeBReinspruch } from '../systems/institutions/bundesrat';
 import { startKommunalPilot } from '../systems/legislation/gesetzLebenszyklus';
 import { laenderGipfel } from '../systems/ebeneActions';
 import { vermittlungsausschuss } from '../systems/legislation/vermittlung';
@@ -290,6 +290,14 @@ function applyAction(
       return prioritaetsgespraech(state, action.gesetzId, complexity);
     case 'vermittlungsausschuss':
       return vermittlungsausschuss(state, action.gesetzId, complexity);
+    case 'einspruchZurueckweisen':
+      // Wie gameStore.doUeberstimmeBReinspruch: Beschluss mit Milieu-/Medien-Kontext
+      return ueberstimmeBReinspruch(state, action.gesetzId, {
+        milieus: content.milieus ?? [],
+        complexity,
+        gesetzRelationen: content.gesetzRelationen,
+        content,
+      });
     case 'nichts':
       return state;
   }
