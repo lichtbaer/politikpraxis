@@ -140,6 +140,8 @@ describe('gegenfinanzierungAuswaehlenCommand', () => {
 
     expect(next.pendingGegenfinanzierung).toBeUndefined();
     expect(next.gesetze.find((g) => g.id === 'teure')?.status).not.toBe('entwurf');
+    // Mehrperspektiven-Urteil (Solidität): gewählte Gegenfinanzierung wird festgehalten
+    expect(next.gegenfinanzierungWahl?.teure).toBe(verfuegbar.key);
   });
 
   it('verändert State nicht bei falschem gesetzId', () => {

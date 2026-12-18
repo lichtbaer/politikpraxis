@@ -2,6 +2,7 @@
  * SMA-343: Legislatur-Bewertung, Spieler-Titel, Top-Gesetze nach Milieu-Impact
  */
 import type { GameState, Law, LegislaturBilanz } from './types';
+import { legitimationGesetz, wirkdauerAnteil, wirkungEingetreten } from './urteil';
 
 export type Gesamtnote = 'A' | 'B' | 'C' | 'D' | 'F';
 
@@ -204,51 +205,68 @@ export function berechneMilieuBilanz(
 export interface HistorischesUrteilLawRef {
   id: string;
   titel: string;
+  /** Mehrperspektiven-Urteil: Wirkdauer-Anteil × Legitimation (0–1) */
   score: number;
 }
 
+/** Warum ein Gesetz als Kontrapunkt genannt wird */
+export type HistorischesUrteilKontrapunkt = 'verfassung' | 'zu_spaet';
+
 export interface HistorischesUrteilKontext {
   anzahlGesetze: number;
-  /** Gesetz mit dem höchsten langzeit_score unter den beschlossenen Gesetzen. */
+  /** Gesetz, das am längsten und mit der breitesten Legitimation wirkte. */
   topLaw: HistorischesUrteilLawRef | null;
-  /** Deutlich schwächeres Gesetz als Kontrapunkt — nur gesetzt, wenn es sich vom Top-Gesetz abhebt. */
+  /** Kontrapunkt: vom BVerfG gekipptes oder zu spät beschlossenes Gesetz (sonst null). */
   bottomLaw: HistorischesUrteilLawRef | null;
+  bottomGrund: HistorischesUrteilKontrapunkt | null;
   reformTiefe: LegislaturBilanz['reformTiefe'] | null;
   stabilitaet: LegislaturBilanz['stabilitaet'] | null;
 }
 
 /**
- * SMA-280: Kontext für das generierte "historische Urteil" (Fließtext statt Punktzahl) —
- * Top-/Kontrapunkt-Gesetz nach langzeit_score sowie Reformtiefe/Stabilität aus der Bilanz.
+ * SMA-280: Kontext für das generierte "historische Urteil" (Fließtext statt Punktzahl).
+ * Mehrperspektiven-Urteil: Auswahl nach Wirkung, nicht nach Gesinnung — Top-Gesetz ist das
+ * am längsten und breitesten getragene, Kontrapunkt ein vom BVerfG gekipptes oder ein zu spät
+ * beschlossenes Gesetz (keine inhaltliche Wertung über `langzeit_score` mehr).
  */
 export function berechneHistorischesUrteilKontext(state: GameState): HistorischesUrteilKontext {
-  const bewertet = state.gesetze.filter(
-    (g) => g.status === 'beschlossen' && g.langzeit_score != null && g.langzeit_score > 0,
-  );
-
+  const beschlossen = state.gesetze.filter((g) => g.status === 'beschlossen');
   const toRef = (g: Law): HistorischesUrteilLawRef => ({
     id: g.id,
     titel: g.titel,
-    score: Math.max(0, Math.min(10, g.langzeit_score as number)),
+    score: Math.round(wirkdauerAnteil(state, g) * legitimationGesetz(state, g) * 100) / 100,
   });
 
   let topLaw: HistorischesUrteilLawRef | null = null;
-  let bottomLaw: HistorischesUrteilLawRef | null = null;
-  for (const g of bewertet) {
+  for (const g of beschlossen) {
     const ref = toRef(g);
-    if (!topLaw || ref.score > topLaw.score) topLaw = ref;
-    if (!bottomLaw || ref.score < bottomLaw.score) bottomLaw = ref;
+    if (ref.score > 0 && (!topLaw || ref.score > topLaw.score)) topLaw = ref;
   }
-  // Kontrapunkt nur zeigen, wenn er sich klar vom Top-Gesetz abhebt — sonst wiederholt
-  // sich der generierte Text inhaltlich.
-  if (bottomLaw && topLaw && (bottomLaw.id === topLaw.id || bottomLaw.score > topLaw.score - 2 || bottomLaw.score >= 6)) {
+
+  let bottomLaw: HistorischesUrteilLawRef | null = null;
+  let bottomGrund: HistorischesUrteilKontrapunkt | null = null;
+  const gekippt = beschlossen.find((g) => {
+    const u = state.normenkontrollUrteile?.[g.id];
+    return u === 'widrig' || u === 'teilweise';
+  });
+  const zuSpaet = beschlossen.find((g) => !wirkungEingetreten(state, g));
+  if (gekippt) {
+    bottomLaw = toRef(gekippt);
+    bottomGrund = 'verfassung';
+  } else if (zuSpaet) {
+    bottomLaw = toRef(zuSpaet);
+    bottomGrund = 'zu_spaet';
+  }
+  if (bottomLaw && topLaw && bottomLaw.id === topLaw.id) {
     bottomLaw = null;
+    bottomGrund = null;
   }
 
   return {
-    anzahlGesetze: state.gesetze.filter((g) => g.status === 'beschlossen').length,
+    anzahlGesetze: beschlossen.length,
     topLaw,
     bottomLaw,
+    bottomGrund,
     reformTiefe: state.legislaturBilanz?.reformTiefe ?? null,
     stabilitaet: state.legislaturBilanz?.stabilitaet ?? null,
   };

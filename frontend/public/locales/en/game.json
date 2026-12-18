@@ -2268,7 +2268,7 @@
     "spielzielWahlbonus": "Election bonus",
     "spielzielWahlmalus": "Election penalty",
     "spielzielAgendaDetail": "Agenda fulfilled: player {{sE}}/{{sG}}, coalition {{kE}}/{{kG}}",
-    "spielzielUrteilDetail": "Historical verdict is based on {{n}} passed laws (content long-term score).",
+    "spielzielUrteilDetail": "Historical verdict on {{n}} passed laws: effectiveness, soundness, legitimacy and coherence (up to 25 points each).",
     "profilHint": "Additional profile breakdown (five dimensions):",
     "wahlHuerdeJa": "At {{pct}}%, your result is above the threshold ({{threshold}}%) — {{partei}}.",
     "wahlHuerdeNein": "At {{pct}}%, your result is below the threshold ({{threshold}}%) — {{partei}}.",
@@ -2523,22 +2523,15 @@
     "zuruckAuswertung": "Back to full report",
     "historischCta": "Five years later — long-term verdict",
     "historischTitle": "Five years later",
-    "historischIntro": "Looking back: how do your passed laws play out over time?",
+    "historischIntro": "Looking back: how effectively and soundly did you govern — and how do social groups see your laws?",
     "archetypLabel": "Archetype",
     "detailBilanz": "Balance — KPI breakdown",
     "detailAgenda": "Agenda — goals",
     "detailUrteil": "Long-term verdict",
     "noBilanzDetail": "No detailed data available.",
     "noAgenda": "No agenda goals set.",
-    "noUrteilContent": "No long-term texts in content. The grade uses default long-term scores per law.",
     "agendaSpielerPrefix": "Player",
     "agendaKoalitionPrefix": "Coalition",
-    "langzeitPos": "Positive long-term effects",
-    "langzeitNeg": "Negative long-term effects",
-    "nachhaltAvg": "Avg. long-term score (0–10)",
-    "nachhaltMin": "Minimum",
-    "nachhaltMax": "Maximum",
-    "nachhaltN": "Laws with score",
     "kpi": {
       "gesetze": "Laws (points)",
       "politikfelder": "Policy fields (points)",
@@ -2578,8 +2571,7 @@
         "F": "This term is now seen as a failure — the verdict is damning."
       },
       "introKeineGesetze": "With not a single law passed, little of this government remains in the history books.",
-      "topLaw": "The {{titel}} is now seen as the turning point of this government.",
-      "bottomLaw": "The {{titel}}, by contrast, remains contested — critics still call it an expensive symbol.",
+      "topLaw": "The {{titel}} worked longest and on a broad basis — it defines this term in office.",
       "closing": "Reform depth was {{reform}}, and the coalition stayed {{stab}} for most of the term.",
       "reformTiefe": {
         "tief": "far-reaching",
@@ -2590,7 +2582,9 @@
         "stabil": "stable",
         "turbulent": "marked by tension",
         "krise": "shaken by open crises"
-      }
+      },
+      "bottomLawVerfassung": "The {{titel}}, by contrast, did not survive review by the Federal Constitutional Court.",
+      "bottomLawZuSpaet": "The {{titel}}, by contrast, came so late that it could not take effect during the term."
     }
   },
   "opposition": {
@@ -3266,5 +3260,46 @@
   },
   "euEreignis": {
     "typeLabel": "European Union"
+  },
+  "urteil": {
+    "titel": "Historical verdict — impact, not ideology",
+    "erklaerung": "The verdict does not judge the direction of your policies, but how effectively and soundly you governed: four criteria worth up to 25 points each.",
+    "kriterium": {
+      "wirksamkeit": "Effectiveness",
+      "soliditaet": "Soundness",
+      "legitimation": "Legitimacy",
+      "kohaerenz": "Coherence"
+    },
+    "punkte": "{{pts}}/25",
+    "erklaerungKriterium": {
+      "wirksamkeit": "{{eingetreten}} of {{gesetze}} laws took effect before the end of the term. Laws passed early work longer; full points require several effective laws.",
+      "soliditaet": "Funding {{fin}}/12, debt brake {{sb}}/8, constitutional soundness {{vf}}/5. Unfunded costs, new debt and laws struck down by the Constitutional Court cost points.",
+      "legitimation": "{{glatt}} of {{gesetze}} laws passed without detours. Mediation committee and level changes count slightly, overridden objections and blockades clearly negative; broad majorities count more.",
+      "kohaerenz": "{{treu}} of {{gesetze}} laws serve your agenda or the coalition agreement. What counts is commitment to your promises, not the political direction."
+    },
+    "aussagekraft": "With fewer than {{n}} laws, soundness, legitimacy and coherence are damped (factor {{f}}).",
+    "haushaltslage": "The budget deficit at the end of the term lowers soundness (factor {{f}}).",
+    "staffelung": "Sum of criteria: {{summe}}/100. The verdict scales this sum progressively: mediocrity counts less, top performance remains fully achievable.",
+    "perspektivenTitel": "Voices on your laws",
+    "perspektivenHinweis": "The voices show typical positions of social groups. They do not count towards the score.",
+    "keinePerspektiven": "No voices are available yet for your passed laws.",
+    "stimme": {
+      "oekonomie": "Economic research",
+      "arbeitnehmer": "Unions & welfare associations",
+      "arbeitgeber": "Business & employer associations",
+      "umwelt": "Environmental & climate groups",
+      "buergerrechte": "Civil liberties & data protection groups",
+      "sicherheit": "Police & security agencies",
+      "kommunen": "States & municipalities",
+      "recht": "Constitutional law experts",
+      "landwirtschaft": "Farmers' associations",
+      "wissenschaft": "Education & research",
+      "gesundheit": "Medical, insurer & care associations"
+    },
+    "haltung": {
+      "positiv": "positive",
+      "gemischt": "mixed",
+      "kritisch": "critical"
+    }
   }
 }

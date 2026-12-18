@@ -110,6 +110,9 @@ class Gesetz(Base):
     )
     locked_until_event: Mapped[str | None] = mapped_column(Text(), nullable=True)
     zustimmungspflichtig: Mapped[bool | None] = mapped_column(Boolean(), nullable=True)
+    # Deprecated (Mehrperspektiven-Urteil): fließt nicht mehr in die Wertung ein,
+    # bleibt aus Abwärtskompatibilität in DB und API. Ersetzt durch
+    # gesetze_i18n.urteil_perspektiven.
     langzeit_score: Mapped[int] = mapped_column(
         Integer(), nullable=False, server_default="0"
     )
@@ -131,3 +134,7 @@ class GesetzI18n(Base):
     titel: Mapped[str] = mapped_column(Text(), nullable=False)
     kurz: Mapped[str] = mapped_column(Text(), nullable=False)
     desc: Mapped[str] = mapped_column(Text(), nullable=False)
+    # Mehrperspektiven-Urteil: [{stimme, haltung, text}] je Locale (nur Anzeige)
+    urteil_perspektiven: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB(), nullable=False, server_default="[]"
+    )

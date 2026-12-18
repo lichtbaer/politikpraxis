@@ -1,4 +1,4 @@
-import type { GameState, GameEvent, Law, KPI, ContentBundle, BundesratFraktion } from '../../types';
+import type { GameState, GameEvent, Law, KPI, ContentBundle, BundesratFraktion, NormenkontrollUrteil } from '../../types';
 import { withPause } from '../../eventPause';
 import { addLog } from '../../engine';
 import { featureActive } from '../features';
@@ -191,6 +191,11 @@ export function tickNormenkontrolle(
     if (!law) continue;
 
     const gesetzName = law.kurz;
+
+    // Mehrperspektiven-Urteil (Solidität): Ausgang festhalten
+    const festgehalten: NormenkontrollUrteil =
+      urteil === 'teilweise' && v.spielerReaktion === 'nachbesserung' ? 'teilweise_nachgebessert' : urteil;
+    s = { ...s, normenkontrollUrteile: { ...(s.normenkontrollUrteile ?? {}), [law.id]: festgehalten } };
 
     if (urteil === 'konform') {
       // Verfassungskonform: Medienklima +5, Opposition -5

@@ -31,7 +31,9 @@ import type {
   GesetzRelation,
   AgendaZielContent,
   KoalitionsZielContent,
+  UrteilPerspektive,
 } from '../core/types';
+import { URTEIL_HALTUNGEN, URTEIL_STIMMEN } from '../core/types';
 import { DEFAULT_VERBAENDE, DEFAULT_MINISTERIAL_INITIATIVEN } from '../data/defaults/scenarios';
 import { DEFAULT_BUNDESRAT, DEFAULT_SCENARIO, DEFAULT_CONTENT } from '../data/defaults/scenarios';
 import {
@@ -224,7 +226,30 @@ function transformGesetz(api: GesetzApi): Law {
   if (lzPos && lzPos.length) law.langzeitwirkung_positiv = lzPos;
   const lzNeg = (api as { langzeitwirkung_negativ?: string[] }).langzeitwirkung_negativ;
   if (lzNeg && lzNeg.length) law.langzeitwirkung_negativ = lzNeg;
+  const perspektiven = transformPerspektiven(api.urteil_perspektiven, id);
+  if (perspektiven.length > 0) law.urteil_perspektiven = perspektiven;
   return law;
+}
+
+/** Mehrperspektiven-Urteil: nur gültige Stimmen/Haltungen mit Text übernehmen (nur Anzeige). */
+export function transformPerspektiven(raw: unknown, gesetzId: string): UrteilPerspektive[] {
+  if (!Array.isArray(raw)) return [];
+  const out: UrteilPerspektive[] = [];
+  for (const p of raw) {
+    const e = p as Partial<UrteilPerspektive> | null;
+    if (
+      e &&
+      (URTEIL_STIMMEN as readonly string[]).includes(e.stimme as string) &&
+      (URTEIL_HALTUNGEN as readonly string[]).includes(e.haltung as string) &&
+      typeof e.text === 'string' &&
+      e.text.trim() !== ''
+    ) {
+      out.push({ stimme: e.stimme!, haltung: e.haltung!, text: e.text.trim() });
+    } else {
+      logger.warn(`Gesetz[${gesetzId}].urteil_perspektiven: ungültiger Eintrag verworfen`);
+    }
+  }
+  return out;
 }
 
 function transformAgendaZiel(api: AgendaZielApi): AgendaZielContent {

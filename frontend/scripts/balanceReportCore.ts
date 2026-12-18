@@ -132,6 +132,16 @@ export function formatVerlustVerteilung(counts: Record<VerlustGrund, number>): s
   return teile.length > 0 ? teile.join(' · ') : '–';
 }
 
+/**
+ * Mehrperspektiven-Urteil: Mediane der vier Teilpunkte (Wirksamkeit/Solidität/Legitimation/
+ * Kohärenz, je 0–25) als kompakte Zelle, z. B. `21/17/20/15`; ohne Gesetze `–`.
+ */
+export function formatUrteilTeile(e: Pick<AggregatedResult, 'urteilTeilpunkte'>): string {
+  const t = e.urteilTeilpunkte;
+  if (!t || t.wirksamkeit + t.soliditaet + t.legitimation + t.kohaerenz === 0) return '–';
+  return [t.wirksamkeit, t.soliditaet, t.legitimation, t.kohaerenz].map((v) => v.toFixed(0)).join('/');
+}
+
 const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
 const num = (v: number, digits = 0) => v.toFixed(digits);
 
@@ -147,6 +157,7 @@ const COLUMNS = [
   'Bilanz',
   'Agenda',
   'Urteil',
+  'W/S/L/K',
   'Saldo',
   'PK-Ende',
   'PK<10 (Mon.)',
@@ -170,6 +181,7 @@ function rowCells(row: StrategyRow): string[] {
     num(e.bilanzPunkte.median, 1),
     num(e.agendaPunkte.median, 1),
     num(e.urteilPunkte.median, 1),
+    formatUrteilTeile(e),
     num(e.saldo.median, 1),
     num(e.pkEnde.median),
     num(e.pkKnappeMonate.median),
@@ -197,6 +209,10 @@ export function renderMarkdown(data: ReportData): string {
   lines.push(`| Strategien | ${data.strategienAnzahl} |`);
   lines.push(`| Content | ${data.contentVariante} |`);
   lines.push(`| Spieler-Agenda | ${data.spielerAgendaIds.length > 0 ? data.spielerAgendaIds.join(', ') : '(keine)'} (je Stufe gekürzt auf die Onboarding-Anzahl) |`);
+  lines.push('');
+  lines.push(
+    '> Spalte **W/S/L/K**: Mediane der Urteils-Teilpunkte Wirksamkeit / Solidität / Legitimation / Kohärenz (je 0–25, `core/urteil.ts`; nur Läufe mit beschlossenen Gesetzen).',
+  );
   lines.push('');
 
   for (const block of data.bloecke) {

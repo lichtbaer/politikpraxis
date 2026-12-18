@@ -40,10 +40,30 @@ Das Spiel endet mit einem Sieg wenn `spielziel.gesamtpunkte ≥ 40` (Skala 0–1
 |---------|---------|-------|
 | Legislatur-Bilanz | 30 % | 10+ KPI-Metriken (Gesetze, Budget, Koalition …) |
 | Agenda | 35 % | Ampelwert eigener + Koalitionsziele (grün=100, gelb=55, rot=15) |
-| Historisches Urteil | 35 % | `langzeit_score` beschlossener Gesetze (0–10, gew. Mittelwert) |
+| Historisches Urteil | 35 % | „Wirkung statt Gesinnung“: Wirksamkeit, Solidität, Legitimation, Kohärenz (je 0–25, `core/urteil.ts`) |
 | Wahl-Bonus/Malus | −15 … +15 | Linear nach Abstand zur Wahlhürde: +15 ab 10 Pp. darüber, −15 ab 10 Pp. darunter, 0 genau auf der Hürde |
 
-Ohne ein einziges beschlossenes Gesetz fällt das Historische Urteil auf 25 (statt neutral 50 — verhindert passives Gewinnen).
+Ohne ein einziges beschlossenes Gesetz fällt das Historische Urteil auf 13 (gestaffelte Summe 25; früher neutral 50 — verhindert passives Gewinnen).
+
+**Historisches Urteil — Wirkung statt Gesinnung (Mehrperspektiven-Urteil):** Das Urteil bewertet nicht die
+politische Richtung, sondern wie wirksam und solide regiert wurde (Beutelsbacher Konsens: Kontroversität).
+Vier Kriterien, je 0–25 Punkte, alle Konstanten in `frontend/src/core/urteil.ts`:
+
+| Kriterium | Berechnung |
+|-----------|------------|
+| Wirksamkeit | 40 % Ø Wirkdauer-Anteil je Gesetz (Monate eingetretener Wirkung bis Monat 48 / 12) + 60 % Volumen (Σ Wirkdauer-Anteil × Routen-Anteil / 5 Gesetze, gedeckelt) |
+| Solidität | Finanzierung 0–12 (Netto-Haushaltswirkung der Gesetze, solide gegenfinanzierte gelten als gedeckt; −10 Mrd./Jahr ⇒ 0) + Schuldenbremse 0–8 (Restspielraum) + Verfassung 0–5 (−3 je verfassungswidrigem, −1,5 je teilweise gekipptem Gesetz ohne Nachbesserung) |
+| Legitimation | Ø je Gesetz: Weg-Faktor (glatt 1 · Vermittlung 0,85 · Ebenenwechsel 0,75 · überstimmter BR-Einspruch 0,5; −0,15 je weiterer Blockade) × (0,6 + 0,4 × Breite des Bundestags-Ja-Anteils 55…70 %) |
+| Kohärenz | Ø je Gesetz: 1 für Agenda-/Koalitionsziel oder Schlüsselthema des Vertrags, sonst 0,1…0,7 nach Kongruenz mit dem Koalitionsvertrags-Profil (60…95); ohne Vertrag (Stufe 1) 0,5 |
+
+Solidität, Legitimation und Kohärenz sind Durchschnitte je Gesetz und werden unter vier Gesetzen bis auf Faktor
+0,5 gedämpft (Aussagekraft). Ein Haushaltsdefizit am Legislaturende drückt die gesamte Solidität zusätzlich
+(Faktor 1 + Saldo/60, mindestens 0,3; ab Stufe 2). Das Urteil ist nicht die bloße Summe der Kriterien, sondern
+gestaffelt: `100 · (Summe/100)^1,5`. 0 und 100 bleiben erreichbar, Mittelmaß fällt deutlicher ab (Summe 60 ⇒ 46,
+Summe 80 ⇒ 72). Ohne beides lagen Zufallsspiel und schuldenfinanzierte Legislatur nah an gutem Spiel und
+gewannen häufiger als vor dem Umbau. Der frühere Content-Wert `langzeit_score` ist deprecated und fließt nicht mehr ein.
+Zu jedem Gesetz zeigt die Auswertung 3–4 Stimmen gesellschaftlicher Gruppen (`urteil_perspektiven`, mit je
+mindestens einer positiven und einer kritischen Haltung) — nur Anzeige, nicht punktwirksam.
 
 **Wahlhürde (`wahlUeberHuerde`) — Bonus und Malus, kein alleiniges Siegkriterium:**
 `wahlergebnis ≥ electionThreshold` entscheidet **nicht** allein über Sieg/Niederlage, verschiebt den Spielziel-Score aber spürbar: `berechneWahlbonus()` in `core/spielziel.ts` liefert linear bis zu +15 Punkte über bzw. bis zu −15 Punkte unter der Hürde (volle Höhe ab 10 Prozentpunkten Abstand; Konstanten `SPIELZIEL_WAHLBONUS_MAX`, `SPIELZIEL_WAHLMALUS_MAX`, `SPIELZIEL_WAHL_SPANNE`). Zwei Sonderfälle sind möglich:

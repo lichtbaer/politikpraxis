@@ -12,6 +12,9 @@ Prüft Referenz-Integrität, die zur Laufzeit nur still fehlschlägt
 - effect-Keys sind gültige KPIs (al, hh, gi, zf)
 - Bundesrat: 16 Länder, Stimmgewichte summieren zu 69
 - Szenarien: vollständige startKPI
+- Mehrperspektiven-Urteil: app/db/migrations/data/urteil_perspektiven.json —
+  Struktur (stimme/haltung/text, 3–4 Stimmen, ≥ 1 positiv UND ≥ 1 kritisch,
+  de/en gleich aufgebaut) und Gesetz-IDs kommen in den Migrationen vor
 
 Exit-Code 0 = alles konsistent, 1 = Fehler gefunden (CI-tauglich).
 Läuft rein dateibasiert — keine Datenbank nötig.
@@ -19,6 +22,7 @@ Läuft rein dateibasiert — keine Datenbank nötig.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -28,6 +32,12 @@ import yaml
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 CONTENT_DIR = BACKEND_DIR / "app" / "content"
 MIGRATIONS_DIR = BACKEND_DIR / "app" / "db" / "migrations" / "versions"
+
+sys.path.insert(0, str(BACKEND_DIR))
+from app.services.urteil_perspektiven import (  # noqa: E402
+    load_perspektiven,
+    validate_perspektiven,
+)
 
 # Events, die nur per Migration 006 in der DB existieren (Ultimatum-Events
 # der Stufe-3/4-Minister am/gm/bm) und daher in keiner YAML auftauchen.
@@ -195,6 +205,20 @@ def validate_scenarios() -> list[str]:
     return errors
 
 
+def validate_urteil_perspektiven() -> list[str]:
+    """Perspektiven-Datei: Struktur + Gesetz-IDs existieren in den Migrationen."""
+    try:
+        data = load_perspektiven()
+    except (ValueError, json.JSONDecodeError) as e:
+        return [f"urteil_perspektiven.json: {e}"]
+    errors = [f"urteil_perspektiven: {e}" for e in validate_perspektiven(data)]
+    migrations = _migration_text()
+    for gid in data:
+        if f'"{gid}"' not in migrations and f"'{gid}'" not in migrations:
+            errors.append(f"urteil_perspektiven: Gesetz-ID {gid!r} unbekannt")
+    return errors
+
+
 def run_all() -> list[str]:
     char_ids = load_char_ids()
     events = load_events()
@@ -206,6 +230,7 @@ def run_all() -> list[str]:
     errors += validate_choice_structure(events)
     errors += validate_bundesrat()
     errors += validate_scenarios()
+    errors += validate_urteil_perspektiven()
     return errors
 
 

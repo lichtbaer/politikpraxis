@@ -341,3 +341,18 @@ async def test_get_content_version_is_row_order_independent(monkeypatch):
         assert await get_content_version(object()) != v1
     finally:
         content_cache_clear()
+
+
+def test_pick_i18n_liste_fallback_de():
+    """Mehrperspektiven-Urteil: leere Liste der Locale fällt auf de zurück."""
+    from types import SimpleNamespace
+
+    from app.services.content_db_service import _pick_i18n_liste
+
+    de = SimpleNamespace(urteil_perspektiven=[{"stimme": "recht"}])
+    en_leer = SimpleNamespace(urteil_perspektiven=[])
+    en_voll = SimpleNamespace(urteil_perspektiven=[{"stimme": "umwelt"}])
+    feld = "urteil_perspektiven"
+    assert _pick_i18n_liste(en_leer, de, feld) == [{"stimme": "recht"}]
+    assert _pick_i18n_liste(en_voll, de, feld) == [{"stimme": "umwelt"}]
+    assert _pick_i18n_liste(None, None, feld) == []

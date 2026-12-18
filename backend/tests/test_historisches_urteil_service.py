@@ -1,9 +1,9 @@
 """Tests SMA-507 historisches_urteil_service (ohne DB)."""
 
 from app.services.historisches_urteil_service import (
+    URTEIL_FALLBACK,
+    URTEIL_OHNE_GESETZE,
     berechne_historisches_urteil,
-    collect_negative_effects,
-    collect_positive_effects,
     ermittle_kanzler_archetyp,
 )
 
@@ -25,68 +25,53 @@ def _content() -> list[dict]:
     ]
 
 
-def test_collect_effects_dedup_order():
-    by = {r["id"]: r for r in _content()}
-    pos = collect_positive_effects(["g1", "g2"], by)
-    neg = collect_negative_effects(["g1", "g2"], by)
-    assert pos == ["A", "B", "C"]
-    assert neg == ["X", "Y"]
-
-
-def test_berechne_historisches_urteil_summe_und_haushalt():
+def test_urteil_kommt_aus_frontend_spielziel():
     gs = {
-        "gesetze": [
-            {"id": "g1", "status": "beschlossen"},
-            {"id": "g2", "status": "beschlossen"},
-        ],
-        "haushalt": {"saldoKumulativ": 5},
-        "milieuZustimmung": {"a": 50, "b": 73},
-        "verfassungsgerichtAktiv": False,
-        "extremismusWarnung": False,
+        "gesetze": [{"id": "g1", "status": "beschlossen"}],
+        "spielziel": {
+            "urteilPunkte": 72.4,
+            "urteilTeilpunkte": {
+                "wirksamkeit": 20,
+                "soliditaet": 18.5,
+                "legitimation": 19,
+                "kohaerenz": 15,
+            },
+        },
     }
     r = berechne_historisches_urteil(gs, _content())
-    assert r["historischesUrteilDetail"]["langzeitScoreSumme"] == 15
-    assert r["historischesUrteilDetail"]["haushaltNachhaltigkeit"] == 5
-    assert r["historischesUrteilDetail"]["gesellschaftsStabilitaet"] == 5
-    assert r["historischesUrteilDetail"]["institutionenIntegritaet"] == 3
-    roh = 15 + 5 + 5 + 3
-    assert r["historischesUrteilRohscore"] == roh
-    assert r["historischesUrteilPunkte"] == roh
-    assert r["historischesUrteilNote"] == "D"
+    assert r["historischesUrteilPunkte"] == 72
+    assert r["historischesUrteilNote"] == "B"
+    assert r["historischesUrteilDetail"]["quelle"] == "frontend"
+    assert r["historischesUrteilDetail"]["teilpunkte"]["soliditaet"] == 18.5
+    # Deprecated-Felder bleiben, sind aber leer
+    assert r["langzeitwirkungenPositiv"] == []
+    assert r["langzeitwirkungenNegativ"] == []
 
 
-def test_institutionen_verfassungsgericht_vorrang():
-    gs = {
-        "gesetze": [],
-        "haushalt": {"saldoKumulativ": 0},
-        "milieuZustimmung": {"a": 50, "b": 55},
-        "verfassungsgerichtAktiv": True,
-        "extremismusWarnung": True,
-    }
+def test_langzeit_score_fliesst_nicht_mehr_ein():
+    gs = {"gesetze": [{"id": "g1", "status": "beschlossen"}]}
+    hoch = berechne_historisches_urteil(gs, [{"id": "g1", "langzeit_score": 10}])
+    tief = berechne_historisches_urteil(gs, [{"id": "g1", "langzeit_score": 0}])
+    assert hoch["historischesUrteilPunkte"] == tief["historischesUrteilPunkte"]
+
+
+def test_fallback_ohne_spielziel():
+    ohne = berechne_historisches_urteil({"gesetze": []}, [])
+    assert ohne["historischesUrteilPunkte"] == URTEIL_OHNE_GESETZE
+    assert ohne["historischesUrteilDetail"]["quelle"] == "fallback"
+    mit = berechne_historisches_urteil(
+        {"gesetze": [{"id": "g1", "status": "beschlossen"}]}, []
+    )
+    assert mit["historischesUrteilPunkte"] == URTEIL_FALLBACK
+    assert mit["historischesUrteilNote"] == "C"
+
+
+def test_ungueltiges_spielziel_faellt_zurueck():
+    gs = {"gesetze": [], "spielziel": {"urteilPunkte": "viel"}}
     r = berechne_historisches_urteil(gs, [])
-    assert r["historischesUrteilDetail"]["institutionenIntegritaet"] == -10
-
-
-def test_note_schwellen_wie_bilanz():
-    gs_min = {
-        "gesetze": [],
-        "haushalt": {"saldoKumulativ": 0},
-        "milieuZustimmung": {"a": 40, "b": 70},
-        "verfassungsgerichtAktiv": False,
-        "extremismusWarnung": False,
-    }
-    content = [
-        {
-            "id": "x",
-            "langzeit_score": 70,
-            "langzeitwirkung_positiv": [],
-            "langzeitwirkung_negativ": [],
-        }
-    ]
-    gs_min["gesetze"] = [{"id": "x", "status": "beschlossen"}]
-    r = berechne_historisches_urteil(gs_min, content)
-    assert r["historischesUrteilPunkte"] == 80
-    assert r["historischesUrteilNote"] == "A"
+    assert r["historischesUrteilDetail"]["quelle"] == "fallback"
+    gs2 = {"gesetze": [], "spielziel": {"urteilPunkte": 250}}
+    assert berechne_historisches_urteil(gs2, [])["historischesUrteilPunkte"] == 100
 
 
 def test_archetyp_stufe4_nur():

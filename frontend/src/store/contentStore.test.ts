@@ -14,6 +14,7 @@ import {
   getContentBundle,
   istContentVersionAbweichend,
   OFFLINE_CONTENT_VERSION,
+  transformPerspektiven,
 } from './contentStore';
 import { createInitialState } from '../core/state';
 
@@ -233,5 +234,23 @@ describe('contentStore: Content-Version (#244)', () => {
     expect(istContentVersionAbweichend('aaa', null)).toBe(false);
     expect(istContentVersionAbweichend(OFFLINE_CONTENT_VERSION, 'aaa')).toBe(false);
     expect(istContentVersionAbweichend('aaa', OFFLINE_CONTENT_VERSION)).toBe(false);
+  });
+});
+
+describe('contentStore: Urteils-Perspektiven (Mehrperspektiven-Urteil)', () => {
+  it('übernimmt gültige Einträge und verwirft unbekannte Stimmen/Haltungen und leere Texte', () => {
+    const roh = [
+      { stimme: 'oekonomie', haltung: 'gemischt', text: ' Text A ' },
+      { stimme: 'partei_x', haltung: 'positiv', text: 'B' },
+      { stimme: 'umwelt', haltung: 'super', text: 'C' },
+      { stimme: 'recht', haltung: 'kritisch', text: '   ' },
+      null,
+      { stimme: 'arbeitnehmer', haltung: 'positiv', text: 'D' },
+    ];
+    expect(transformPerspektiven(roh, 'g1')).toEqual([
+      { stimme: 'oekonomie', haltung: 'gemischt', text: 'Text A' },
+      { stimme: 'arbeitnehmer', haltung: 'positiv', text: 'D' },
+    ]);
+    expect(transformPerspektiven(undefined, 'g1')).toEqual([]);
   });
 });

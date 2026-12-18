@@ -2178,19 +2178,20 @@ export interface components {
             laender_pilot_moeglich: boolean;
             /**
              * Langzeit Score
+             * @deprecated
              * @default 0
              */
             langzeit_score: number;
             /**
              * Langzeitwirkung Negativ
-             * @default []
+             * @deprecated
              */
-            langzeitwirkung_negativ: string[];
+            langzeitwirkung_negativ?: string[];
             /**
              * Langzeitwirkung Positiv
-             * @default []
+             * @deprecated
              */
-            langzeitwirkung_positiv: string[];
+            langzeitwirkung_positiv?: string[];
             /**
              * Lobby Gain Range
              * @default {}
@@ -2248,6 +2249,11 @@ export interface components {
             tags: string[];
             /** Titel */
             titel: string;
+            /**
+             * Urteil Perspektiven
+             * @default []
+             */
+            urteil_perspektiven: components["schemas"]["UrteilPerspektiveSchema"][];
             /** Zustimmungspflichtig */
             zustimmungspflichtig?: boolean | null;
         };
@@ -2709,6 +2715,25 @@ export interface components {
             anzahl: number;
             /** Titel */
             titel: string;
+        };
+        /**
+         * UrteilPerspektiveSchema
+         * @description Mehrperspektiven-Urteil: typische Erwartung einer gesellschaftlichen Gruppe
+         *     an die Langzeitwirkung eines Gesetzes (nur Anzeige, nicht punktwirksam).
+         */
+        UrteilPerspektiveSchema: {
+            /**
+             * Haltung
+             * @enum {string}
+             */
+            haltung: "positiv" | "gemischt" | "kritisch";
+            /**
+             * Stimme
+             * @enum {string}
+             */
+            stimme: "oekonomie" | "arbeitnehmer" | "arbeitgeber" | "umwelt" | "buergerrechte" | "sicherheit" | "kommunen" | "recht" | "landwirtschaft" | "wissenschaft" | "gesundheit";
+            /** Text */
+            text: string;
         };
         /** UserResponse */
         UserResponse: {

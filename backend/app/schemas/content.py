@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -66,6 +66,31 @@ class CharResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+UrteilStimme = Literal[
+    "oekonomie",
+    "arbeitnehmer",
+    "arbeitgeber",
+    "umwelt",
+    "buergerrechte",
+    "sicherheit",
+    "kommunen",
+    "recht",
+    "landwirtschaft",
+    "wissenschaft",
+    "gesundheit",
+]
+UrteilHaltung = Literal["positiv", "gemischt", "kritisch"]
+
+
+class UrteilPerspektiveSchema(BaseModel):
+    """Mehrperspektiven-Urteil: typische Erwartung einer gesellschaftlichen Gruppe
+    an die Langzeitwirkung eines Gesetzes (nur Anzeige, nicht punktwirksam)."""
+
+    stimme: UrteilStimme
+    haltung: UrteilHaltung
+    text: str
+
+
 class GesetzResponse(BaseModel):
     id: str
     tags: list[str]
@@ -102,9 +127,13 @@ class GesetzResponse(BaseModel):
     desc: str
     locked_until_event: str | None = None
     zustimmungspflichtig: bool | None = None
-    langzeit_score: int = 0
-    langzeitwirkung_positiv: list[str] = []
-    langzeitwirkung_negativ: list[str] = []
+    # Deprecated (Mehrperspektiven-Urteil): nicht mehr Teil der Wertung, nur noch
+    # aus Abwärtskompatibilität geliefert. Ersetzt durch urteil_perspektiven.
+    langzeit_score: int = Field(default=0, deprecated=True)
+    langzeitwirkung_positiv: list[str] = Field(default_factory=list, deprecated=True)
+    langzeitwirkung_negativ: list[str] = Field(default_factory=list, deprecated=True)
+    # Locale-abhängig (Fallback de); 3–4 Stimmen, sonst leer
+    urteil_perspektiven: list[UrteilPerspektiveSchema] = []
 
     model_config = ConfigDict(from_attributes=True)
 

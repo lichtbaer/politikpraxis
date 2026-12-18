@@ -288,6 +288,8 @@ export function gegenfinanzierungAuswaehlenCommand(
   s = einbringen(s, gesetzId, ctx);
   const newLaw = s.gesetze.find((g) => g.id === gesetzId);
   if (newLaw && newLaw.status !== 'entwurf') {
+    // Mehrperspektiven-Urteil (Solidität): gewählte Gegenfinanzierung festhalten
+    s = { ...s, gegenfinanzierungWahl: { ...(s.gegenfinanzierungWahl ?? {}), [gesetzId]: option.key } };
     return {
       state: s,
       effect: {

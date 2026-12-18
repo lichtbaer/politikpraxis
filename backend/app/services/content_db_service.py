@@ -131,6 +131,18 @@ def _fallback_locale(locale: str) -> str:
     return LOCALE_FALLBACK.get(locale, "de")
 
 
+def _pick_i18n_liste(
+    primary: Any | None, fallback: Any | None, field: str
+) -> list[Any]:
+    """Wie _pick_i18n für Listen-Felder: leere Liste der Locale → Fallback-Locale."""
+    for row in (primary, fallback):
+        if row is not None:
+            val = getattr(row, field, None)
+            if isinstance(val, list) and val:
+                return list(val)
+    return []
+
+
 def _pick_i18n(
     primary: Any | None,
     fallback: Any | None,
@@ -368,6 +380,9 @@ async def fetch_gesetze(db: AsyncSession, locale: str) -> list[dict]:
                     "langzeit_score": int(g.langzeit_score or 0),
                     "langzeitwirkung_positiv": list(g.langzeitwirkung_positiv_de or []),
                     "langzeitwirkung_negativ": list(g.langzeitwirkung_negativ_de or []),
+                    "urteil_perspektiven": _pick_i18n_liste(
+                        i18n_p, i18n_f, "urteil_perspektiven"
+                    ),
                     "titel": _pick_i18n(i18n_p, i18n_f, "titel", ""),
                     "kurz": _pick_i18n(i18n_p, i18n_f, "kurz", ""),
                     "desc": _pick_i18n(i18n_p, i18n_f, "desc", ""),

@@ -31,6 +31,7 @@ import { useUIStore } from '../../store/uiStore';
 import { PLAYTEST_CONFIG } from '../../config/playtest';
 import { UserTestFeedbackModal } from '../components/UserTestFeedbackModal/UserTestFeedbackModal';
 import styles from './SpielauswertungScreen.module.css';
+import { UrteilTeilpunkteListe } from '../components/UrteilAuswertung/UrteilAuswertung';
 
 type Props = {
   wahlergebnis: number;
@@ -261,10 +262,13 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
               <p className={styles.muted}>
                 {t(
                   'game:auswertung.spielzielUrteilDetail',
-                  'Historisches Urteil bezieht sich auf {{n}} beschlossene Gesetze (Content-Feld Langzeit-Score).',
+                  'Historisches Urteil über {{n}} beschlossene Gesetze: Wirksamkeit, Solidität, Legitimation und Kohärenz (je bis 25 Punkte).',
                   { n: spielziel.beschlosseneGesetzeUrteil },
                 )}
               </p>
+            )}
+            {spielziel.urteilTeilpunkte && (
+              <UrteilTeilpunkteListe teilpunkte={spielziel.urteilTeilpunkte} detail={spielziel.urteilDetail} />
             )}
           </>
         ) : (

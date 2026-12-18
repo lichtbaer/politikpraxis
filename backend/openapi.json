@@ -3064,11 +3064,12 @@
           },
           "langzeit_score": {
             "default": 0,
+            "deprecated": true,
             "title": "Langzeit Score",
             "type": "integer"
           },
           "langzeitwirkung_negativ": {
-            "default": [],
+            "deprecated": true,
             "items": {
               "type": "string"
             },
@@ -3076,7 +3077,7 @@
             "type": "array"
           },
           "langzeitwirkung_positiv": {
-            "default": [],
+            "deprecated": true,
             "items": {
               "type": "string"
             },
@@ -3190,6 +3191,14 @@
           "titel": {
             "title": "Titel",
             "type": "string"
+          },
+          "urteil_perspektiven": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/UrteilPerspektiveSchema"
+            },
+            "title": "Urteil Perspektiven",
+            "type": "array"
           },
           "zustimmungspflichtig": {
             "anyOf": [
@@ -4533,6 +4542,48 @@
           "anzahl"
         ],
         "title": "TitelCount",
+        "type": "object"
+      },
+      "UrteilPerspektiveSchema": {
+        "description": "Mehrperspektiven-Urteil: typische Erwartung einer gesellschaftlichen Gruppe\nan die Langzeitwirkung eines Gesetzes (nur Anzeige, nicht punktwirksam).",
+        "properties": {
+          "haltung": {
+            "enum": [
+              "positiv",
+              "gemischt",
+              "kritisch"
+            ],
+            "title": "Haltung",
+            "type": "string"
+          },
+          "stimme": {
+            "enum": [
+              "oekonomie",
+              "arbeitnehmer",
+              "arbeitgeber",
+              "umwelt",
+              "buergerrechte",
+              "sicherheit",
+              "kommunen",
+              "recht",
+              "landwirtschaft",
+              "wissenschaft",
+              "gesundheit"
+            ],
+            "title": "Stimme",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stimme",
+          "haltung",
+          "text"
+        ],
+        "title": "UrteilPerspektiveSchema",
         "type": "object"
       },
       "UserResponse": {
