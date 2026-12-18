@@ -25,6 +25,7 @@ import { echterContent } from './echterContent';
 import { createInitialState } from '../state';
 import { berechneOptionen, brauchtGegenfinanzierung } from '../systems/economics/gegenfinanzierung';
 import { mulberry32 } from '../rng';
+import { ELECTION_THRESHOLDS_BY_COMPLEXITY } from '../constants';
 
 const N = 200;
 const COMPLEXITY = 4;
@@ -157,13 +158,9 @@ describe('Gewinnvarianten', () => {
     expect(wahlk.wahlprognose.median).toBeGreaterThanOrEqual(muster.wahlprognose.median - 5);
   });
 
-  it('Erdrutschsieg möglich: allrounder erreicht obere Prognose-Quantile über der Wahlhürde', () => {
-    const result = monteCarlo(SIM_CONTENT, strategien['allrounder'], N, COMPLEXITY);
-    // Erdrutschsieg-Schwelle (55%+) ist mit einfachem Testinhalt (4 Basis-Gesetze) nicht erreichbar.
-    // Wir prüfen p90 > 45%: die besten 10% der Runs sollen über der realen Wahlhürde (42%) liegen.
-    expect(result.wahlprognose.p90).toBeGreaterThan(45);
-    expect(result.crashes).toBe(0);
-  });
+  // „Erdrutschsieg möglich“ läuft seit der Bundesrat-Korrektur auf echtem Content (Block G):
+  // Im 19-Gesetze-Fixture ist `sr` (Körperschaftsteuer) jetzt korrekt Zustimmungsgesetz und
+  // scheitert meist im Bundesrat — das Fixture hat dann zu wenig Hebel für die Prognose.
 
   it('koalitionsmanager: medianer agendaPunkte ≥ koalitionsbrecher', () => {
     const manager = monteCarlo(SIM_CONTENT, strategien['koalitionsmanager'], N, COMPLEXITY);
@@ -465,6 +462,12 @@ describe('Echter Content (DB-Snapshot)', () => {
     const muster = monteCarlo(echterContent(), strategien['musterschueler'], N_ECHT, 4, AGENDA);
     const passiv = monteCarlo(echterContent(), strategien['pk_horten'], N_ECHT, 4, AGENDA);
     expect(muster.gewinnRate).toBeGreaterThan(passiv.gewinnRate);
+  }, 120_000);
+
+  it('Erdrutschsieg möglich: obere Prognose-Quantile von wahlkaempfer klar über der Hürde (Stufe 4)', () => {
+    const result = monteCarlo(echterContent(), strategien['wahlkaempfer'], N_ECHT, 4, AGENDA);
+    expect(result.wahlprognose.p90).toBeGreaterThan(ELECTION_THRESHOLDS_BY_COMPLEXITY[4] + 5);
+    expect(result.crashes).toBe(0);
   }, 120_000);
 
   // Zielbänder (#267, #475, #483, #484) — Math.random ist geseedet (siehe oben).
