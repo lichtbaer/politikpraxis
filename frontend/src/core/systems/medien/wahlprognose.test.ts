@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { berechneWahlprognose } from './wahlprognose';
+import { amtsabnutzung, berechneWahlprognose } from './wahlprognose';
+import { AMTSABNUTZUNG_MAX_BY_COMPLEXITY, LEGISLATUR_MONATE } from '../../constants';
 import type { GameState, ContentBundle } from '../../types';
 
 function createMockState(overrides: Partial<GameState> = {}): GameState {
@@ -103,5 +104,33 @@ describe('berechneWahlprognose', () => {
     const contentStufe3 = { ...content, milieus: milieusStufe3 };
     const result = berechneWahlprognose(state, contentStufe3, 2);
     expect(result).toBe(52); // Kein sichtbares Milieu → zust.g
+  });
+});
+
+describe('amtsabnutzung', () => {
+  it('ist 0 zu Beginn und wächst linear bis zum Maximum am Legislaturende', () => {
+    for (const stufe of [1, 2, 3, 4]) {
+      const max = AMTSABNUTZUNG_MAX_BY_COMPLEXITY[stufe];
+      expect(amtsabnutzung(0, stufe)).toBe(0);
+      expect(amtsabnutzung(LEGISLATUR_MONATE / 2, stufe)).toBeCloseTo(max / 2, 1);
+      expect(amtsabnutzung(LEGISLATUR_MONATE, stufe)).toBe(max);
+      // nach Legislaturende gedeckelt
+      expect(amtsabnutzung(LEGISLATUR_MONATE + 5, stufe)).toBe(max);
+    }
+  });
+
+  it('unbekannte Stufe ⇒ keine Amtsabnutzung', () => {
+    expect(amtsabnutzung(48, 99)).toBe(0);
+  });
+
+  it('wird auf Stufe 2+ von der Milieu-Prognose abgezogen, Stufe 1 bleibt zust.g', () => {
+    const zust = { g: 50, arbeit: 50, mitte: 50, prog: 50 };
+    const milieuZustimmung = { postmaterielle: 50, buergerliche_mitte: 50 };
+    const frueh = berechneWahlprognose(createMockState({ month: 0, zust, milieuZustimmung }), content, 3);
+    const spaet = berechneWahlprognose(createMockState({ month: LEGISLATUR_MONATE, zust, milieuZustimmung }), content, 3);
+    expect(frueh).toBe(50);
+    expect(spaet).toBe(Math.round(50 - AMTSABNUTZUNG_MAX_BY_COMPLEXITY[3]));
+    // Stufe 1: Abzug erfolgt in der Engine auf zust.g, nicht hier (kein Doppelabzug)
+    expect(berechneWahlprognose(createMockState({ month: LEGISLATUR_MONATE, zust }), content, 1)).toBe(50);
   });
 });

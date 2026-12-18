@@ -2269,12 +2269,13 @@
   "auswertung": {
     "achievementUnlockedToast": "🏆 Erfolg freigeschaltet: {{title}}",
     "noteHint": "Note aus fünf Dimensionen (Demokratie, Wirtschaft, Gesellschaft, Kommunikation, Effizienz).",
-    "spielzielHint": "Gesamtnote aus Legislatur-Bilanz (30 %), Agenda (35 %) und historischem Urteil der Gesetze (35 %). Die Wahlhürde gibt einen kleinen Bonus.",
+    "spielzielHint": "Gesamtnote aus Legislatur-Bilanz (30 %), Agenda (35 %) und historischem Urteil der Gesetze (35 %). Das Wahlergebnis wirkt als Bonus oder Malus: bis zu +15 Punkte über, bis zu −15 Punkte unter der Wahlhürde.",
     "spielzielPunkte": "{{pts}} von 100 Punkten",
     "spielzielBilanz": "Bilanz (30 %)",
     "spielzielAgenda": "Agenda (35 %)",
     "spielzielUrteil": "Historisches Urteil (35 %)",
     "spielzielWahlbonus": "Wahlbonus",
+    "spielzielWahlmalus": "Wahlmalus",
     "spielzielAgendaDetail": "Agenda erfüllt: Spieler {{sE}}/{{sG}}, Koalition {{kE}}/{{kG}}",
     "spielzielUrteilDetail": "Historisches Urteil bezieht sich auf {{n}} beschlossene Gesetze (Content-Feld Langzeit-Score).",
     "profilHint": "Zusätzliche Profil-Einordnung (fünf Dimensionen):",
@@ -2373,7 +2374,7 @@
       },
       "zustimmung": {
         "term": "Zustimmung / Wahlprognose",
-        "explanation": "Wie beliebt deine Regierung ist. Die Wahlprognose beeinflusst den Wahlbonus (0–4 Punkte). Gewonnen wird, wenn der Dreipfeiler-Score (Legislatur-Bilanz 30 %, Agenda 35 %, historisches Urteil 35 % + Wahlbonus) am Ende ≥ 40 Punkte erreicht."
+        "explanation": "Wie beliebt deine Regierung ist. Das Wahlergebnis wirkt als Bonus oder Malus: über der Wahlhürde bis zu +15, darunter bis zu −15 Punkte. Mit der Zeit nutzt sich deine Regierung ab — die Prognose sinkt über die Legislatur, wenn du nicht gegensteuerst. Gewonnen wird, wenn der Dreipfeiler-Score (Legislatur-Bilanz 30 %, Agenda 35 %, historisches Urteil 35 % ± Wahl-Bonus/Malus) am Ende ≥ 40 Punkte erreicht."
       },
       "kongruenz": {
         "term": "Kongruenz",
@@ -2570,7 +2571,7 @@
   },
   "kanzlerbilanz": {
     "title": "Kanzlerbilanz",
-    "subtitle": "Bilanz, Agenda und historisches Urteil fließen in die Gesamtnote ein (Wahlbonus separat in der Auswertung).",
+    "subtitle": "Bilanz, Agenda und historisches Urteil fließen in die Gesamtnote ein (Wahl-Bonus/Malus separat in der Auswertung).",
     "cardBilanz": "Bilanz",
     "cardAgenda": "Agenda",
     "cardUrteil": "Urteil",
@@ -2671,7 +2672,7 @@
     "losgehts": "Los geht's!",
     "ziel": {
       "title": "Dein Ziel: die Wiederwahl",
-      "text": "Du führst die Bundesregierung durch 48 Monate. Links siehst du deine Wahlprognose — sie beeinflusst deinen Wahlbonus (0–4 Punkte). Gewonnen wird durch den Dreipfeiler-Score aus Legislatur-Bilanz (30 %), Agenda (35 %) und historischem Urteil der Gesetze (35 %), plus Wahlbonus — insgesamt ≥ 40 von 100 Punkten. Auf der Einstiegsstufe musst du zusätzlich alle deine Agenda-Ziele erreichen."
+      "text": "Du führst die Bundesregierung durch 48 Monate. Links siehst du deine Wahlprognose — sie sinkt durch Amtsabnutzung über die Legislatur. Liegt das Wahlergebnis über der Wahlhürde, gibt es bis zu +15 Punkte, darunter bis zu −15. Gewonnen wird durch den Dreipfeiler-Score aus Legislatur-Bilanz (30 %), Agenda (35 %) und historischem Urteil der Gesetze (35 %), plus/minus Wahlergebnis — insgesamt ≥ 40 von 100 Punkten. Auf der Einstiegsstufe musst du zusätzlich alle deine Agenda-Ziele erreichen."
     },
     "gesetze": {
       "title": "Gesetze einbringen",
@@ -3175,7 +3176,7 @@
     },
     "wahlprognose": {
       "label": "Wahlprognose",
-      "text": "Aktuelle Umfragewerte — wie viele Prozent würden deine Partei wählen. Die Wahlprognose beeinflusst den Wahlbonus (bis zu 4 Punkte). Primäres Siegkriterium ist der Dreipfeiler-Score ≥ 40 Punkte — die Wahlhürde allein entscheidet nicht."
+      "text": "Aktuelle Umfragewerte — wie viele Prozent würden deine Partei wählen. Das Wahlergebnis bringt über der Wahlhürde bis zu +15, darunter bis zu −15 Punkte; Amtsabnutzung drückt die Prognose mit der Zeit. Primäres Siegkriterium ist der Dreipfeiler-Score ≥ 40 Punkte — die Wahlhürde allein entscheidet nicht."
     }
   },
   "aufmerksamkeit": {

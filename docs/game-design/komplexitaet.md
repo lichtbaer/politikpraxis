@@ -28,7 +28,7 @@ Zusätzlich filtern **Content-Felder** wie `min_complexity` (Gesetze, Events, Mi
 - Zufalls-Events: Pool wird pro Lauf per `selectEventPool` auf eine **Teilmenge** reduziert; komplexere Event-Typen haben eigene `min_complexity` im Content. **Keine Story-Arc-Einstiege** — ohne Folge-Events käme ihre Fortsetzung nie
 - **Legislatur-Agenda mit 2 selbst gewählten Zielen** (#267), nur **Gesetzesziele** (#475): Stufe 1 hat weder Milieu-Werte noch Verbands-Hebel, Milieuziele kommen ab Stufe 2 („Prekäre“ ab 3), Verbandsziele ab Stufe 3 (Verbandsgespräch). Siegbedingung auf dieser Stufe: **beide Ziele erfüllt** (zusätzlich ≥ 40 Punkte und mindestens ein beschlossenes Gesetz). Auf Stufe 1 gehen Gesetze fast von selbst durch — reine Punkte trennten gutes von zufälligem Spiel kaum; die Ziele sind das sichtbare Siegkriterium der Einstiegsstufe
 
-**Wahlhürde:** 35% (wird beim Spielstart in `state.electionThreshold` gesetzt)
+**Wahlhürde:** 36% (wird beim Spielstart in `state.electionThreshold` gesetzt)
 
 **Spielgefühl:** Fokus Bundestag und Kern-Loop; weniger parallele Akteure.
 
@@ -45,7 +45,7 @@ Zusätzlich filtern **Content-Felder** wie `min_complexity` (Gesetze, Events, Mi
 - Haushaltsdebatte, Schuldenbremse-Widget, Konjunktur-Anzeige, Vermittlungsausschuss, Legislatur-Bilanz, Medienklima-Grundzüge, u. v. m. (siehe `features.ts`)
 - **Folge-Events und Story-Arcs** (`followup_events`, seit #267 ab Stufe 2 statt 4)
 
-**Wahlhürde:** 38%
+**Wahlhürde:** 42%
 
 ---
 
@@ -57,7 +57,7 @@ Zusätzlich filtern **Content-Felder** wie `min_complexity` (Gesetze, Events, Mi
 - Kabinett bis zu **7** Personen; erweiterte Minister-Pools (`kabinett_erweiterung`)
 - Alle **7 Milieus** im Medien-Screen, Politikfeld-Druck, Verbands-Lobbying, Partner-Widerstand vor Einbringen, Normenkontrolle, erweiterte EU-Mechaniken (`eu_klima`, `eu_reaktiv`, …)
 
-**Wahlhürde:** 40%
+**Wahlhürde:** 43%
 
 ---
 
@@ -68,7 +68,7 @@ Zusätzlich filtern **Content-Felder** wie `min_complexity` (Gesetze, Events, Mi
 - Kabinett bis zu **8** Personen (`kabinett_voll`)
 - EU-Events voll, Medien-Agenda im erweiterten Sinn, Konjunkturzyklen / expliziteres Budget, Milieu-Drift, Koalitionsvertrag-Score, Koalitionspartner-Alleingang, erweiterte Medienakteure, Sachverständigenrat, u. a.
 
-**Wahlhürde:** 42%
+**Wahlhürde:** 44%
 
 **Hinweis:** Die vollständige Liste steht in `frontend/src/core/systems/features.ts` — diese Dokuseite fasst nur zusammen.
 
@@ -90,7 +90,8 @@ Zusätzlich filtern **Content-Felder** wie `min_complexity` (Gesetze, Events, Mi
 | Legislatur-Agenda (Spielerziele) | 2 (Pflicht) | 2 | 3 | 3 |
 | Folge-Events / Story-Arcs | — | ✓ | ✓ | ✓ |
 | EU-Events | — | — | teils | ✓ |
-| Wahlhürde (%) | 35 | 38 | 40 | 42 |
+| Wahlhürde (%) | 36 | 42 | 43 | 44 |
+| Amtsabnutzung bis Monat 48 (Pp.) | 9 | 17 | 12 | 11 |
 
 ---
 

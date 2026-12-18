@@ -47,8 +47,23 @@ Die Sim löst Modals so auf, wie eine umsichtige Spielerin es täte:
 | Stufe | Band |
 |---|---|
 | 1 | `pk_horten`/`nur_sparen` ≤ 10 %, `random` < 50 %, `agenda_fokus` ≥ 70 % und > Zufall + 30 Pp., `musterschueler` ≥ 60 % |
-| 2–4 | `pk_horten` 0 %, `random` ≤ 60 % (#475), `agenda_fokus`/`musterschueler`/`koalitionsmanager` ≥ 60 % |
+| 2–4 | `pk_horten` 0 %, `random` ≤ 40 % (#475; Report-Ziel < 30 %), `agenda_fokus`/`musterschueler`/`koalitionsmanager` ≥ 60 % |
 | 3 → 4 | Für koalitionsbewusste Strategien ist Stufe 4 nicht leichter als Stufe 3 (Toleranz 10 Pp., #483) |
+
+### Wahlhürde-Bänder (Block G, Wahl als Bonus und Malus)
+
+Das Wahlergebnis wirkt als Bonus/Malus bis ±15 Punkte; die Amtsabnutzung senkt die Prognose
+über die Legislatur (siehe [Core Loop](../game-design/core-loop.md)). Geprüft wird die
+Wahlhürden-Rate (`wahlUeberHuerdeRate`):
+
+| Stufe | Band |
+|---|---|
+| 1 | `pk_horten` schafft die Hürde nicht sicher (≤ 80 %) |
+| 2–4 | `pk_horten`/`nur_sparen`/`medienmogul` < 50 %, `musterschueler`/`koalitionsmanager` > 50 % |
+| 4 | `wahlkaempfer` > `pk_horten` + 25 Pp.; p90 der `wahlkaempfer`-Prognose > Hürde + 5 („Erdrutschsieg möglich“) |
+
+Die beiden letzten Tests liefen früher auf dem 19-Gesetze-Fixture; mit Amtsabnutzung erreicht
+dort auf Stufe 4 keine Strategie mehr die Hürde, daher prüfen sie jetzt den echten Content.
 
 `agenda_fokus` (#484) spielt gezielt auf offene Agenda- und Koalitionsziele: passende Gesetze
 für Gesetzesziele, Verbandsgespräche für Verbandsziele, Gesetze mit hoher Milieu-Kongruenz für

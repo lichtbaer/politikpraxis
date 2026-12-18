@@ -25,6 +25,7 @@ import { echterContent } from './echterContent';
 import { createInitialState } from '../state';
 import { berechneOptionen, brauchtGegenfinanzierung } from '../systems/economics/gegenfinanzierung';
 import { mulberry32 } from '../rng';
+import { ELECTION_THRESHOLDS_BY_COMPLEXITY } from '../constants';
 
 const N = 200;
 const COMPLEXITY = 4;
@@ -128,17 +129,15 @@ describe('Balance-Simulation (echte Engine)', () => {
     expect(result.gewinnRate).toBeGreaterThan(0.5);
   });
 
-  it('Wahlhürde differenziert: wahlkaempfer schafft die Hürde deutlich öfter als pk_horten', () => {
-    const aktiv = monteCarlo(SIM_CONTENT, strategien['wahlkaempfer'], N, COMPLEXITY);
-    const passiv = monteCarlo(SIM_CONTENT, strategien['pk_horten'], N, COMPLEXITY);
-    expect(aktiv.wahlUeberHuerdeRate).toBeGreaterThan(passiv.wahlUeberHuerdeRate + 0.25);
-  });
+  // Wahlhürde differenziert (wahlkaempfer vs. pk_horten) — seit Einführung der Amtsabnutzung
+  // im Block „Echter Content“: Mit dem 19-Gesetze-Fixture erreicht auf Stufe 4 keine Strategie
+  // mehr die Hürde (zu wenig Hebel für die Prognose), die Aussage ist nur am echten Content sinnvoll.
 });
 
 // =============================================================================
 // Block B: Gewinnvarianten
 // Testet verschiedene Wege zum Sieg über Score-Qualität und Wahlprognose.
-// Die Sim läuft mit der realen Wahlhürde der Stufe (42% bei Komplexität 4).
+// Die Sim läuft mit der realen Wahlhürde der Stufe (44 % bei Komplexität 4).
 // =============================================================================
 describe('Gewinnvarianten', () => {
   const strategien = alleStrategien();
@@ -157,13 +156,8 @@ describe('Gewinnvarianten', () => {
     expect(wahlk.wahlprognose.median).toBeGreaterThanOrEqual(muster.wahlprognose.median - 5);
   });
 
-  it('Erdrutschsieg möglich: allrounder erreicht obere Prognose-Quantile über der Wahlhürde', () => {
-    const result = monteCarlo(SIM_CONTENT, strategien['allrounder'], N, COMPLEXITY);
-    // Erdrutschsieg-Schwelle (55%+) ist mit einfachem Testinhalt (4 Basis-Gesetze) nicht erreichbar.
-    // Wir prüfen p90 > 45%: die besten 10% der Runs sollen über der realen Wahlhürde (42%) liegen.
-    expect(result.wahlprognose.p90).toBeGreaterThan(45);
-    expect(result.crashes).toBe(0);
-  });
+  // „Erdrutschsieg möglich“ (obere Prognose-Quantile über der Wahlhürde) — ebenfalls in den
+  // Block „Echter Content“ verschoben: Mit Amtsabnutzung liegt das Fixture strukturell darunter.
 
   it('koalitionsmanager: medianer agendaPunkte ≥ koalitionsbrecher', () => {
     const manager = monteCarlo(SIM_CONTENT, strategien['koalitionsmanager'], N, COMPLEXITY);
@@ -467,6 +461,43 @@ describe('Echter Content (DB-Snapshot)', () => {
     expect(muster.gewinnRate).toBeGreaterThan(passiv.gewinnRate);
   }, 120_000);
 
+  // Wahl als Bonus und Malus: Amtsabnutzung + Wahlhürde trennen passives von aktivem Spiel.
+  describe('Wahlhürde (Amtsabnutzung)', () => {
+    const huerde = (name: string, stufe: number, n: number) =>
+      monteCarlo(echterContent(), strategien[name], n, stufe, AGENDA).wahlUeberHuerdeRate;
+    const pct = (r: number) => `${(r * 100).toFixed(0)} %`;
+
+    it('Stufe 4: wahlkaempfer schafft die Hürde deutlich öfter als pk_horten', () => {
+      const aktiv = huerde('wahlkaempfer', 4, N_ECHT);
+      const passiv = huerde('pk_horten', 4, N_ECHT);
+      expect(aktiv).toBeGreaterThan(passiv + 0.25);
+    }, 120_000);
+
+    it('Erdrutschsieg möglich: obere Prognose-Quantile von wahlkaempfer klar über der Hürde (Stufe 4)', () => {
+      const result = monteCarlo(echterContent(), strategien['wahlkaempfer'], N_ECHT, 4, AGENDA);
+      expect(result.wahlprognose.p90).toBeGreaterThan(ELECTION_THRESHOLDS_BY_COMPLEXITY[4] + 5);
+      expect(result.crashes).toBe(0);
+    }, 120_000);
+
+    it('Stufe 1: Nichtstun schafft die Hürde nicht sicher', () => {
+      const r = huerde('pk_horten', 1, N_ECHT);
+      if (r > 0.8) throw new Error(`pk_horten Stufe 1: Wahlhürde ${pct(r)} > 80 %`);
+    }, 120_000);
+
+    it('Stufe 2–4: passive Strategien verfehlen die Hürde überwiegend, gutes Spiel schafft sie überwiegend', () => {
+      for (const stufe of [2, 3, 4]) {
+        for (const passiv of ['pk_horten', 'nur_sparen', 'medienmogul']) {
+          const r = huerde(passiv, stufe, N_ECHT);
+          if (r >= 0.5) throw new Error(`${passiv} Stufe ${stufe}: Wahlhürde ${pct(r)} ≥ 50 %`);
+        }
+        for (const gut of ['musterschueler', 'koalitionsmanager']) {
+          const r = huerde(gut, stufe, N_ECHT);
+          if (r <= 0.5) throw new Error(`${gut} Stufe ${stufe}: Wahlhürde ${pct(r)} ≤ 50 %`);
+        }
+      }
+    }, 400_000);
+  });
+
   // Zielbänder (#267, #475, #483, #484) — Math.random ist geseedet (siehe oben).
   describe('Zielbänder', () => {
     const rate = (name: string, stufe: number, n: number) =>
@@ -486,12 +517,14 @@ describe('Echter Content (DB-Snapshot)', () => {
       expect(rate('musterschueler', 1, n)).toBeGreaterThanOrEqual(0.6);
     }, 240_000);
 
-    it('Stufe 2–4: Nichtstun verliert immer, Zufall höchstens 60 %, gutes Spiel mindestens 60 %', () => {
+    it('Stufe 2–4: Nichtstun verliert immer, Zufall höchstens 40 %, gutes Spiel mindestens 60 %', () => {
       for (const stufe of [2, 3, 4]) {
         expect(rate('pk_horten', stufe, 40)).toBe(0);
-        // #475: Ziele, die schon zum Start erfüllt waren, trugen Zufallsspiel auf 69–92 %
+        // #475: Ziele, die schon zum Start erfüllt waren, trugen Zufallsspiel auf 69–92 %.
+        // Wahl-Malus + Amtsabnutzung: random liegt im Report bei 14–27 % (Ziel < 30 %);
+        // Schwelle 40 % lässt Spielraum für Monte-Carlo-Rauschen bei n = 100.
         const zufall = rate('random', stufe, 100);
-        if (zufall > 0.6) throw new Error(`random auf Stufe ${stufe}: ${pct(zufall)} > 60 %`);
+        if (zufall > 0.4) throw new Error(`random auf Stufe ${stufe}: ${pct(zufall)} > 40 %`);
         for (const gut of ['agenda_fokus', 'musterschueler', 'koalitionsmanager']) {
           const r = rate(gut, stufe, 60);
           if (r < 0.6) throw new Error(`${gut} auf Stufe ${stufe}: ${pct(r)} < 60 %`);
