@@ -14,6 +14,7 @@ import { checkRandomEvents, checkBundesratEvents, checkKommunalEvents, checkKomm
 import { checkDynamischeEvents } from './systems/events/dynamischeEvents';
 import { pruneExpiredCooldowns } from './systems/events/eventUtils';
 import { checkGameEnd } from './systems/election/election';
+import { aktualisiereUrteilVerlauf } from './urteil';
 import { executeBundesratVote } from './systems/institutions/bundesrat';
 import {
   checkBundesratLaenderEvents,
@@ -189,6 +190,13 @@ const ENGINE_PIPELINE: EnginePhase[] = [
         id: 'pruneExpiredCooldowns',
         safe: false,
         run(ctx) { ctx.s = pruneExpiredCooldowns(ctx.s); },
+      },
+      {
+        // Mehrperspektiven-Urteil: Beschlüsse/Blockaden aus Spieleraktionen seit dem letzten
+        // Tick mit dem Monat vor dem Tick festhalten (vor checkGameEnd, das das Urteil wertet).
+        id: 'trackUrteilVerlaufPre',
+        safe: true,
+        run(ctx) { ctx.s = aktualisiereUrteilVerlauf(ctx.s, ctx.originalState.month); },
       },
       {
         // checkGameEnd + Early-Exit + medienKlima-Init + pendingEffects + tickLog als eine Einheit,
@@ -647,6 +655,12 @@ const ENGINE_PIPELINE: EnginePhase[] = [
             ctx.s = { ...ctx.s, milieuZustimmungHistory: history };
           }
         },
+      },
+      {
+        // Mehrperspektiven-Urteil: Beschlüsse/Blockaden dieses Ticks (vor triggerWahlnacht)
+        id: 'trackUrteilVerlauf',
+        safe: true,
+        run(ctx) { ctx.s = aktualisiereUrteilVerlauf(ctx.s, ctx.s.month); },
       },
       {
         id: 'tickWahlkampfPrognoseFn',

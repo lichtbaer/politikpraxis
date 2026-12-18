@@ -446,3 +446,35 @@ async def test_get_events_type_filter_rejects_arbitrary_values(client: AsyncClie
             "/api/content/events", params={"locale": "de", "type": bad}
         )
         assert r.status_code == 422, bad
+
+
+@pytest.mark.asyncio
+@requires_db
+async def test_gesetze_urteil_perspektiven_locale(client: AsyncClient):
+    """Mehrperspektiven-Urteil: Perspektiven je Locale (Schema stimme/haltung/text)."""
+    from app.services.urteil_perspektiven import HALTUNGEN, STIMMEN, load_perspektiven
+
+    daten = load_perspektiven()
+    r_de = await client.get("/api/content/gesetze", params={"locale": "de"})
+    r_en = await client.get("/api/content/gesetze", params={"locale": "en"})
+    assert r_de.status_code == 200 and r_en.status_code == 200
+    de = {g["id"]: g for g in r_de.json()}
+    en = {g["id"]: g for g in r_en.json()}
+    for g in de.values():
+        assert isinstance(g["urteil_perspektiven"], list)
+        for p in g["urteil_perspektiven"]:
+            assert set(p) == {"stimme", "haltung", "text"}
+            assert p["stimme"] in STIMMEN
+            assert p["haltung"] in HALTUNGEN
+    for gid, eintrag in daten.items():
+        if gid not in de:
+            continue
+        assert [p["text"] for p in de[gid]["urteil_perspektiven"]] == [
+            p["text"] for p in eintrag["de"]
+        ]
+        assert [p["text"] for p in en[gid]["urteil_perspektiven"]] == [
+            p["text"] for p in eintrag["en"]
+        ]
+    # Gesetze ohne Daten liefern eine leere Liste
+    ohne = [gid for gid in de if gid not in daten]
+    assert ohne and de[ohne[0]]["urteil_perspektiven"] == []

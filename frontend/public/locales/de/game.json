@@ -2294,7 +2294,7 @@
     "spielzielWahlbonus": "Wahlbonus",
     "spielzielWahlmalus": "Wahlmalus",
     "spielzielAgendaDetail": "Agenda erfüllt: Spieler {{sE}}/{{sG}}, Koalition {{kE}}/{{kG}}",
-    "spielzielUrteilDetail": "Historisches Urteil bezieht sich auf {{n}} beschlossene Gesetze (Content-Feld Langzeit-Score).",
+    "spielzielUrteilDetail": "Historisches Urteil über {{n}} beschlossene Gesetze: Wirksamkeit, Solidität, Legitimation und Kohärenz (je bis 25 Punkte).",
     "profilHint": "Zusätzliche Profil-Einordnung (fünf Dimensionen):",
     "wahlHuerdeJa": "Mit {{pct}}% liegt dein Wahlergebnis über der Hürde ({{threshold}}%) — {{partei}}.",
     "wahlHuerdeNein": "Mit {{pct}}% liegt dein Wahlergebnis unter der Hürde ({{threshold}}%) — {{partei}}.",
@@ -2598,22 +2598,15 @@
     "zuruckAuswertung": "Zurück zur Auswertung",
     "historischCta": "5 Jahre später — historisches Urteil",
     "historischTitle": "Fünf Jahre später",
-    "historischIntro": "Rückblick: Wie wirken deine beschlossenen Gesetze langfristig?",
+    "historischIntro": "Rückblick: Wie wirksam und solide hast du regiert — und wie sehen gesellschaftliche Gruppen deine Gesetze?",
     "archetypLabel": "Archetyp",
     "detailBilanz": "Bilanz — KPI-Aufschlüsselung",
     "detailAgenda": "Agenda — Ziele",
     "detailUrteil": "Historisches Urteil",
     "noBilanzDetail": "Keine Detaildaten verfügbar.",
     "noAgenda": "Keine Agenda-Ziele gesetzt.",
-    "noUrteilContent": "Keine Langzeit-Texte im Content hinterlegt. Die Note basiert auf den Standard-Langzeit-Scores der Gesetze.",
     "agendaSpielerPrefix": "Spieler",
     "agendaKoalitionPrefix": "Koalition",
-    "langzeitPos": "Positive Langzeitwirkungen",
-    "langzeitNeg": "Negative Langzeitwirkungen",
-    "nachhaltAvg": "Ø Langzeit-Score (0–10)",
-    "nachhaltMin": "Minimum",
-    "nachhaltMax": "Maximum",
-    "nachhaltN": "Gesetze mit Score",
     "kpi": {
       "gesetze": "Gesetze (Punkte)",
       "politikfelder": "Politikfelder (Punkte)",
@@ -2653,8 +2646,7 @@
         "F": "Die Legislatur gilt heute als gescheitert — die Bilanz fällt vernichtend aus."
       },
       "introKeineGesetze": "Ohne ein einziges beschlossenes Gesetz bleibt von dieser Regierung historisch wenig übrig.",
-      "topLaw": "Die {{titel}} gilt heute als Wendepunkt dieser Regierungszeit.",
-      "bottomLaw": "Die {{titel}} bleibt dagegen umstritten — Kritiker nennen sie bis heute ein teures Symbol.",
+      "topLaw": "Die {{titel}} wirkte am längsten und auf breiter Grundlage — sie prägt diese Regierungszeit.",
       "closing": "Die Reformtiefe war {{reform}}, das Regierungsbündnis blieb über weite Strecken {{stab}}.",
       "reformTiefe": {
         "tief": "tiefgreifend",
@@ -2665,7 +2657,9 @@
         "stabil": "stabil",
         "turbulent": "von Spannungen geprägt",
         "krise": "von offenen Krisen erschüttert"
-      }
+      },
+      "bottomLawVerfassung": "Die {{titel}} dagegen hielt vor dem Bundesverfassungsgericht nicht stand.",
+      "bottomLawZuSpaet": "Die {{titel}} dagegen kam so spät, dass sie in der Legislatur nicht mehr wirken konnte."
     }
   },
   "opposition": {
@@ -3264,5 +3258,44 @@
   },
   "euEreignis": {
     "typeLabel": "Europäische Union"
+  },
+  "urteil": {
+    "titel": "Historisches Urteil — Wirkung statt Gesinnung",
+    "erklaerung": "Das Urteil bewertet nicht die Richtung deiner Politik, sondern wie wirksam und solide du regiert hast: vier Kriterien mit je bis zu 25 Punkten.",
+    "kriterium": {
+      "wirksamkeit": "Wirksamkeit",
+      "soliditaet": "Solidität",
+      "legitimation": "Legitimation",
+      "kohaerenz": "Kohärenz"
+    },
+    "punkte": "{{pts}}/25",
+    "erklaerungKriterium": {
+      "wirksamkeit": "{{eingetreten}} von {{gesetze}} Gesetzen wirkten vor Legislaturende. Früh beschlossene Gesetze wirken länger; die volle Punktzahl braucht mehrere wirksame Gesetze.",
+      "soliditaet": "Finanzierung {{fin}}/12, Schuldenbremse {{sb}}/8, Verfassungsfestigkeit {{vf}}/5. Ungedeckte Kosten, Schulden und vom Verfassungsgericht gekippte Gesetze kosten Punkte.",
+      "legitimation": "{{glatt}} von {{gesetze}} Gesetzen ohne Umweg beschlossen. Vermittlungsausschuss und Ebenenwechsel zählen leicht, überstimmte Einsprüche und Blockaden deutlich negativ; breite Mehrheiten zählen mehr.",
+      "kohaerenz": "{{treu}} von {{gesetze}} Gesetzen dienen deiner Agenda oder dem Koalitionsvertrag. Bewertet wird die Verbindlichkeit gegenüber deinen Zusagen, nicht die politische Richtung."
+    },
+    "aussagekraft": "Bei weniger als {{n}} Gesetzen sind Solidität, Legitimation und Kohärenz gedämpft (Faktor {{f}}).",
+    "perspektivenTitel": "Stimmen zu deinen Gesetzen",
+    "perspektivenHinweis": "Die Stimmen zeigen typische Positionen gesellschaftlicher Gruppen. Sie fließen nicht in die Punkte ein.",
+    "keinePerspektiven": "Für deine beschlossenen Gesetze sind noch keine Stimmen hinterlegt.",
+    "stimme": {
+      "oekonomie": "Wirtschaftsforschung",
+      "arbeitnehmer": "Gewerkschaften & Sozialverbände",
+      "arbeitgeber": "Wirtschafts- & Arbeitgeberverbände",
+      "umwelt": "Umwelt- & Klimaverbände",
+      "buergerrechte": "Bürgerrechts- & Datenschutzorganisationen",
+      "sicherheit": "Polizei & Sicherheitsbehörden",
+      "kommunen": "Länder & Kommunen",
+      "recht": "Staats- & Verfassungsrecht",
+      "landwirtschaft": "Agrarverbände",
+      "wissenschaft": "Bildung & Forschung",
+      "gesundheit": "Ärzte-, Kassen- & Pflegeverbände"
+    },
+    "haltung": {
+      "positiv": "positiv",
+      "gemischt": "gemischt",
+      "kritisch": "kritisch"
+    }
   }
 }

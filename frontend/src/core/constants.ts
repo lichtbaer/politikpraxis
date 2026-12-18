@@ -5,6 +5,8 @@
  * sollen hier definiert werden statt inline als Magic Numbers.
  */
 
+import type { RouteType } from './types';
+
 // --- Utility ---
 /** Begrenzt einen Wert auf [min, max] */
 export function clamp(value: number, min: number, max: number): number {
@@ -371,3 +373,15 @@ export const ALERT_JA_PROGNOSE_KRITISCH = 50;
 export const ALERT_JA_PROGNOSE_WARNUNG = 55;
 /** Max. gleichzeitig angezeigte Alerts je Komplexitätsstufe (Stufe 1/2 bewusst ruhiger) */
 export const ALERT_MAX_ANZAHL: Record<number, number> = { 1: 2, 2: 3, 3: 4, 4: 4 };
+
+// --- Ebenenwechsel ---
+/**
+ * Anteil der Gesetzeseffekte (`effekte`), der pro Route tatsächlich wirkt.
+ * EU: 1.0 bei unverändert beschlossener Richtlinie; bei Kompromiss gilt
+ * `EU_ROUTE_EFFEKT_VERWAESSERT` (levels.ts).
+ */
+export const ROUTE_EFFEKT_ANTEIL: Record<RouteType, number> = {
+  eu: 1.0,
+  land: 0.7,
+  kommune: 0.45,
+};

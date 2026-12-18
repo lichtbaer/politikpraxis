@@ -9,6 +9,7 @@ import { isVerfassungsgerichtBlockiert } from '../systems/parliament/parliament'
 import { featureActive } from '../systems/features';
 import { brauchtGegenfinanzierung, berechneOptionen } from '../systems/economics/gegenfinanzierung';
 import { buildAgendaSidebarRows } from '../agendaTracking';
+import { dientAktivemZiel, haushaltsWirkung } from '../urteil';
 import { milieuGesetzKongruenz } from '../ideologie';
 import { MILIEU_SCORE_SCHWELLEN, EINSPRUCH_UEBERSTIMMUNG_PK } from '../constants';
 import { kannVermitteln } from '../systems/legislation/vermittlung';
@@ -617,7 +618,8 @@ export function strategieSchuldenmacher(
 }
 
 /**
- * Historiker: Priorisiert Gesetze mit hohem langzeit_score.
+ * Historiker: regiert auf das historische Urteil hin („Wirkung statt Gesinnung“) —
+ * Gesetze, die der eigenen Agenda dienen, den Haushalt wenig belasten und schnell wirken.
  * Testet die Urteil-Dimension des Spielziels (35% Gewicht).
  */
 export function strategieHistoriker(
@@ -632,10 +634,15 @@ export function strategieHistoriker(
     if (state.pk >= 5) return { typ: 'pressemitteilung' };
     return { typ: 'nichts' };
   }
-  // Höchster langzeit_score (historisches Erbe), Fallback: 5 (Mittelwert)
-  const best = [...gesetze].sort(
-    (a, b) => (b.langzeit_score ?? 5) - (a.langzeit_score ?? 5)
-  );
+  // Gegen Legislaturende nur noch Gesetze, deren Wirkung bis Monat 48 eintritt
+  const restMonate = 48 - state.month;
+  const wirkenNoch = gesetze.filter(g => (g.einbringungsLag ?? 2) + g.lag + 2 <= restMonate);
+  const kandidaten = wirkenNoch.length > 0 ? wirkenNoch : gesetze;
+  const score = (g: Law) =>
+    (dientAktivemZiel(state, content, g) ? 10 : 0) +
+    Math.min(0, haushaltsWirkung(g)) * 2 -
+    g.lag * 0.5;
+  const best = [...kandidaten].sort((a, b) => score(b) - score(a));
   return { typ: 'einbringen', gesetzId: best[0].id };
 }
 

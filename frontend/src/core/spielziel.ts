@@ -1,5 +1,7 @@
 /**
  * SMA-499: Dreistufiges Spielziel — Bilanz (30%), Agenda (35%), Historisches Urteil (35%).
+ * Das Urteil bewertet seit dem Mehrperspektiven-Umbau Wirksamkeit, Solidität, Legitimation
+ * und Kohärenz (je 0–25, siehe `core/urteil.ts`) — nicht mehr den Content-Wert `langzeit_score`.
  * Die Wahl wirkt als symmetrischer Bonus/Malus auf die Gesamtpunkte (bis ±15, abgestuft nach
  * Abstand zur Wahlhürde) — kein alleiniges Siegkriterium, aber ein spürbarer Hebel.
  *
@@ -9,6 +11,7 @@
 import type { ContentBundle, GameState, LegislaturBilanzNote, SpielzielErgebnis } from './types';
 import { buildAgendaSidebarRows } from './agendaTracking';
 import { clamp } from './constants';
+import { berechneHistorischesUrteil, URTEIL_OHNE_GESETZE } from './urteil';
 
 const GEWICHT_BILANZ = 0.3;
 const GEWICHT_AGENDA = 0.35;
@@ -37,13 +40,8 @@ export const SPIELZIEL_ERFOLG_SCHWELLE = 40;
  */
 export const SPIELZIEL_AGENDA_PFLICHT_BIS_STUFE = 1;
 
-/**
- * Historisches Urteil wenn kein einziges Gesetz beschlossen wurde.
- * Vorher neutral 50 — dadurch erreichte komplette Passivität zusammen mit dem
- * Agenda-Default (55) fast die Erfolgsschwelle. Eine Regierung ohne ein
- * einziges Gesetz hinterlässt historisch ein schlechtes Urteil.
- */
-export const URTEIL_OHNE_GESETZE = 25;
+/** Re-Export: Konstante liegt jetzt bei der Urteilslogik (`core/urteil.ts`). */
+export { URTEIL_OHNE_GESETZE };
 
 /** Gleiche Schwellen wie Legislatur-Bilanz (SMA-505) — für UI (Kanzlerbilanz, Auswertung). */
 export function noteFromHundred(score: number): LegislaturBilanzNote {
@@ -94,30 +92,6 @@ function agendaAnteilPunkte(state: GameState, content: ContentBundle): {
   };
 }
 
-/**
- * Historisches Urteil 0–100: gewichteter Mittelwert der Content-Felder langzeit_score (0–10, Default 5)
- * je beschlossenem Gesetz, optional gewichtet mit wirkungFaktor.
- */
-function urteilAnteilPunkte(state: GameState): { punkte: number; anzahl: number } {
-  const beschlossen = state.gesetze.filter((g) => g.status === 'beschlossen');
-  if (beschlossen.length === 0) return { punkte: URTEIL_OHNE_GESETZE, anzahl: 0 };
-
-  let sum = 0;
-  let wSum = 0;
-  for (const g of beschlossen) {
-    const raw = g.langzeit_score;
-    const lz = raw != null && raw > 0 ? clamp(raw, 0, 10) : 5;
-    const anteil = (lz / 10) * 100;
-    const w = g.wirkungFaktor != null && g.wirkungFaktor > 0 ? g.wirkungFaktor : 1;
-    sum += anteil * w;
-    wSum += w;
-  }
-  return {
-    punkte: clamp(Math.round(wSum > 0 ? sum / wSum : 50), 0, 100),
-    anzahl: beschlossen.length,
-  };
-}
-
 function gewichteteBasis(b: number, a: number, u: number): number {
   return GEWICHT_BILANZ * b + GEWICHT_AGENDA * a + GEWICHT_URTEIL * u;
 }
@@ -149,7 +123,7 @@ export function berechneSpielzielErgebnis(
 ): SpielzielErgebnis {
   const b = clamp(bilanzPunkte, 0, 100);
   const ag = agendaAnteilPunkte(state, content);
-  const ur = urteilAnteilPunkte(state);
+  const ur = berechneHistorischesUrteil(state, content);
   const basisPunkte = clamp(Math.round(gewichteteBasis(b, ag.punkte, ur.punkte)), 0, 100);
   const bonus = clamp(wahlbonus, -SPIELZIEL_WAHLMALUS_MAX, SPIELZIEL_WAHLBONUS_MAX);
   const gesamtpunkte = clamp(Math.round((basisPunkte + bonus) * 10) / 10, 0, 100);
@@ -166,6 +140,8 @@ export function berechneSpielzielErgebnis(
     agendaKoalitionErfuellt: ag.koalitionErfuellt,
     agendaKoalitionGesamt: ag.koalitionGesamt,
     beschlosseneGesetzeUrteil: ur.anzahl,
+    urteilTeilpunkte: ur.teilpunkte,
+    urteilDetail: ur.detail,
   };
 }
 

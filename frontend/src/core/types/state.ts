@@ -177,6 +177,52 @@ export interface LegislaturBilanz {
   };
 }
 
+/**
+ * Mehrperspektiven-Urteil: Verlauf je Gesetz, den das historische Urteil auswertet
+ * (gepflegt von `aktualisiereUrteilVerlauf` in `core/urteil.ts`).
+ */
+export interface UrteilGesetzVerlauf {
+  /** Monat, in dem das Gesetz erstmals als beschlossen beobachtet wurde */
+  beschlossenMonat?: number;
+  /** Blockade-Episoden vor dem Beschluss (Bundestag/Bundesrat verfehlt, BR-Einspruch) */
+  blockaden: number;
+  /** Interner Merker für die Episodenzählung: war beim letzten Blick blockiert */
+  blockiert?: boolean;
+}
+
+/** Ergebnis einer Normenkontrolle (BVerfG); `teilweise_nachgebessert` = rechtzeitig repariert */
+export type NormenkontrollUrteil = 'konform' | 'teilweise' | 'teilweise_nachgebessert' | 'widrig';
+
+/** Gewählte Gegenfinanzierung eines Gesetzes (Schlüssel wie `GegenfinanzierungsOption.key`) */
+export type GegenfinanzierungsWahl = 'ministerium_kuerzen' | 'schulden' | 'steuergesetz' | 'ueberschuss';
+
+/** Die vier Kriterien des historischen Urteils, je 0–25 Punkte (Summe = urteilPunkte) */
+export interface UrteilTeilpunkte {
+  wirksamkeit: number;
+  soliditaet: number;
+  legitimation: number;
+  kohaerenz: number;
+}
+
+/** Zahlen hinter den Teilpunkten — für kurze Erklärtexte in der Auswertung */
+export interface UrteilDetail {
+  /** Beschlossene Gesetze, deren Wirkung bis Legislaturende eingetreten ist */
+  wirksamEingetreten: number;
+  gesetze: number;
+  /** Teilwerte der Solidität vor Aussagekraft-Dämpfung (Finanzierung 0–12, Schuldenbremse 0–8, Verfassung 0–5) */
+  finanzierung: number;
+  schuldenbremse: number;
+  verfassung: number;
+  /** Vom BVerfG ganz oder teilweise gekippte Gesetze (ohne Nachbesserung) */
+  gekippt: number;
+  /** Gesetze ohne Umweg beschlossen (kein Vermittlungsausschuss, Ebenenwechsel, Einspruch, Blockade) */
+  glattBeschlossen: number;
+  /** Gesetze, die zur eigenen Agenda oder zum Koalitionsvertrag passen */
+  agendaTreu: number;
+  /** Dämpfung von Solidität/Legitimation/Kohärenz bei wenigen Gesetzen (0.5–1) */
+  aussagekraft: number;
+}
+
 /** SMA-499: Gesamtbewertung aus Bilanz, Agenda, Urteil (± Wahl-Bonus/Malus) */
 export interface SpielzielSnapshot {
   gesamtpunkte: number;
@@ -194,6 +240,9 @@ export interface SpielzielErgebnis extends SpielzielSnapshot {
   agendaKoalitionErfuellt: number;
   agendaKoalitionGesamt: number;
   beschlosseneGesetzeUrteil: number;
+  /** Mehrperspektiven-Urteil: Teilpunkte je Kriterium (fehlt bei älteren Spielständen / ohne Gesetze) */
+  urteilTeilpunkte?: UrteilTeilpunkte | null;
+  urteilDetail?: UrteilDetail | null;
 }
 
 /**
@@ -442,6 +491,12 @@ export interface GameState {
     letzterMonat?: number;
   };
   letzteFraktionssitzungMonat?: number;
+  /** Mehrperspektiven-Urteil: Verlauf je Gesetz-ID (Beschlussmonat, Blockaden) */
+  urteilVerlauf?: Record<string, UrteilGesetzVerlauf>;
+  /** Mehrperspektiven-Urteil: gewählte Gegenfinanzierung je Gesetz-ID (letzte Einbringung) */
+  gegenfinanzierungWahl?: Record<string, GegenfinanzierungsWahl>;
+  /** Mehrperspektiven-Urteil: Ausgang abgeschlossener Normenkontrollen je Gesetz-ID */
+  normenkontrollUrteile?: Record<string, NormenkontrollUrteil>;
   normenkontrollVerfahren?: Array<{
     gesetzId: string;
     klagemonat: number;

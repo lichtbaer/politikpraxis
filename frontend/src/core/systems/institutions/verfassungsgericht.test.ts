@@ -238,6 +238,22 @@ describe('setNormenkontrollReaktion', () => {
 // ── tickNormenkontrolle ──────────────────────────────────────────────
 
 describe('tickNormenkontrolle', () => {
+  it('hält teilweise / nachgebessert / widrig für das Urteil fest', () => {
+    const law = makeLaw({ id: 'x', effekte: { hh: -0.4 } });
+    const mk = (spielerReaktion?: 'nachbesserung') =>
+      makeState({
+        month: 12,
+        gesetze: [law],
+        medienKlima: 50,
+        normenkontrollVerfahren: [{ gesetzId: 'x', klagemonat: 5, urteilMonat: 12, spielerReaktion }],
+      });
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.5); // teilweise
+    expect(tickNormenkontrolle(mk(), 3).normenkontrollUrteile).toEqual({ x: 'teilweise' });
+    expect(tickNormenkontrolle(mk('nachbesserung'), 3).normenkontrollUrteile).toEqual({ x: 'teilweise_nachgebessert' });
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.9); // widrig
+    expect(tickNormenkontrolle(mk(), 3).normenkontrollUrteile).toEqual({ x: 'widrig' });
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -290,6 +306,8 @@ describe('tickNormenkontrolle', () => {
     expect(result.normenkontrollVerfahren).toHaveLength(0);
     // Konform: medienKlima +5
     expect(result.medienKlima).toBe(55);
+    // Mehrperspektiven-Urteil: Ausgang festgehalten
+    expect(result.normenkontrollUrteile).toEqual({ resolved_law: 'konform' });
 
   });
 

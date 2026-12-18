@@ -1,0 +1,114 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  text-align: left;
+}
+
+.titel {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.hinweis {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text2);
+  line-height: 1.45;
+}
+
+.kriterien,
+.stimmen {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kriterium {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  padding: 10px 12px;
+}
+
+.kriteriumKopf,
+.stimmeKopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.kriteriumName,
+.stimmeName {
+  font-weight: 600;
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.kriteriumPunkte {
+  font-family: var(--mono);
+  color: var(--gold);
+}
+
+.balken {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg4);
+  margin: 6px 0;
+  overflow: hidden;
+}
+
+.balken > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+.kriteriumText,
+.stimmeText {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text2);
+  line-height: 1.45;
+}
+
+.gesetz {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.gesetzTitel {
+  margin: 0 0 6px;
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+.stimme {
+  border-left: 3px solid var(--border2);
+  padding-left: 10px;
+}
+
+.haltung {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text2);
+}
+
+.haltung_positiv {
+  border-left-color: var(--green);
+}
+
+.haltung_gemischt {
+  border-left-color: var(--warn);
+}
+
+.haltung_kritisch {
+  border-left-color: var(--red);
+}

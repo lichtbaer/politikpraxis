@@ -44,3 +44,55 @@ def test_bundesrat_konsistent():
 
 def test_szenarien_konsistent():
     assert validate_content.validate_scenarios() == []
+
+
+def test_urteil_perspektiven_datei_gueltig():
+    assert validate_content.validate_urteil_perspektiven() == []
+
+
+def test_urteil_perspektiven_regeln():
+    from app.services.urteil_perspektiven import validate_perspektiven
+
+    p = {"stimme": "oekonomie", "haltung": "positiv", "text": "a"}
+    k = {"stimme": "arbeitgeber", "haltung": "kritisch", "text": "b"}
+    g = {"stimme": "umwelt", "haltung": "gemischt", "text": "c"}
+    ok = {"x": {"de": [p, k, g], "en": [p, k, g]}}
+    assert validate_perspektiven(ok) == []
+    # ohne kritische Stimme
+    nur_pos = {
+        "x": {"de": [p, dict(g, haltung="positiv"), dict(k, haltung="gemischt")]}
+    }
+    fehler = validate_perspektiven(nur_pos)
+    assert any("kritische" in f for f in fehler)
+    assert any("fehlen" in f for f in fehler)  # en fehlt
+    # en anders aufgebaut als de
+    vertauscht = {"x": {"de": [p, k, g], "en": [k, p, g]}}
+    assert any("dieselbe Folge" in f for f in validate_perspektiven(vertauscht))
+    # unbekannte Stimme / Haltung, zu lang, zu wenige
+    kaputt = {
+        "x": {
+            "de": [dict(p, stimme="partei"), dict(k, haltung="super")],
+            "en": [p, k, dict(g, text="x" * 400)],
+        }
+    }
+    msgs = " ".join(validate_perspektiven(kaputt))
+    assert "unbekannte stimme" in msgs
+    assert "unbekannte haltung" in msgs
+    assert "zu lang" in msgs
+    assert "2 Stimmen" in msgs
+
+
+def test_urteil_perspektiven_eintraege_fuer_locale():
+    from app.services.urteil_perspektiven import eintraege_fuer_locale
+
+    p = {"stimme": "oekonomie", "haltung": "positiv", "text": " a "}
+    k = {"stimme": "arbeitgeber", "haltung": "kritisch", "text": "b"}
+    g = {"stimme": "umwelt", "haltung": "gemischt", "text": "c"}
+    assert eintraege_fuer_locale({"de": [p, k, g]}, "de") == [
+        {"stimme": "oekonomie", "haltung": "positiv", "text": "a"},
+        k,
+        g,
+    ]
+    assert eintraege_fuer_locale({"de": [p, k, g]}, "en") is None
+    assert eintraege_fuer_locale({"de": [p]}, "de") is None
+    assert eintraege_fuer_locale("kaputt", "de") is None

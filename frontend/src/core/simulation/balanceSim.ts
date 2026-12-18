@@ -26,7 +26,7 @@ import { startKommunalPilot } from '../systems/legislation/gesetzLebenszyklus';
 import { laenderGipfel } from '../systems/ebeneActions';
 import { vermittlungsausschuss } from '../systems/legislation/vermittlung';
 import { resolveEvent } from '../systems/events/events';
-import type { GameState, ContentBundle, SpielendeGrund } from '../types';
+import type { GameState, ContentBundle, SpielendeGrund, UrteilDetail, UrteilTeilpunkte } from '../types';
 import { legislaturMisserfolgGrund, type LegislaturMisserfolgGrund } from '../spielziel';
 import type { StrategyAction, Strategy } from './strategien';
 import {
@@ -58,6 +58,9 @@ export interface SimResult {
   bilanzPunkte?: number;
   agendaPunkte?: number;
   urteilPunkte?: number;
+  /** Mehrperspektiven-Urteil: Teilpunkte (Wirksamkeit/Solidität/Legitimation/Kohärenz, je 0–25) */
+  urteilTeilpunkte?: UrteilTeilpunkte;
+  urteilDetail?: UrteilDetail;
   wahlbonus?: number;
   gesamtpunkte?: number;
   /** Ob die Wahlhürde überschritten wurde (unabhängig von legislaturErfolg) */
@@ -97,6 +100,8 @@ export interface AggregatedResult {
   bilanzPunkte: { median: number };
   agendaPunkte: { median: number };
   urteilPunkte: { median: number };
+  /** Mediane der Urteils-Teilpunkte (nur Runs mit beschlossenen Gesetzen; sonst 0) */
+  urteilTeilpunkte: UrteilTeilpunkte;
   /** Ressourcen-Balance-Metriken (Mediane über nicht-gecrashte Runs) */
   pkEnde: { median: number };
   pkKnappeMonate: { median: number };
@@ -464,6 +469,8 @@ export function runSingleSim(
       bilanzPunkte: state.spielziel?.bilanzPunkte,
       agendaPunkte: state.spielziel?.agendaPunkte,
       urteilPunkte: state.spielziel?.urteilPunkte,
+      urteilTeilpunkte: state.spielziel?.urteilTeilpunkte ?? undefined,
+      urteilDetail: state.spielziel?.urteilDetail ?? undefined,
       wahlbonus: state.spielziel?.wahlbonus,
       gesamtpunkte: state.spielziel?.gesamtpunkte,
       wahlUeberHuerde: state.wahlUeberHuerde,
@@ -493,6 +500,23 @@ export function runSingleSim(
       einbringenHaengerMax: 0,
     };
   }
+}
+
+/** Mediane der Urteils-Teilpunkte über Runs mit Teilpunkten (ohne solche: alles 0) */
+function teilMedian(valid: SimResult[]): UrteilTeilpunkte {
+  const mit = valid.map(e => e.urteilTeilpunkte).filter((t): t is UrteilTeilpunkte => t != null);
+  const med = (key: keyof UrteilTeilpunkte): number => {
+    if (mit.length === 0) return 0;
+    const arr = mit.map(t => t[key]).sort((a, b) => a - b);
+    const mid = Math.floor(arr.length / 2);
+    return arr.length % 2 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+  };
+  return {
+    wirksamkeit: med('wirksamkeit'),
+    soliditaet: med('soliditaet'),
+    legitimation: med('legitimation'),
+    kohaerenz: med('kohaerenz'),
+  };
 }
 
 /** Aggregiert N Simulationsergebnisse */
@@ -586,6 +610,7 @@ export function aggregiere(ergebnisse: SimResult[]): AggregatedResult {
     bilanzPunkte: { median: median(bilanzArr) },
     agendaPunkte: { median: median(agendaArr) },
     urteilPunkte: { median: median(urteilArr) },
+    urteilTeilpunkte: teilMedian(valid),
     pkEnde: { median: median(pkEndeArr) },
     pkKnappeMonate: { median: median(pkKnappArr) },
     pkRegenSumme: { median: median(pkRegenArr) },

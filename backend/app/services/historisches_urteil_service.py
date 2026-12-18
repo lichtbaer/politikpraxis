@@ -1,7 +1,18 @@
 """
 SMA-507: Historisches Urteil + Kanzler-Archetyp (serverseitig, Stufe 4).
 
-Berechnung gemäß Ticket: Langzeit-Summe, Haushalt, Milieu-Spread, Institutionen;
+Mehrperspektiven-Urteil („Wirkung statt Gesinnung“): Die maßgebliche Berechnung des
+Urteils (Wirksamkeit, Solidität, Legitimation, Kohärenz — je 0–25) liegt im Frontend
+(``frontend/src/core/urteil.ts``); das Frontend ist führend für die Siegwertung und legt
+das Ergebnis in ``gameState.spielziel`` ab (``urteilPunkte``, ``urteilTeilpunkte``).
+Dieser Service dient nur Anzeige/Statistik (``/agenda-eval``, ``/spielende``) und
+übernimmt deshalb die Frontend-Werte. Für Spielstände ohne ``spielziel`` (alte bzw.
+nicht regulär beendete Spiele) gibt es eine dokumentierte Vereinfachung: ohne
+beschlossenes Gesetz ``URTEIL_OHNE_GESETZE`` (25), sonst neutral ``URTEIL_FALLBACK`` (50).
+
+Der Content-Wert ``langzeit_score`` und die Texte ``langzeitwirkung_*`` sind deprecated
+und fließen nicht mehr ein; die Felder ``langzeitwirkungenPositiv/Negativ`` bleiben aus
+Abwärtskompatibilität im Ergebnis, sind aber immer leer.
 Note mit denselben Schwellen wie Legislatur-Bilanz (80/60/40/20).
 """
 
@@ -46,62 +57,29 @@ def _beschlossene_gesetz_ids(gs: dict[str, Any]) -> list[str]:
     return out
 
 
-def _content_row_by_id(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    m: dict[str, dict[str, Any]] = {}
-    for r in rows:
-        if isinstance(r, dict):
-            rid = r.get("id")
-            if isinstance(rid, str):
-                m[rid] = r
-    return m
+# Wie frontend/src/core/urteil.ts URTEIL_OHNE_GESETZE
+URTEIL_OHNE_GESETZE = 25
+# Vereinfachung für Spielstände ohne vom Frontend berechnetes Urteil
+URTEIL_FALLBACK = 50
+_TEILPUNKTE_KEYS = ("wirksamkeit", "soliditaet", "legitimation", "kohaerenz")
 
 
-def collect_positive_effects(
-    beschlossene_ids: list[str], content_by_id: dict[str, dict[str, Any]]
-) -> list[str]:
-    """Sammelt Langzeitwirkung-positiv-Texte aus Content, dedupliziert (Reihenfolge stabil)."""
-    seen: set[str] = set()
-    ordered: list[str] = []
-    for gid in beschlossene_ids:
-        row = content_by_id.get(gid)
-        if not row:
-            continue
-        raw = row.get("langzeitwirkung_positiv")
-        if not isinstance(raw, list):
-            continue
-        for item in raw:
-            if not isinstance(item, str):
-                continue
-            s = item.strip()
-            if not s or s in seen:
-                continue
-            seen.add(s)
-            ordered.append(s)
-    return ordered
-
-
-def collect_negative_effects(
-    beschlossene_ids: list[str], content_by_id: dict[str, dict[str, Any]]
-) -> list[str]:
-    """Sammelt Langzeitwirkung-negativ-Texte aus Content, dedupliziert."""
-    seen: set[str] = set()
-    ordered: list[str] = []
-    for gid in beschlossene_ids:
-        row = content_by_id.get(gid)
-        if not row:
-            continue
-        raw = row.get("langzeitwirkung_negativ")
-        if not isinstance(raw, list):
-            continue
-        for item in raw:
-            if not isinstance(item, str):
-                continue
-            s = item.strip()
-            if not s or s in seen:
-                continue
-            seen.add(s)
-            ordered.append(s)
-    return ordered
+def _frontend_urteil(gs: dict[str, Any]) -> tuple[int, dict[str, float] | None] | None:
+    """Vom Frontend berechnetes Urteil aus gameState.spielziel (falls vorhanden)."""
+    sz = gs.get("spielziel")
+    if not isinstance(sz, dict):
+        return None
+    raw = sz.get("urteilPunkte")
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return None
+    punkte = int(max(0, min(100, round(float(raw)))))
+    tp_raw = sz.get("urteilTeilpunkte")
+    teilpunkte: dict[str, float] | None = None
+    if isinstance(tp_raw, dict):
+        teilpunkte = {
+            k: float(max(0.0, min(25.0, _num(tp_raw.get(k))))) for k in _TEILPUNKTE_KEYS
+        }
+    return punkte, teilpunkte
 
 
 def _milieu_spread(gs: dict[str, Any]) -> float:
@@ -124,30 +102,6 @@ def _milieu_spread(gs: dict[str, Any]) -> float:
     return 0.0
 
 
-def _score_haushalt_nachhaltigkeit(saldo_kumulativ: float) -> int:
-    if saldo_kumulativ >= 0:
-        return 5
-    if saldo_kumulativ >= -30:
-        return 0
-    return -5
-
-
-def _score_gesellschafts_stabilitaet(spread: float) -> int:
-    if spread < 25:
-        return 5
-    if spread < 40:
-        return 2
-    return -3
-
-
-def _score_institutionen_integritaet(gs: dict[str, Any]) -> int:
-    if _bool(gs.get("verfassungsgerichtAktiv")):
-        return -10
-    if _bool(gs.get("extremismusWarnung")):
-        return -5
-    return 3
-
-
 def _note_from_punkte(punkte: int) -> str:
     for thresh, note in _NOTE_THRESHOLDS:
         if punkte >= thresh:
@@ -162,47 +116,37 @@ def berechne_historisches_urteil(
     """
     Liefert Auswertungs-Dict (ohne GameState zu mutieren).
 
-    Gesamtscore = Summe langzeit_score (Content) + Haushalt + Gesellschaft + Institutionen.
-    Punkte für Note: auf 0–100 begrenzt (gleiche Schwellen wie bilanzNote).
+    Punkte = vom Frontend berechnetes Urteil (``spielziel.urteilPunkte``), sonst
+    Vereinfachung (25 ohne Gesetze / 50 neutral). ``gesetze_content`` wird nicht mehr
+    ausgewertet (früher: Summe ``langzeit_score``) und bleibt nur für die Signatur.
     """
+    del gesetze_content  # deprecated: langzeit_score fließt nicht mehr ein
     ids = _beschlossene_gesetz_ids(game_state)
-    by_id = _content_row_by_id(gesetze_content)
+    fe = _frontend_urteil(game_state)
+    if fe is not None:
+        punkte, teilpunkte = fe
+        quelle = "frontend"
+    else:
+        punkte = URTEIL_OHNE_GESETZE if not ids else URTEIL_FALLBACK
+        teilpunkte = None
+        quelle = "fallback"
 
-    langzeit_sum = 0
-    for gid in ids:
-        row = by_id.get(gid)
-        if row:
-            langzeit_sum += int(_num(row.get("langzeit_score")))
-
-    hh = game_state.get("haushalt")
-    saldo = _num(hh.get("saldoKumulativ")) if isinstance(hh, dict) else 0.0
-    haushalt_pts = _score_haushalt_nachhaltigkeit(saldo)
-
-    spread = _milieu_spread(game_state)
-    gesellschaft_pts = _score_gesellschafts_stabilitaet(spread)
-
-    inst_pts = _score_institutionen_integritaet(game_state)
-
-    roh = langzeit_sum + haushalt_pts + gesellschaft_pts + inst_pts
-    punkte = int(max(0, min(100, round(roh))))
-    note = _note_from_punkte(punkte)
-
-    pos = collect_positive_effects(ids, by_id)
-    neg = collect_negative_effects(ids, by_id)
+    detail: dict[str, Any] = {
+        "quelle": quelle,
+        "beschlosseneGesetze": len(ids),
+        "milieuSpread": round(_milieu_spread(game_state), 2),
+    }
+    if teilpunkte is not None:
+        detail["teilpunkte"] = teilpunkte
 
     return {
         "historischesUrteilPunkte": punkte,
-        "historischesUrteilNote": note,
-        "historischesUrteilRohscore": int(round(roh)),
-        "historischesUrteilDetail": {
-            "langzeitScoreSumme": langzeit_sum,
-            "haushaltNachhaltigkeit": haushalt_pts,
-            "gesellschaftsStabilitaet": gesellschaft_pts,
-            "institutionenIntegritaet": inst_pts,
-            "milieuSpread": round(spread, 2),
-        },
-        "langzeitwirkungenPositiv": pos,
-        "langzeitwirkungenNegativ": neg,
+        "historischesUrteilNote": _note_from_punkte(punkte),
+        "historischesUrteilRohscore": punkte,
+        "historischesUrteilDetail": detail,
+        # Deprecated: früher generische Langzeit-Texte, jetzt immer leer
+        "langzeitwirkungenPositiv": [],
+        "langzeitwirkungenNegativ": [],
     }
 
 

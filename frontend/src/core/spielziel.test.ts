@@ -9,6 +9,7 @@ import {
   SPIELZIEL_WAHLBONUS_MAX,
   SPIELZIEL_WAHLMALUS_MAX,
   SPIELZIEL_WAHL_SPANNE,
+  URTEIL_OHNE_GESETZE,
 } from './spielziel';
 import type { ContentBundle, GameState } from './types';
 
@@ -101,6 +102,71 @@ describe('spielziel', () => {
   });
 
   it('Gewichtung: Bilanz+Urteil max, Agenda neutral 55 → ~84 Punkte', () => {
+    // Urteil 100: vier Gesetze (volle Aussagekraft), früh beschlossen, breite Mehrheit,
+    // Stufe 1 (kein Koalitionsvertrag/Haushalt) mit passendem Agenda-Ziel.
+    const law = (id: string) => ({
+      id,
+      titel: 'T',
+      kurz: 'k',
+      desc: '',
+      tags: ['bund' as const],
+      status: 'beschlossen' as const,
+      ja: 70,
+      nein: 30,
+      effekte: {},
+      lag: 0,
+      expanded: false,
+      route: null,
+      rprog: 0,
+      rdur: 0,
+      blockiert: null,
+      politikfeldId: 'bildung',
+    });
+    const ids = ['g1', 'g2', 'g3', 'g4', 'g5'];
+    const s = minimalState({
+      complexity: 1,
+      gesetze: ids.map(law),
+      spielerAgenda: ['ag_bildung'],
+      urteilVerlauf: Object.fromEntries(ids.map((id) => [id, { beschlossenMonat: 1, blockaden: 0 }])),
+    });
+    const content = {
+      agendaZiele: [
+        { id: 'ag_bildung', bedingung_typ: 'gesetz_politikfeld', bedingung_param: { politikfeld_id: 'bildung', min_beschlossen: 99 } },
+      ],
+      koalitionsZiele: [],
+    } as unknown as ContentBundle;
+    const r = berechneSpielzielErgebnis(s, content, 100, 0);
+    expect(r.urteilPunkte).toBe(100);
+    expect(r.urteilTeilpunkte).toEqual({ wirksamkeit: 25, soliditaet: 25, legitimation: 25, kohaerenz: 25 });
+    expect(r.bilanzPunkte).toBe(100);
+    // Agenda-Ziel (99 Gesetze) unerfüllt ⇒ rot (15) — Gesamt entsprechend
+    expect(r.agendaPunkte).toBe(15);
+    expect(r.gesamtpunkte).toBe(Math.round(0.3 * 100 + 0.35 * 15 + 0.35 * 100));
+  });
+
+  it('ohne beschlossene Gesetze: URTEIL_OHNE_GESETZE und keine Teilpunkte', () => {
+    const r = berechneSpielzielErgebnis(minimalState(), emptyContent, 50, 0);
+    expect(r.urteilPunkte).toBe(URTEIL_OHNE_GESETZE);
+    expect(r.urteilTeilpunkte).toBeNull();
+    expect(r.beschlosseneGesetzeUrteil).toBe(0);
+  });
+
+  it('langzeit_score fließt nicht mehr ins Urteil ein (deprecated)', () => {
+    const mk = (lz: number) =>
+      minimalState({
+        gesetze: [
+          {
+            id: 'g1', titel: 'T', kurz: 'k', desc: '', tags: ['bund'], status: 'beschlossen', ja: 60, nein: 40,
+            effekte: {}, lag: 0, expanded: false, route: null, rprog: 0, rdur: 0, blockiert: null, langzeit_score: lz,
+          },
+        ],
+      });
+    expect(berechneSpielzielErgebnis(mk(1), emptyContent, 50, 0).urteilPunkte).toBe(
+      berechneSpielzielErgebnis(mk(10), emptyContent, 50, 0).urteilPunkte,
+    );
+  });
+
+  it('Legacy: altes Einzelgesetz-Fixture', () => {
     const s = minimalState({
       gesetze: [
         {
@@ -124,10 +190,10 @@ describe('spielziel', () => {
       ],
     });
     const r = berechneSpielzielErgebnis(s, emptyContent, 100, 0);
-    expect(r.urteilPunkte).toBe(100);
-    expect(r.bilanzPunkte).toBe(100);
+    // Ein Gesetz: geringe Aussagekraft, kleines Wirkungsvolumen ⇒ deutlich unter 100
+    expect(r.urteilPunkte).toBeGreaterThan(URTEIL_OHNE_GESETZE);
+    expect(r.urteilPunkte).toBeLessThan(70);
     expect(r.agendaPunkte).toBe(55);
-    expect(r.gesamtpunkte).toBe(84);
   });
 
   const erfolg = (over: Partial<Parameters<typeof istLegislaturErfolg>[0]> = {}) => ({

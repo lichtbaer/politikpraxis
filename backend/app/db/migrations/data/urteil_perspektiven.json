@@ -1,0 +1,42 @@
+{
+  "mindestlohn": {
+    "de": [
+      {"stimme": "arbeitnehmer", "haltung": "positiv", "text": "Gewerkschaften und Sozialverbände erwarten höhere Kaufkraft im Niedriglohnbereich und weniger Menschen, die trotz Vollzeitarbeit aufstocken müssen."},
+      {"stimme": "arbeitgeber", "haltung": "kritisch", "text": "Arbeitgeberverbände befürchten, dass kleine Betriebe die Mehrkosten nicht tragen können und einfache Jobs wegfallen oder in Schwarzarbeit abwandern."},
+      {"stimme": "oekonomie", "haltung": "gemischt", "text": "Wirtschaftsforscher sehen die Folgen abhängig von der Höhe: Moderate Anhebungen kosten kaum Jobs, große Sprünge können regional Beschäftigung dämpfen."}
+    ],
+    "en": [
+      {"stimme": "arbeitnehmer", "haltung": "positiv", "text": "Unions and welfare associations expect more purchasing power for low earners and fewer full-time workers who still need top-up benefits."},
+      {"stimme": "arbeitgeber", "haltung": "kritisch", "text": "Employer associations fear that small firms cannot absorb the extra costs and that simple jobs disappear or move into undeclared work."},
+      {"stimme": "oekonomie", "haltung": "gemischt", "text": "Economists see the effects depending on the level: moderate increases cost few jobs, large jumps can dampen employment in some regions."}
+    ]
+  },
+  "sicherheit_paket": {
+    "de": [
+      {"stimme": "sicherheit", "haltung": "positiv", "text": "Polizei und Sicherheitsbehörden erwarten, Straftaten schneller aufklären zu können, weil Daten zwischen Behörden leichter ausgetauscht werden."},
+      {"stimme": "buergerrechte", "haltung": "kritisch", "text": "Bürgerrechts- und Datenschutzorganisationen warnen vor mehr Überwachung Unverdächtiger und davor, dass einmal geschaffene Befugnisse selten zurückgenommen werden."},
+      {"stimme": "recht", "haltung": "gemischt", "text": "Verfassungsrechtler halten mehr Befugnisse für zulässig, wenn Eingriffe klar begrenzt und kontrolliert werden; zu weite Regeln könnten vor Gericht scheitern."},
+      {"stimme": "kommunen", "haltung": "positiv", "text": "Länder und Kommunen hoffen auf mehr Sicherheit in Innenstädten und an Bahnhöfen, verlangen aber Geld für zusätzliches Personal und Technik."}
+    ],
+    "en": [
+      {"stimme": "sicherheit", "haltung": "positiv", "text": "Police and security agencies expect to solve crimes faster because data can be shared more easily between authorities."},
+      {"stimme": "buergerrechte", "haltung": "kritisch", "text": "Civil liberties and data protection groups warn of more surveillance of unsuspected people and that powers, once granted, are rarely withdrawn."},
+      {"stimme": "recht", "haltung": "gemischt", "text": "Constitutional lawyers consider broader powers permissible if interventions are clearly limited and supervised; overly broad rules could fail in court."},
+      {"stimme": "kommunen", "haltung": "positiv", "text": "States and municipalities hope for safer city centres and stations, but demand funding for additional staff and equipment."}
+    ]
+  },
+  "ee": {
+    "de": [
+      {"stimme": "umwelt", "haltung": "positiv", "text": "Umwelt- und Klimaverbände erwarten, dass schnellere Genehmigungen den Ausbau von Wind- und Solarstrom deutlich beschleunigen und Emissionen sinken."},
+      {"stimme": "kommunen", "haltung": "gemischt", "text": "Kommunen begrüßen Einnahmen aus Anlagen vor Ort, rechnen aber mit Konflikten um Flächen und mit Widerstand von Anwohnern."},
+      {"stimme": "arbeitgeber", "haltung": "positiv", "text": "Wirtschaftsverbände hoffen auf mehr Planungssicherheit und langfristig günstigeren Strom, mahnen aber den Netzausbau an."},
+      {"stimme": "landwirtschaft", "haltung": "kritisch", "text": "Agrarverbände befürchten, dass Solarparks und Ausgleichsflächen Ackerland verteuern und knapper machen."}
+    ],
+    "en": [
+      {"stimme": "umwelt", "haltung": "positiv", "text": "Environmental and climate groups expect faster permits to markedly speed up wind and solar expansion and to lower emissions."},
+      {"stimme": "kommunen", "haltung": "gemischt", "text": "Municipalities welcome local revenue from installations, but expect disputes over land and resistance from residents."},
+      {"stimme": "arbeitgeber", "haltung": "positiv", "text": "Business associations hope for more planning certainty and cheaper power in the long run, but call for faster grid expansion."},
+      {"stimme": "landwirtschaft", "haltung": "kritisch", "text": "Farmers' associations fear that solar parks and compensation areas make farmland scarcer and more expensive."}
+    ]
+  }
+}

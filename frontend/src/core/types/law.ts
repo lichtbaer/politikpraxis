@@ -114,11 +114,49 @@ export interface Law {
   vermittlungAbgeschlossen?: boolean;
   /** Bereitschafts-Bonus der BR-Abstimmung nach einer Einigung im Vermittlungsausschuss */
   brVermittlungsBonus?: number;
-  /** SMA-500: Gewichtung für Langzeit-/Agenda-Bewertung (Content) */
+  /**
+   * @deprecated Mehrperspektiven-Urteil: fließt nicht mehr ins historische Urteil ein
+   * (siehe `core/urteil.ts`); nur noch aus Abwärtskompatibilität im Content.
+   */
   langzeit_score?: number;
-  /** Kurztexte Langzeitwirkung (API: aus DB-Spalten _de, bei EN ggf. leer) */
+  /** @deprecated Ersetzt durch `urteil_perspektiven` (wird nicht mehr angezeigt). */
   langzeitwirkung_positiv?: string[];
+  /** @deprecated Ersetzt durch `urteil_perspektiven` (wird nicht mehr angezeigt). */
   langzeitwirkung_negativ?: string[];
+  /**
+   * Mehrperspektiven-Urteil: typische Erwartungen gesellschaftlicher Gruppen an die
+   * Langzeitwirkung (nur Anzeige, NICHT punktwirksam). Locale-abhängig aus der API.
+   */
+  urteil_perspektiven?: UrteilPerspektive[];
+}
+
+/** Gesellschaftliche Stimme einer Urteils-Perspektive */
+export type UrteilStimme =
+  | 'oekonomie'
+  | 'arbeitnehmer'
+  | 'arbeitgeber'
+  | 'umwelt'
+  | 'buergerrechte'
+  | 'sicherheit'
+  | 'kommunen'
+  | 'recht'
+  | 'landwirtschaft'
+  | 'wissenschaft'
+  | 'gesundheit';
+
+export const URTEIL_STIMMEN: readonly UrteilStimme[] = [
+  'oekonomie', 'arbeitnehmer', 'arbeitgeber', 'umwelt', 'buergerrechte', 'sicherheit',
+  'kommunen', 'recht', 'landwirtschaft', 'wissenschaft', 'gesundheit',
+];
+
+export type UrteilHaltung = 'positiv' | 'gemischt' | 'kritisch';
+
+export const URTEIL_HALTUNGEN: readonly UrteilHaltung[] = ['positiv', 'gemischt', 'kritisch'];
+
+export interface UrteilPerspektive {
+  stimme: UrteilStimme;
+  haltung: UrteilHaltung;
+  text: string;
 }
 
 /** Vorstufen-Boni (SMA-273): Akkumuliert aus erfolgreichen Vorstufen */

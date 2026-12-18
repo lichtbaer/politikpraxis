@@ -120,42 +120,55 @@ describe('auswertung', () => {
 
   it('berechneHistorischesUrteilKontext: ein Gesetz → topLaw gesetzt, kein Kontrapunkt', () => {
     const k = berechneHistorischesUrteilKontext(
-      baseState({ gesetze: [baseLaw({ id: 'g1', titel: 'Klimawende', langzeit_score: 9 })] }),
+      baseState({
+        gesetze: [baseLaw({ id: 'g1', titel: 'Klimawende', ja: 70 })],
+        urteilVerlauf: { g1: { beschlossenMonat: 10, blockaden: 0 } },
+      }),
     );
     expect(k.anzahlGesetze).toBe(1);
-    expect(k.topLaw).toEqual({ id: 'g1', titel: 'Klimawende', score: 9 });
+    // Wirkdauer voll (≥ 12 Monate), glatt beschlossen, breite Mehrheit ⇒ Score 1
+    expect(k.topLaw).toEqual({ id: 'g1', titel: 'Klimawende', score: 1 });
     expect(k.bottomLaw).toBeNull();
+    expect(k.bottomGrund).toBeNull();
   });
 
-  it('berechneHistorischesUrteilKontext: großer Score-Abstand → bottomLaw als Kontrapunkt', () => {
+  it('berechneHistorischesUrteilKontext: Auswahl nach Wirkung, nicht nach langzeit_score', () => {
     const k = berechneHistorischesUrteilKontext(
       baseState({
         gesetze: [
-          baseLaw({ id: 'g1', titel: 'Klimawende', langzeit_score: 9 }),
-          baseLaw({ id: 'g2', titel: 'Sparpaket', langzeit_score: 2 }),
+          baseLaw({ id: 'g1', titel: 'Früh', langzeit_score: 1, ja: 70 }),
+          baseLaw({ id: 'g2', titel: 'Spät', langzeit_score: 10, lag: 6 }),
         ],
+        urteilVerlauf: {
+          g1: { beschlossenMonat: 5, blockaden: 0 },
+          g2: { beschlossenMonat: 46, blockaden: 0 },
+        },
       }),
     );
     expect(k.topLaw?.id).toBe('g1');
     expect(k.bottomLaw?.id).toBe('g2');
+    expect(k.bottomGrund).toBe('zu_spaet');
   });
 
-  it('berechneHistorischesUrteilKontext: knapper Score-Abstand → kein Kontrapunkt', () => {
+  it('berechneHistorischesUrteilKontext: vom BVerfG gekipptes Gesetz ist Kontrapunkt', () => {
     const k = berechneHistorischesUrteilKontext(
       baseState({
-        gesetze: [
-          baseLaw({ id: 'g1', titel: 'Klimawende', langzeit_score: 8 }),
-          baseLaw({ id: 'g2', titel: 'Sparpaket', langzeit_score: 7 }),
-        ],
+        gesetze: [baseLaw({ id: 'g1', titel: 'A', ja: 70 }), baseLaw({ id: 'g2', titel: 'B' })],
+        urteilVerlauf: {
+          g1: { beschlossenMonat: 5, blockaden: 0 },
+          g2: { beschlossenMonat: 6, blockaden: 0 },
+        },
+        normenkontrollUrteile: { g2: 'widrig' },
       }),
     );
-    expect(k.bottomLaw).toBeNull();
+    expect(k.bottomLaw?.id).toBe('g2');
+    expect(k.bottomGrund).toBe('verfassung');
   });
 
   it('berechneHistorischesUrteilKontext: reformTiefe/stabilitaet aus Legislatur-Bilanz', () => {
     const k = berechneHistorischesUrteilKontext(
       baseState({
-        gesetze: [baseLaw({ langzeit_score: 6 })],
+        gesetze: [baseLaw()],
         legislaturBilanz: {
           gesetzeBeschlossen: 1,
           politikfelderAbgedeckt: 1,

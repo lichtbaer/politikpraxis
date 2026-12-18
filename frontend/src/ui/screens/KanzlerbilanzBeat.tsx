@@ -7,7 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { noteFromHundred } from '../../core/spielziel';
 import { buildAgendaSidebarRows } from '../../core/agendaTracking';
 import { berechneHistorischesUrteilKontext, berechneTitel } from '../../core/auswertung';
-import type { ContentBundle, GameState, LegislaturBilanzNote, Law } from '../../core/types';
+import type { ContentBundle, GameState, LegislaturBilanzNote } from '../../core/types';
+import { UrteilPerspektivenListe, UrteilTeilpunkteListe } from '../components/UrteilAuswertung/UrteilAuswertung';
 import { Modal } from '../components/Modal/Modal';
 import styles from './KanzlerbilanzBeat.module.css';
 
@@ -34,27 +35,6 @@ function urteilKurztextKey(note: LegislaturBilanzNote): string {
   return `game:kanzlerbilanz.urteilText.${note}`;
 }
 
-function collectUrteilFromLaws(beschlossen: Law[]): {
-  positiv: string[];
-  negativ: string[];
-  scores: number[];
-} {
-  const positiv: string[] = [];
-  const negativ: string[] = [];
-  const scores: number[] = [];
-  for (const g of beschlossen) {
-    for (const s of g.langzeitwirkung_positiv ?? []) {
-      if (s.trim()) positiv.push(s.trim());
-    }
-    for (const s of g.langzeitwirkung_negativ ?? []) {
-      if (s.trim()) negativ.push(s.trim());
-    }
-    const raw = g.langzeit_score;
-    if (raw != null && raw > 0) scores.push(Math.max(0, Math.min(10, raw)));
-  }
-  return { positiv, negativ, scores };
-}
-
 export function KanzlerbilanzBeat({ state, content, showDetails, showArchetype, onWeiter }: Props) {
   const { t } = useTranslation(['game', 'common']);
   const [detailTab, setDetailTab] = useState<DetailTab>(null);
@@ -77,16 +57,6 @@ export function KanzlerbilanzBeat({ state, content, showDetails, showArchetype, 
 
   const agendaRows = useMemo(() => buildAgendaSidebarRows(state, content), [state, content]);
 
-  const urteilData = useMemo(() => collectUrteilFromLaws(beschlossen), [beschlossen]);
-  const nachhaltigkeit = useMemo(() => {
-    const { scores } = urteilData;
-    if (scores.length === 0) return null;
-    const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-    const min = Math.min(...scores);
-    const max = Math.max(...scores);
-    return { avg, min, max, n: scores.length };
-  }, [urteilData]);
-
   const urteilKontext = useMemo(() => berechneHistorischesUrteilKontext(state), [state]);
 
   const historischerFliesstext = useMemo(() => {
@@ -100,7 +70,9 @@ export function KanzlerbilanzBeat({ state, content, showDetails, showArchetype, 
       satz.push(t('game:kanzlerbilanz.historischText.topLaw', { titel: urteilKontext.topLaw.titel }));
     }
     if (urteilKontext.bottomLaw) {
-      satz.push(t('game:kanzlerbilanz.historischText.bottomLaw', { titel: urteilKontext.bottomLaw.titel }));
+      const key =
+        urteilKontext.bottomGrund === 'verfassung' ? 'bottomLawVerfassung' : 'bottomLawZuSpaet';
+      satz.push(t(`game:kanzlerbilanz.historischText.${key}`, { titel: urteilKontext.bottomLaw.titel }));
     }
     if (urteilKontext.reformTiefe && urteilKontext.stabilitaet) {
       satz.push(
@@ -213,56 +185,10 @@ export function KanzlerbilanzBeat({ state, content, showDetails, showArchetype, 
 
             {detailTab === 'urteil' && (
               <>
-                {nachhaltigkeit && (
-                  <ul className={styles.detailList}>
-                    <li className={styles.detailRow}>
-                      <span>{t('game:kanzlerbilanz.nachhaltAvg', 'Ø Langzeit-Score (0–10)')}</span>
-                      <strong>{nachhaltigkeit.avg.toFixed(1)}</strong>
-                    </li>
-                    <li className={styles.detailRow}>
-                      <span>{t('game:kanzlerbilanz.nachhaltMin', 'Minimum')}</span>
-                      <strong>{nachhaltigkeit.min.toFixed(1)}</strong>
-                    </li>
-                    <li className={styles.detailRow}>
-                      <span>{t('game:kanzlerbilanz.nachhaltMax', 'Maximum')}</span>
-                      <strong>{nachhaltigkeit.max.toFixed(1)}</strong>
-                    </li>
-                    <li className={styles.detailRow}>
-                      <span>{t('game:kanzlerbilanz.nachhaltN', 'Gesetze mit Score')}</span>
-                      <strong>{nachhaltigkeit.n}</strong>
-                    </li>
-                  </ul>
+                {sz?.urteilTeilpunkte && (
+                  <UrteilTeilpunkteListe teilpunkte={sz.urteilTeilpunkte} detail={sz.urteilDetail} />
                 )}
-                {urteilData.positiv.length > 0 && (
-                  <div className={styles.subBlock}>
-                    <h4>{t('game:kanzlerbilanz.langzeitPos', 'Positive Langzeitwirkungen')}</h4>
-                    <ul className={styles.bulletList}>
-                      {urteilData.positiv.slice(0, 12).map((x, i) => (
-                        <li key={`p-${i}`}>{x}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {urteilData.negativ.length > 0 && (
-                  <div className={styles.subBlock}>
-                    <h4>{t('game:kanzlerbilanz.langzeitNeg', 'Negative Langzeitwirkungen')}</h4>
-                    <ul className={styles.bulletList}>
-                      {urteilData.negativ.slice(0, 12).map((x, i) => (
-                        <li key={`n-${i}`}>{x}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {urteilData.positiv.length === 0 &&
-                  urteilData.negativ.length === 0 &&
-                  !nachhaltigkeit && (
-                    <p className={styles.subtitle}>
-                      {t(
-                        'game:kanzlerbilanz.noUrteilContent',
-                        'Keine Langzeit-Texte im Content hinterlegt. Die Note basiert auf den Standard-Langzeit-Scores der Gesetze.',
-                      )}
-                    </p>
-                  )}
+                <UrteilPerspektivenListe gesetze={beschlossen} />
               </>
             )}
           </div>
@@ -297,40 +223,13 @@ export function KanzlerbilanzBeat({ state, content, showDetails, showArchetype, 
             <p className={styles.subtitle} style={{ textAlign: 'left' }}>
               {t(
                 'game:kanzlerbilanz.historischIntro',
-                'Rückblick: Wie wirken deine beschlossenen Gesetze langfristig?',
+                'Rückblick: Wie wirksam und solide hast du regiert — und wie sehen gesellschaftliche Gruppen deine Gesetze?',
               )}
             </p>
             <p className={styles.historischerFliesstext}>
               {historischerFliesstext.join(' ')}
             </p>
-            {nachhaltigkeit && (
-              <ul className={styles.detailList}>
-                <li className={styles.detailRow}>
-                  <span>{t('game:kanzlerbilanz.nachhaltAvg', 'Ø Langzeit-Score (0–10)')}</span>
-                  <strong>{nachhaltigkeit.avg.toFixed(1)}</strong>
-                </li>
-              </ul>
-            )}
-            {urteilData.positiv.length > 0 && (
-              <div className={styles.subBlock}>
-                <h4>{t('game:kanzlerbilanz.langzeitPos', 'Positive Langzeitwirkungen')}</h4>
-                <ul className={styles.bulletList}>
-                  {urteilData.positiv.slice(0, 8).map((x, i) => (
-                    <li key={`hp-${i}`}>{x}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {urteilData.negativ.length > 0 && (
-              <div className={styles.subBlock}>
-                <h4>{t('game:kanzlerbilanz.langzeitNeg', 'Negative Langzeitwirkungen')}</h4>
-                <ul className={styles.bulletList}>
-                  {urteilData.negativ.slice(0, 8).map((x, i) => (
-                    <li key={`hn-${i}`}>{x}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <UrteilPerspektivenListe gesetze={beschlossen} max={6} />
             {showArchetype && archetyp && (
               <p className={styles.archetype} style={{ textAlign: 'left', marginTop: 16 }}>
                 <strong>{t('game:kanzlerbilanz.archetypLabel', 'Archetyp')}: </strong>

@@ -1,5 +1,6 @@
 import type { GameState, RouteType, ContentBundle, Law, LawEffects } from '../types';
 import { addLog } from '../log';
+import { ROUTE_EFFEKT_ANTEIL } from '../constants';
 import { nextRandom } from '../rng';
 import { scheduleEffects } from './economics/economy';
 import { applyGesetzMedienAkteureNachBeschluss } from './medien/medienEvents';
@@ -25,16 +26,8 @@ export const ROUTE_INFO: Record<RouteType, { cost: number; dur: number }> = {
 //   - EU-Ebene: 28 PK, 8 Mo, riskant (siehe eu.ts), dafür volle Wirkung.
 // =============================================================================
 
-/**
- * Anteil der Gesetzeseffekte (`effekte`), der pro Route tatsächlich wirkt.
- * EU: 1.0 bei unverändert beschlossener Richtlinie; bei Kompromiss gilt
- * {@link EU_ROUTE_EFFEKT_VERWAESSERT}.
- */
-export const ROUTE_EFFEKT_ANTEIL: Record<RouteType, number> = {
-  eu: 1.0,
-  land: 0.7,
-  kommune: 0.45,
-};
+/** Anteil der Gesetzeseffekte je Route — liegt in `constants.ts` (auch von `core/urteil.ts` genutzt). */
+export { ROUTE_EFFEKT_ANTEIL };
 
 /** Effektanteil einer verwässerten EU-Richtlinie (Kompromiss-Option in eu.ts). */
 export const EU_ROUTE_EFFEKT_VERWAESSERT = 0.85;

@@ -716,6 +716,8 @@ export function validateGameState(raw: unknown): GameState {
     // Laufende Verfahren und Fristen: gingen beim Laden bisher verloren (Verfahren
     // hing danach dauerhaft bzw. war ohne Folgen beendet).
     'normenkontrollVerfahren',
+    // Mehrperspektiven-Urteil: Verlauf, Gegenfinanzierung, BVerfG-Ausgänge
+    'urteilVerlauf', 'gegenfinanzierungWahl', 'normenkontrollUrteile',
     'verfassungsgerichtAktiv', 'verfassungsgerichtVerfahrenBisMonat', 'verfassungsgerichtPolitikfeldIds', 'verfassungsgerichtPausiert',
     'sachverstaendigenrat', 'halbzeitBilanz',
     // Einmal-Flags und Cooldowns: ohne Persistenz per Neuladen zurücksetzbar
