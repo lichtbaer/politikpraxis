@@ -819,6 +819,8 @@ export function tick(
   ausrichtung?: { wirtschaft: number; gesellschaft: number; staat: number },
 ): GameState {
   if (state.gameOver) return state;
+  // #459: Bundestag nach gescheiterter Vertrauensfrage aufgelöst → Wahl ohne weiteren Monat
+  if (state.vorgezogeneNeuwahl) return checkGameEnd(state, content, complexity);
 
   // Deterministischen PRNG für diesen Tick initialisieren (seed + month → jeder Monat reproduzierbar)
   seedRng(state.rngSeed * 1_000_003 + state.month);

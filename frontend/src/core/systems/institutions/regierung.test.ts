@@ -1,9 +1,14 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import * as rng from '../../rng';
 import {
   kannRegierungserklaerung,
   regierungserklaerung,
   kannVertrauensfrage,
   vertrauensfrage,
+  vertrauensfrageErfolgschance,
+  wuerfleVertrauensfrage,
+  VERTRAUENSFRAGE_SCHWELLE,
+  VERTRAUENSFRAGE_ZUFALL,
 } from './regierung';
 import type { GameState } from '../../types';
 
@@ -127,19 +132,45 @@ describe('vertrauensfrage', () => {
     expect(result.chars.find(c => c.id === 'c2')!.mood).toBe(3); // 2 + 1
   });
 
-  it('verliert bei niedriger Koalitionsstabilität → Game Over', () => {
-    const state = createMockState({ coalition: 30 });
+  it('scheitert bei niedriger Koalitionsstabilität → vorgezogene Neuwahl statt Game Over (#459)', () => {
+    // 20 + max. 20 Zufall = 40 < Schwelle 45 → scheitert immer
+    const state = createMockState({ coalition: 20 });
     const result = vertrauensfrage(state, 3);
 
     expect(result.vertrauensfrageGestellt).toBe(true);
-    expect(result.gameOver).toBe(true);
-    expect(result.won).toBe(false);
-    // #482: Vertrauensfrage über die Regierungsaktion verloren (Pfad H)
-    expect(result.spielendeGrund).toBe('vertrauensfrage');
+    expect(result.vorgezogeneNeuwahl).toBe(true);
+    // Die Wahl selbst führt checkGameEnd mit Content durch
+    expect(result.gameOver).toBe(false);
+    expect(result.spielendeGrund).toBeUndefined();
+    expect(result.speed).toBe(0);
   });
 
   it('ändert nichts wenn nicht möglich', () => {
     const state = createMockState({ vertrauensfrageGestellt: true });
     expect(vertrauensfrage(state, 3)).toBe(state);
+  });
+});
+
+describe('Vertrauensfrage — gemeinsame Erfolgsregel (#459)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('Erfolgschance: sicher ab Schwelle, aussichtslos bis Schwelle − Zufall, linear dazwischen', () => {
+    expect(vertrauensfrageErfolgschance(VERTRAUENSFRAGE_SCHWELLE)).toBe(1);
+    expect(vertrauensfrageErfolgschance(80)).toBe(1);
+    expect(vertrauensfrageErfolgschance(VERTRAUENSFRAGE_SCHWELLE - VERTRAUENSFRAGE_ZUFALL)).toBe(0);
+    expect(vertrauensfrageErfolgschance(10)).toBe(0);
+    expect(vertrauensfrageErfolgschance(35)).toBeCloseTo(0.5);
+  });
+
+  it('wuerfleVertrauensfrage folgt dem Wurf: Stabilität + Zufall > Schwelle', () => {
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.6); // +12
+    expect(wuerfleVertrauensfrage(createMockState({ coalition: 34 }))).toBe(true); // 46 > 45
+    expect(wuerfleVertrauensfrage(createMockState({ coalition: 33 }))).toBe(false); // 45 = 45
+  });
+
+  it('aktive Vertrauensfrage nutzt denselben Wurf', () => {
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.6);
+    expect(vertrauensfrage(createMockState({ coalition: 34 }), 3).vorgezogeneNeuwahl).toBeUndefined();
+    expect(vertrauensfrage(createMockState({ coalition: 33 }), 3).vorgezogeneNeuwahl).toBe(true);
   });
 });

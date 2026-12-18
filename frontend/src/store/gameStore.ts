@@ -73,6 +73,7 @@ import { kabinettsgespraech } from '../core/systems/kabinett/characters';
 import { entlasseMinister } from '../core/systems/kabinett/kabinett';
 import { vermittlungsausschuss } from '../core/systems/legislation/vermittlung';
 import { regierungserklaerung, vertrauensfrage } from '../core/systems/institutions/regierung';
+import { loeseVorgezogeneNeuwahlAus } from '../core/systems/election/election';
 import { checkAchievements } from '../core/systems/achievements';
 import { useUIStore } from './uiStore';
 
@@ -531,6 +532,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
         content: prev.content,
         contentBundle: prev.content,
       });
+      // #459: gescheiterte Vertrauensfrage im Misstrauensvotum → sofort vorgezogene Neuwahl
+      next = loeseVorgezogeneNeuwahlAus(next, prev.content, prev.complexity);
       const pkDelta = next.pk - prev.state.pk;
       if (pkDelta !== 0) {
         const sign = pkDelta > 0 ? '+' : '';
@@ -782,7 +785,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   doVertrauensfrage: () =>
     set(prev => {
-      const next = vertrauensfrage(prev.state, prev.complexity);
+      // #459: Scheitert sie, folgt sofort die vorgezogene Neuwahl mit Auswertung
+      const next = loeseVorgezogeneNeuwahlAus(vertrauensfrage(prev.state, prev.complexity), prev.content, prev.complexity);
       return next !== prev.state ? { state: next } : {};
     }),
 

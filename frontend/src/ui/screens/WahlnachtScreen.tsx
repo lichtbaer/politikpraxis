@@ -18,7 +18,7 @@ import styles from './WahlnachtScreen.module.css';
 const HOCHRECHNUNG_DURATION_MS = 2500;
 
 /** #482: Begründungstext je vorzeitigem Spielende (Regierung gestürzt, keine Wahl). */
-const STURZ_GRUND_KEY: Record<Exclude<SpielendeGrund, 'legislatur'>, string> = {
+const STURZ_GRUND_KEY: Record<Exclude<SpielendeGrund, 'legislatur' | 'vorgezogene_neuwahl'>, string> = {
   koalitionsbruch: 'game:endScreen.lostKoalitionsbruch',
   partner_kuendigt: 'game:endScreen.lostPartnerKuendigt',
   misstrauensvotum: 'game:endScreen.lostMisstrauen',
@@ -62,8 +62,12 @@ export function WahlnachtScreen() {
   const wahlUeberHuerde = state.wahlUeberHuerde ?? wahlergebnis >= threshold;
   // #482: Regierung vorzeitig gestürzt → keine Wahl, keine Hochrechnung. Alte Spielstände
   // ohne spielendeGrund behalten das bisherige Wahlnacht-Verhalten.
+  // #459: Die vorgezogene Neuwahl ist ein Ende mit Wahl, kein Sturz.
   const sturzGrund =
-    state.spielendeGrund && state.spielendeGrund !== 'legislatur' ? state.spielendeGrund : null;
+    state.spielendeGrund && state.spielendeGrund !== 'legislatur' && state.spielendeGrund !== 'vorgezogene_neuwahl'
+      ? state.spielendeGrund
+      : null;
+  const vorgezogeneNeuwahl = state.spielendeGrund === 'vorgezogene_neuwahl';
   const vorzeitigesEnde = sturzGrund !== null;
   const legislaturErfolg = !vorzeitigesEnde && (state.legislaturErfolg ?? state.won ?? false);
   // Beat 1 (Hochrechnung) gibt es nur nach einer Wahl.
@@ -159,6 +163,11 @@ export function WahlnachtScreen() {
               ? t('game:endScreen.wonSubtitle', { percent: wahlergebnis.toFixed(1) })
               : t('game:endScreen.lostSubtitle', { percent: wahlergebnis.toFixed(1) })}
           </p>
+          {vorgezogeneNeuwahl && (
+            <p className={styles.subtitleHint}>
+              {t('game:endScreen.vorgezogeneNeuwahl', { month: state.month })}
+            </p>
+          )}
           {!legislaturErfolg && wahlUeberHuerde && (
             <p className={styles.subtitle}>
               {t(

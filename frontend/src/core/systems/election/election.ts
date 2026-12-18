@@ -12,9 +12,9 @@ import {
   MISSTRAUENSVOTUM_KOALITION_SCHWELLE,
 } from '../../constants';
 import { featureActive } from '../features';
-import { nextRandom } from '../../rng';
 import { berechneSpielzielErgebnis, berechneWahlbonus, istLegislaturErfolg } from '../../spielziel';
-import { finalisiereLegislaturBilanzAmSpielende } from './wahlkampf';
+import { finalisiereLegislaturBilanzAmSpielende, fuehreWahlDurch } from './wahlkampf';
+import { vertrauensfrageGescheitert, wuerfleVertrauensfrage } from '../institutions/regierung';
 
 /** Schwelle für Misstrauensvotum: Zustimmung unter diesem Wert zählt als "kritisch niedrig" */
 const MISSTRAUENSVOTUM_APPROVAL_THRESHOLD = 20;
@@ -114,22 +114,18 @@ export function resolveMisstrauensvotum(
   }
 
   if (choiceKey === 'vertrauensfrage') {
-    // Art. 68 GG: Erfolg abhängig von Koalitionsstabilität
-    // Basis-Chance: coalition% + Zufallsfaktor
-    const basisChance = state.coalition + nextRandom() * 20;
-    const erfolg = basisChance > 45;
-
-    if (erfolg) {
+    // Art. 68 GG: gemeinsame Erfolgsregel mit der aktiven Vertrauensfrage (#459)
+    if (wuerfleVertrauensfrage(state)) {
       return {
         ...state,
         lowApprovalMonths: 0,
         misstrauensvotumAbgewendet: true,
+        vertrauensfrageGestellt: true,
         coalition: Math.min(100, state.coalition + 15),
       };
-    } else {
-      // Vertrauensfrage verloren → Spielende
-      return { ...state, gameOver: true, won: false, speed: 0, spielendeGrund: 'vertrauensfrage' };
     }
+    // Gescheitert → Bundestag aufgelöst, vorgezogene Neuwahl statt reinem Game Over
+    return vertrauensfrageGescheitert(state);
   }
 
   if (choiceKey === 'ruecktritt') {
@@ -139,7 +135,19 @@ export function resolveMisstrauensvotum(
   return state;
 }
 
+/**
+ * #459: Führt eine anstehende vorgezogene Neuwahl durch (gescheiterte Vertrauensfrage).
+ * Ohne anstehende Neuwahl oder ohne Content bleibt der State unverändert.
+ */
+export function loeseVorgezogeneNeuwahlAus(state: GameState, content?: ContentBundle, complexity?: number): GameState {
+  if (!state.vorgezogeneNeuwahl || state.gameOver || !content) return state;
+  return fuehreWahlDurch(state, content, complexity ?? state.complexity ?? 4, 'vorgezogene_neuwahl');
+}
+
 export function checkGameEnd(state: GameState, content?: ContentBundle, complexity?: number): GameState {
+  if (state.vorgezogeneNeuwahl && content) {
+    return loeseVorgezogeneNeuwahlAus(state, content, complexity);
+  }
   if (state.month > LEGISLATUR_MONATE) {
     const threshold = state.electionThreshold ?? DEFAULT_ELECTION_THRESHOLD;
     const wahlergebnis = state.wahlergebnis ?? state.wahlprognose ?? state.zust.g;

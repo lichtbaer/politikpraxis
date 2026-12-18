@@ -41,7 +41,7 @@ import {
  * `state.spielendeGrund` oder, bei regulärem Legislaturende, der verfehlte Teil des
  * Spielziels (`legislaturMisserfolgGrund`).
  */
-export type VerlustGrund = Exclude<SpielendeGrund, 'legislatur'> | LegislaturMisserfolgGrund;
+export type VerlustGrund = Exclude<SpielendeGrund, 'legislatur' | 'vorgezogene_neuwahl'> | LegislaturMisserfolgGrund;
 
 export interface SimResult {
   gewonnen: boolean;
@@ -352,7 +352,8 @@ export function bestimmeVerlustGrund(
 ): VerlustGrund | undefined {
   if (gewonnen) return undefined;
   const grund = state.spielendeGrund;
-  if (grund && grund !== 'legislatur') return grund;
+  // #459: Die vorgezogene Neuwahl endet wie die Legislatur mit Wahl und Spielziel-Auswertung
+  if (grund && grund !== 'legislatur' && grund !== 'vorgezogene_neuwahl') return grund;
   return (state.spielziel ? legislaturMisserfolgGrund(state.spielziel, complexity) : null) ?? 'punkte';
 }
 
