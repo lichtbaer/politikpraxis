@@ -8,6 +8,7 @@ import { getVorstufenBoni } from '../../../core/systems/legislation/gesetzLebens
 import { isVerfassungsgerichtBlockiert } from '../../../core/systems/parliament/parliament';
 import { einbringenPkKosten } from '../../../core/commands/einbringen';
 import { isEinspruchsgesetz } from '../../../core/systems/institutions/bundesrat';
+import { istVerfassungsaendernd } from '../../../core/systems/institutions/gesetzgebungsverfahren';
 import {
   kannGesetzEingebracht,
   getFehlendeRequires,
@@ -241,7 +242,7 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
                 {t(`game.tags.${tag}`, { ns: 'common' }) ?? tag}
               </span>
             ))}
-            {law.tags.includes('land') && featureActive(complexity, 'einspruch_vs_zustimmung') && (
+            {featureActive(complexity, 'einspruch_vs_zustimmung') && (
               <span
                 className={styles.tag}
                 title={t(
@@ -251,6 +252,11 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
                 )}
               >
                 {t(isEinspruchsgesetz(law) ? 'game:bundesrat.einspruchsgesetz' : 'game:bundesrat.zustimmungsgesetz')}
+              </span>
+            )}
+            {istVerfassungsaendernd(law) && (
+              <span className={styles.tag} title={t('game:bundesrat.verfassungsaenderungTooltip')}>
+                {t('game:bundesrat.verfassungsaenderung')}
               </span>
             )}
           </div>

@@ -123,6 +123,10 @@ describe('Integration: Gesetz einbringen → Milieu reagiert → Wahlprognose ä
 
     // SMA-304: Tick löst Abstimmung nach Einbringungs-Lag (complexity 3: lag/2 = 1 Monat)
     s = tick(s, content, 3);
+    // Art. 77 GG: jedes Bundesgesetz geht an den Bundesrat — ee ist Einspruchsgesetz (1 Monat)
+    expect(s.gesetze[0].status).toBe('bt_passed');
+    expect(s.gesetze[0].brVoteMonth).toBe(s.month + 1);
+    s = tick({ ...s, activeEvent: null }, content, 3);
     expect(s.gesetze[0].status).toBe('beschlossen');
 
     s = applyMilieuEffekte(s, 'ee', content.milieus!, 3);

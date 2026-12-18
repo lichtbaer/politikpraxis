@@ -10,7 +10,15 @@ import { featureActive } from '../systems/features';
 import { brauchtGegenfinanzierung, berechneOptionen } from '../systems/economics/gegenfinanzierung';
 import { buildAgendaSidebarRows } from '../agendaTracking';
 import { milieuGesetzKongruenz } from '../ideologie';
-import { MILIEU_SCORE_SCHWELLEN } from '../constants';
+import { MILIEU_SCORE_SCHWELLEN, EINSPRUCH_UEBERSTIMMUNG_PK } from '../constants';
+import { kannVermitteln } from '../systems/legislation/vermittlung';
+import { kannEinspruchZurueckweisen } from '../systems/institutions/gesetzgebungsverfahren';
+
+/** Ein Bundesrats-Einspruch, den der Bundestag jetzt zurückweisen kann (Quorum + PK) */
+function zurueckweisbarerEinspruch(state: GameState): Law | undefined {
+  if (state.pk < EINSPRUCH_UEBERSTIMMUNG_PK) return undefined;
+  return state.gesetze.find(g => g.status === 'br_einspruch' && kannEinspruchZurueckweisen(g));
+}
 
 export type StrategyAction =
   | { typ: 'einbringen'; gesetzId: string }
@@ -31,7 +39,9 @@ export type StrategyAction =
   | { typ: 'startKommunalPilot'; gesetzId: string; stadttyp: 'progressiv' | 'konservativ' | 'industrie' }
   | { typ: 'laenderGipfel' }
   | { typ: 'prioritaetsgespraech'; gesetzId: string }
-  | { typ: 'vermittlungsausschuss'; gesetzId: string };
+  | { typ: 'vermittlungsausschuss'; gesetzId: string }
+  /** Art. 77 Abs. 4 GG: Bundestag weist einen Bundesrats-Einspruch zurück (15 PK) */
+  | { typ: 'einspruchZurueckweisen'; gesetzId: string };
 
 /**
  * Eine Strategie liefert pro Monat entweder eine einzelne Aktion oder — um das
@@ -308,6 +318,10 @@ export function strategieBundesratProfi(
     return { typ: 'laenderGipfel' };
   }
 
+  // Einspruch des Bundesrats zurückweisen, sobald möglich
+  const einspruch = zurueckweisbarerEinspruch(state);
+  if (einspruch) return { typ: 'einspruchZurueckweisen', gesetzId: einspruch.id };
+
   // Bundesrat-Lobbying auf eingebrachte Gesetze
   const eingebrachte = state.gesetze.filter(g => g.status === 'eingebracht' || g.status === 'bt_passed');
   if (eingebrachte.length > 0 && state.pk >= 15 && state.bundesratFraktionen?.length) {
@@ -561,11 +575,12 @@ export function strategieVermittlungsprofi(
   content: ContentBundle,
   complexity: number,
 ): StrategyAction {
-  // Blockierte Gesetze (Bundesrat hat abgelehnt) → Vermittlungsausschuss
-  const blockiert = state.gesetze.filter(
-    g => g.status === 'blockiert' || g.status === 'br_einspruch',
-  );
-  if (blockiert.length > 0 && state.pk >= 15) {
+  // Einspruchsgesetz: Einspruch im Bundestag zurückweisen (Art. 77 Abs. 4 GG)
+  const einspruch = zurueckweisbarerEinspruch(state);
+  if (einspruch) return { typ: 'einspruchZurueckweisen', gesetzId: einspruch.id };
+  // Zustimmungsgesetz vom Bundesrat abgelehnt → Vermittlungsausschuss (nur wo zulässig)
+  const blockiert = state.gesetze.filter(g => kannVermitteln(state, g.id, complexity));
+  if (blockiert.length > 0) {
     return { typ: 'vermittlungsausschuss', gesetzId: blockiert[0].id };
   }
   // Neue Gesetze einbringen

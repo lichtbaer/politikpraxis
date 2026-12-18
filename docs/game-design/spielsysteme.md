@@ -205,7 +205,7 @@ Katastrophenschutzgesetz, KI-Vorfall → KI-Governance-Gesetz.
 
 ## 3.7 Bundesrat-System — 4-Fraktionen-Modell
 
-**Designprinzip:** Nicht 16 individuelle Charaktere, sondern 4 politische Fraktionen mit je einem Sprecher. Jeder Sprecher ist ein vollwertiger Charakter mit Eigeninteressen, Trade-off-Forderungen und einem akkumulierten Beziehungswert. Der Bundesrat ist eine **eigene Agenda-Ebene** mit eigenen Events — kein reiner Reaktionsmechanismus.
+**Designprinzip:** Nicht 16 individuelle Charaktere, sondern 4 politische Fraktionen mit je einem Sprecher. *Spielvereinfachung:* Real gibt es im Bundesrat keine Fraktionen — jedes Land gibt seine Stimmen einheitlich ab (Art. 51 Abs. 3 GG). Jeder Sprecher ist ein vollwertiger Charakter mit Eigeninteressen, Trade-off-Forderungen und einem akkumulierten Beziehungswert. Der Bundesrat ist eine **eigene Agenda-Ebene** mit eigenen Events — kein reiner Reaktionsmechanismus.
 
 ### 3.7.1 Die vier Fraktionen
 
@@ -288,7 +288,7 @@ Fraktionsentscheidung:
 
 **Startmehrheit ohne Lobbying:** Nur Koalitionstreue (5) stimmt sicher zu — 5/16 = kein Mehrheit. Immer Lobbying oder Ebenenwechsel nötig für zustimmungspflichtige Gesetze.
 
-**Koalitionsklausel (ab Stufe 3, 35/69-Modell):** Länder mit gemischter Regierungskoalition enthalten sich, wenn die Landesregierung uneinig ist (abgelehnte Trade-off-Forderung der zuständigen Fraktion oder Ja-Wahrscheinlichkeit nahe 50%). Enthaltung zählt wie Nein. Eine Landtagswahl bildet die Landesregierung neu (Alleinregierung oder Koalition, per Engine-RNG aus plausiblen Optionen gezogen): Eine Alleinregierung kann sich nicht mehr enthalten, eine neue Koalition macht Enthaltungen erst möglich; stellt die Spielerpartei die neue Regierungspartei, greift zusätzlich der Parteibonus.
+**Koalitionsklausel (ab Stufe 3, 35/69-Modell):** Länder mit gemischter Regierungskoalition enthalten sich, wenn die Landesregierung uneinig ist (abgelehnte Trade-off-Forderung der zuständigen Fraktion oder Ja-Wahrscheinlichkeit nahe 50%). Enthaltung zählt bei Zustimmungsgesetzen wie Nein; bei Einspruchsgesetzen lässt sie das Gesetz passieren (der Einspruch braucht 35 Nein-Stimmen, siehe 3.7.5a). Eine Landtagswahl bildet die Landesregierung neu (Alleinregierung oder Koalition, per Engine-RNG aus plausiblen Optionen gezogen): Eine Alleinregierung kann sich nicht mehr enthalten, eine neue Koalition macht Enthaltungen erst möglich; stellt die Spielerpartei die neue Regierungspartei, greift zusätzlich der Parteibonus.
 
 ### 3.7.4 Bundesrat als eigene Agenda-Ebene
 
@@ -321,16 +321,29 @@ Eigene Events alle 5–8 Monate (zufällig aus Pool):
 - Klickbar: zeigt Fraktionsdetail
 - Mehrheitslinie bei Feld 9 sichtbar
 
+### 3.7.5a Gesetzgebungsverfahren am Bundesrat (Art. 77, 78, 79 GG)
+
+Umsetzung: `core/systems/institutions/gesetzgebungsverfahren.ts`.
+
+- **Jedes Bundesgesetz geht in den Bundesrat** (ab Stufe 2, Feature `bundesrat_sichtbar`; Stufe 1 überspringt den Bundesrat). Früher nur Gesetze mit `land`-Tag.
+- **Zustimmungs- vs. Einspruchsgesetz:** Ein explizites `zustimmungspflichtig` aus dem Content hat Vorrang. Sonst leitet `istZustimmungsgesetz` ab: Grundgesetzänderung, `land`-Tag oder Steuer mit Länder-/Gemeindeaufkommen (ESt inkl. Kapitalertragsteuer, KSt, USt, Vermögen-, Erbschaftsteuer; Art. 105 Abs. 3) → Zustimmungsgesetz; alles andere → Einspruchsgesetz.
+- **Zustimmungsgesetz:** BR-Abstimmung 3 Monate nach dem Bundestag (Lobbying-Fenster). Zustande nur mit Ja ≥ 35/69 (vereinfacht 9/16 Länder). Sonst Blockade → Vermittlungsausschuss (Regierung) oder Ebenenwechsel.
+- **Einspruchsgesetz:** zweiter Durchgang nach 1 Monat. Das Gesetz kommt zustande, solange **keine Mehrheit dagegen** stimmt (Nein ≥ 35/69 bzw. 9/16); Enthaltungen lassen es passieren. Will der Bundesrat Einspruch einlegen, ruft er zuerst den Vermittlungsausschuss an (Art. 77 Abs. 3), danach entscheidet er erneut. Einspruch mit Nein ≥ 46/69 (11/16) ist **qualifiziert**. Der Bundestag weist zurück (15 PK): einfacher Einspruch mit absoluter Mehrheit (BT-Ja > 50 %), qualifizierter mit 2/3.
+- **Grundgesetzänderung** (`VERFASSUNGSAENDERNDE_GESETZE`: `schuldenbremse_reform`, `verfassungsreform`; oder Feld `verfassungsaendernd`): 2/3 im Bundestag (BT-Ja ≥ 66,7 %) **und** 46/69 (11/16) im Bundesrat.
+- Nach jedem Beschluss über den Bundesrat läuft die Normenkontroll-Prüfung (Art. 93 GG) wie beim Beschluss ohne Bundesrat.
+
 ### 3.7.6 Vermittlungsausschuss (Art. 77 GG)
 
 Ab Stufe 2. Der Ausgang ist offen (#276): **Einigung ohne Abstriche** (Originaleffekte), **Kompromiss** (Effekte −50 %) oder **Scheitern**. Die Chancen hängen am Beziehungs-Score — Ø Beziehung der BR-Fraktionen, −0,15 je für das Gesetz abgelehntem Trade-off; bei neutralem Score etwa 45 / 10 / 45 %, bessere Beziehungen verschieben Richtung Einigung. Das Protokoll nennt, wer vermittelt bzw. blockiert hat.
 
+Eine Einigung ist nur ein Vorschlag: Das Gesetz geht **erneut in den Bundesrat**, der noch im selben Monat abstimmt — mit einem Bereitschafts-Bonus von +25 (`VERMITTLUNG_EINIGUNG_BR_BONUS`), weil der Ausschuss nach Länderproporz besetzt ist. Erst danach ist das Gesetz beschlossen (oder blockiert bzw. mit Einspruch belegt).
+
 | Anrufung durch | Kosten | Ausgang gewürfelt | Nach der Frist (2 Monate) |
 |----------------|--------|-------------------|---------------------------|
-| Spieler (Bundesregierung) — nach BR-Blockade oder -Einspruch | 20 PK | bei Anrufung | Einigung/Kompromiss → Gesetz beschlossen; Scheitern → Blockade (Zustimmungsgesetz) bzw. Einspruch bleibt, vom Bundestag überstimmbar (Einspruchsgesetz) |
-| Bundesrat — z. B. Kohl-Sonderregel, für ein Länder-Gesetz vor der BR-Abstimmung | keine | erst bei Fristende; die Beziehung zur anrufenden Fraktion zählt zur Hälfte | Einigung/Kompromiss → erneute Bundesratsabstimmung im selben Monat; Scheitern → Blockade bzw. Einspruch |
+| Spieler (Bundesregierung) — **nur bei Zustimmungsgesetzen** (Art. 77 Abs. 2 S. 4), nach verweigerter Zustimmung, einmal je Gesetz | 20 PK | bei Anrufung | Einigung/Kompromiss → erneute BR-Abstimmung; Scheitern → Blockade bleibt (Ebenenwechsel) |
+| Bundesrat — z. B. Kohl-Sonderregel (Länder-Gesetz vor der BR-Abstimmung) oder **zwingend vor einem Einspruch** gegen ein Einspruchsgesetz | keine | erst bei Fristende; die Beziehung zur anrufenden Fraktion zählt zur Hälfte | Einigung/Kompromiss → erneute BR-Abstimmung im selben Monat; Scheitern → Zustimmungsgesetz blockiert, beim Einspruchsgesetz entscheidet der Bundesrat erneut über den Einspruch (Mehrheit nötig) |
 
-Ruft Kohl den Ausschuss an, verschiebt sich die Abstimmung um 2 Monate. Weil erst bei Fristende gewürfelt wird, zählen die Reaktion auf den Antrag („Kooperieren" +8, „Öffentlich kritisieren" −10 Beziehung zum Ostblock) und Lobbying in der Zwischenzeit. Während eines laufenden Verfahrens stimmt der Bundesrat nicht ab; laufende Verfahren bleiben im Spielstand erhalten.
+Ruft der Bundesrat den Ausschuss an, verschiebt sich die Abstimmung um 2 Monate. Weil erst bei Fristende gewürfelt wird, zählen die Reaktion auf den Antrag („Kooperieren" +8, „Öffentlich kritisieren" −10 Beziehung zum Ostblock) und Lobbying in der Zwischenzeit. Während eines laufenden Verfahrens stimmt der Bundesrat nicht ab; laufende Verfahren bleiben im Spielstand erhalten. Für ein Gesetz ruft der Bundesrat höchstens einmal an.
 
 ---
 

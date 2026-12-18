@@ -5,12 +5,14 @@ import { featureActive } from '../../core/systems/features';
 import {
   isLobbyingActive,
   calcBundesratMehrheit,
+  prognoseBundesratErgebnis,
   getBundesratVoteDetails,
   getBundesratAbstimmungsFelder,
   getAggregierteZustimmung,
   bundesratNutztLandgewichte,
   isEinspruchsgesetz,
 } from '../../core/systems/institutions/bundesrat';
+import { istVerfassungsaendernd } from '../../core/systems/institutions/gesetzgebungsverfahren';
 import type { BundesratFraktion, Law } from '../../core/types';
 import { useUIStore } from '../../store/uiStore';
 import { LobbyingOverlay } from '../components/LobbyingOverlay/LobbyingOverlay';
@@ -270,7 +272,7 @@ export function BundesratView() {
 
   if (!featureActive(complexity, 'bundesrat_detail')) {
     const prozent = displayLaw ? getAggregierteZustimmung(state, displayLaw.id) : 0;
-    const { mehrheit } = displayLaw ? calcBundesratMehrheit(state, displayLaw.id) : { mehrheit: false };
+    const mehrheit = displayLaw ? prognoseBundesratErgebnis(state, displayLaw.id, complexity) === 'zustande' : false;
     return (
       <BundesratSimple prozent={prozent} law={displayLaw ?? null} mehrheit={mehrheit} />
     );
@@ -281,7 +283,10 @@ export function BundesratView() {
     : [];
   const felder = displayLaw ? getBundesratAbstimmungsFelder(state, displayLaw.id) : [];
   const landGewichtet = bundesratNutztLandgewichte(state);
-  const mehrheitLiniePct = landGewichtet ? (35 / 69) * 100 : (9 / 16) * 100;
+  const zweiDrittel = displayLaw != null && istVerfassungsaendernd(displayLaw);
+  const mehrheitLiniePct = landGewichtet
+    ? ((zweiDrittel ? 46 : 35) / 69) * 100
+    : ((zweiDrittel ? 11 : 9) / 16) * 100;
 
   const voteDetailMap = Object.fromEntries(
     voteDetails.map((d) => [d.fraktionId, { bereitschaft: d.bereitschaft }]),
@@ -391,7 +396,9 @@ export function BundesratView() {
       </section>
 
       {displayLaw && (() => {
-        const { ja, nein, enthaltung, mehrheit } = calcBundesratMehrheit(state, displayLaw.id);
+        const { ja, nein, enthaltung } = calcBundesratMehrheit(state, displayLaw.id);
+        // Nach Gesetzestyp: Einspruchsgesetz passiert ohne Nein-Mehrheit, GG-Änderung braucht 2/3
+        const mehrheit = prognoseBundesratErgebnis(state, displayLaw.id, complexity) === 'zustande';
         return (
           <section className={styles.abstimmung}>
             <Abstimmungsbalken

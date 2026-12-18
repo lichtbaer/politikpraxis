@@ -8,8 +8,18 @@ import type {
 } from '../../types';
 import { SPIELER_PARTEI_TO_PROFIL } from '../../../constants/bundeslaenderProfil';
 import { withPause } from '../../eventPause';
-import { PK_REPARATUR, BEREITSCHAFT_TRADEOFF_BONUS, EINSPRUCH_UEBERSTIMMUNG_PK, EINSPRUCH_UEBERSTIMMUNG_SCHWELLE } from '../../constants';
+import { PK_REPARATUR, BEREITSCHAFT_TRADEOFF_BONUS, EINSPRUCH_UEBERSTIMMUNG_PK } from '../../constants';
 import { featureActive } from '../features';
+import {
+  BR_QUOREN_LAENDER,
+  BR_QUOREN_STIMMEN,
+  bewerteBundesratAbstimmung,
+  isEinspruchsgesetz,
+  istVerfassungsaendernd,
+  kannEinspruchZurueckweisen,
+  type BundesratErgebnis,
+} from './gesetzgebungsverfahren';
+import { bundesratRuftVermittlungAn } from '../legislation/vermittlung';
 import { addLog } from '../../engine';
 import { scheduleEffects } from '../economics/economy';
 import { applyMoodChange } from '../kabinett/characters';
@@ -19,6 +29,7 @@ import { applyGesetzKosten } from '../economics/haushalt';
 import { checkProaktiveErfuellung } from '../kabinett/ministerAgenden';
 import { applyGesetzMedienAkteureNachBeschluss } from '../medien/medienEvents';
 import { nextRandom } from '../../rng';
+import { checkNormenkontrollKlage } from './verfassungsgericht';
 
 const PK_SCHICHT_1 = 15;
 const PK_SCHICHT_1_REDUZIERT = 10; // bei Beziehung 60-79
@@ -27,8 +38,8 @@ const PK_GEGENVORSCHLAG = 20;
 
 const BEREITSCHAFT_PK_BONUS = 20;
 
-/** Absolute Mehrheit der Stimmgewichte: 35 von 69 (Art. 52 Abs. 3 GG analog) */
-const BR_MEHRHEIT_STIMMEN = 35;
+/** Absolute Mehrheit der Stimmgewichte: 35 von 69 (Art. 52 Abs. 3 GG) */
+const BR_MEHRHEIT_STIMMEN = BR_QUOREN_STIMMEN.mehrheit;
 const BR_TOTAL_STIMMEN = 69;
 
 /**
@@ -73,6 +84,17 @@ function spielerProfilPartei(state: GameState): string | undefined {
   return SPIELER_PARTEI_TO_PROFIL[id] ?? id.toUpperCase();
 }
 
+/**
+ * Gesetzbezogener Bereitschafts-Bonus aller BR-Fraktionen: Vorstufen-Boni (SMA-273) plus der
+ * Bonus nach einer Einigung im Vermittlungsausschuss (der Einigungsvorschlag spiegelt die
+ * Mehrheiten im Bundesrat, garantiert die Zustimmung aber nicht).
+ */
+function brBereitschaftsBonus(state: GameState, gesetzeId: string): number {
+  const vorstufe = state.gesetzProjekte?.[gesetzeId]?.boni?.bundesratBonus ?? 0;
+  const vermittlung = state.gesetze.find(g => g.id === gesetzeId)?.brVermittlungsBonus ?? 0;
+  return vorstufe + vermittlung;
+}
+
 /** Fraktions-Bereitschaft 0–100 (gleiche Logik wie bisher, für Länder-Gewichtung) */
 function computeFraktionBereitschaft(
   state: GameState,
@@ -115,7 +137,9 @@ function landJaWahrscheinlichkeit(
   const regPartei = land.regierungPartei ?? land.party;
   const parteiBonus = regPartei && regPartei === spielerProfilPartei(state) ? 0.2 : 0;
   const lobbyTilt = Math.max(-0.12, Math.min(0.12, (fraktionBereitschaft - 50) / 150));
-  return Math.min(0.98, Math.max(0.02, basis + themenBonus + parteiBonus + lobbyTilt));
+  // Einigung im Vermittlungsausschuss: der Kompromiss ist auf die Länder zugeschnitten
+  const vermittlungTilt = (law.brVermittlungsBonus ?? 0) / 100;
+  return Math.min(0.98, Math.max(0.02, basis + themenBonus + parteiBonus + lobbyTilt + vermittlungTilt));
 }
 
 /** Grenzband um 50%, in dem eine gemischte Landeskoalition als uneinig gilt */
@@ -228,7 +252,7 @@ export function calcBundesratMehrheit(
   let nein = 0;
   let enthaltung = 0;
 
-  const vorstufenBonus = state.gesetzProjekte?.[gesetzeId]?.boni?.bundesratBonus ?? 0;
+  const vorstufenBonus = brBereitschaftsBonus(state, gesetzeId);
 
   if (bundesratNutztLandgewichte(state)) {
     const gewicht = (l: GameState['bundesrat'][0]) => l.stimmgewicht ?? l.votes;
@@ -320,7 +344,7 @@ export function getBundesratVoteDetails(
   const law = state.gesetze.find(g => g.id === gesetzeId);
   if (!law) return [];
 
-  const vorstufenBonus = state.gesetzProjekte?.[gesetzeId]?.boni?.bundesratBonus ?? 0;
+  const vorstufenBonus = brBereitschaftsBonus(state, gesetzeId);
 
   if (bundesratNutztLandgewichte(state)) {
     return state.bundesratFraktionen.map((f) => {
@@ -377,7 +401,7 @@ export function getBundesratAbstimmungsFelder(
   gesetzeId: string,
 ): { landId: string; fraktionId: string; color: string; stimmtJa: boolean; votum: 'ja' | 'nein' | 'enthaltung' }[] {
   const fraktionen = state.bundesratFraktionen;
-  const vorstufenBonus = state.gesetzProjekte?.[gesetzeId]?.boni?.bundesratBonus ?? 0;
+  const vorstufenBonus = brBereitschaftsBonus(state, gesetzeId);
 
   if (bundesratNutztLandgewichte(state)) {
     const result: { landId: string; fraktionId: string; color: string; stimmtJa: boolean; votum: 'ja' | 'nein' | 'enthaltung' }[] = [];
@@ -672,7 +696,7 @@ export function checkKohlSabotage(state: GameState): { triggered: boolean; lawId
 
   const btPassedLaws = state.gesetze.filter(
     g => g.status === 'bt_passed' && g.tags.includes('land') && !g.kohlSabotageTriggered
-      && state.vermittlungAktiv?.[g.id] == null,
+      && !g.vermittlungAbgeschlossen && state.vermittlungAktiv?.[g.id] == null,
   );
   if (btPassedLaws.length === 0) return { triggered: false };
 
@@ -689,14 +713,79 @@ export interface BundesratVoteContext {
   content?: ContentBundle;
 }
 
-/** Prüft ob ein Gesetz ein Einspruchsgesetz ist (Art. 77 Abs. 3/4 GG).
- *  Einspruchsgesetze können vom Bundestag mit absoluter Mehrheit überstimmt werden.
- *  Zustimmungsgesetze erfordern die Zustimmung des Bundesrats — Blockade ist endgültig. */
-export function isEinspruchsgesetz(law: { zustimmungspflichtig?: boolean }): boolean {
-  return law.zustimmungspflichtig === false;
+/**
+ * Prüft ob ein Gesetz ein Einspruchsgesetz ist (Art. 77 Abs. 3/4 GG) — Re-Export aus
+ * `gesetzgebungsverfahren.ts` (Default-Ableitung, wenn der Content nichts vorgibt).
+ */
+export { isEinspruchsgesetz };
+
+/**
+ * Vorschau für die UI: Wie ginge die Bundesratsabstimmung aktuell aus — nach Gesetzestyp
+ * (Einspruchsgesetz passiert ohne Nein-Mehrheit, Zustimmungsgesetz braucht Ja-Mehrheit,
+ * Grundgesetzänderung 2/3)?
+ */
+export function prognoseBundesratErgebnis(state: GameState, lawId: string, complexity: number): BundesratErgebnis | null {
+  const law = state.gesetze.find(g => g.id === lawId);
+  if (!law) return null;
+  const quoren = bundesratNutztLandgewichte(state) ? BR_QUOREN_STIMMEN : BR_QUOREN_LAENDER;
+  return bewerteBundesratAbstimmung(law, calcBundesratMehrheit(state, lawId), quoren, complexity);
 }
 
-/** Führt die Bundesratsabstimmung durch und wendet Ergebnis an */
+/** Beschluss nach erfolgreichem Bundesrats-Durchgang: Kosten, Effekte, Milieus, Medien */
+function wendeBeschlussAn(
+  state: GameState,
+  idx: number,
+  voteContext: BundesratVoteContext | undefined,
+): GameState {
+  const law = state.gesetze[idx];
+  const gesetze = state.gesetze.map((g, i) =>
+    i === idx ? { ...g, status: 'beschlossen' as const, blockiert: null, brVermittlungsBonus: undefined } : g,
+  );
+  let newState: GameState = { ...state, gesetze };
+  newState = applyGesetzKosten(newState, law.id);
+  newState = scheduleEffects(newState, {
+    effekte: law.effekte as Record<string, number>,
+    lag: law.lag,
+    kurz: law.kurz,
+    gesetzId: law.id,
+  });
+  if (voteContext?.milieus) {
+    newState = applyMilieuEffekte(
+      newState,
+      law.id,
+      voteContext.milieus,
+      voteContext.complexity,
+      voteContext.gesetzRelationen,
+    );
+  }
+  if (law.politikfeldId) {
+    newState = setPolitikfeldBeschluss(newState, law.politikfeldId);
+  }
+  // SMA-330: Proaktive Erfüllung bei Beschluss
+  newState = checkProaktiveErfuellung(newState, law.id);
+  if (voteContext?.content) {
+    newState = applyGesetzMedienAkteureNachBeschluss(newState, law, voteContext.complexity, voteContext.content);
+  }
+  // Normenkontrolle (Art. 93 GG): wie beim Beschluss ohne Bundesrat — seit jedes Gesetz den
+  // Bundesrat passiert, liefe die Klage-Prüfung ab Stufe 2 sonst ins Leere.
+  newState = checkNormenkontrollKlage(newState, law, voteContext?.complexity ?? 4);
+  return newState;
+}
+
+/** BR-Fraktion mit der schlechtesten Beziehung — führt die Anrufung des Vermittlungsausschusses an */
+function anrufendeFraktion(state: GameState): string {
+  const sortiert = [...state.bundesratFraktionen].sort((a, b) => a.beziehung - b.beziehung);
+  return sortiert[0]?.id ?? 'bundesrat';
+}
+
+/**
+ * Führt die Bundesratsabstimmung durch und wendet das Ergebnis an (Art. 77/78/79 GG):
+ * - Zustimmungsgesetz: Ja ≥ 35/69 (Grundgesetzänderung ≥ 46/69) → beschlossen, sonst Blockade
+ *   (Vermittlungsausschuss durch die Regierung möglich).
+ * - Einspruchsgesetz: beschlossen, solange keine Mehrheit (35/69) mit Nein stimmt. Will der
+ *   Bundesrat Einspruch einlegen, ruft er zuerst den Vermittlungsausschuss an (Art. 77 Abs. 3);
+ *   erst danach legt er Einspruch ein, den der Bundestag zurückweisen kann.
+ */
 export function executeBundesratVote(
   state: GameState,
   lawId: string,
@@ -706,77 +795,67 @@ export function executeBundesratVote(
   const idx = state.gesetze.findIndex((g) => g.id === lawId);
   if (idx === -1) return state;
   const law = state.gesetze[idx];
+  const complexity = voteContext?.complexity ?? 4;
+  const quoren = bundesratNutztLandgewichte(state) ? BR_QUOREN_STIMMEN : BR_QUOREN_LAENDER;
+  const ergebnis = bewerteBundesratAbstimmung(law, result, quoren, complexity);
 
-  if (result.mehrheit) {
-    const gesetze = state.gesetze.map((g, i) =>
-      i === idx ? { ...g, status: 'beschlossen' as const } : g,
-    );
-    let newState: GameState = { ...state, gesetze };
-    newState = applyGesetzKosten(newState, lawId);
-    const lawForEffects = {
-      effekte: law.effekte as Record<string, number>,
-      lag: law.lag,
-      kurz: law.kurz,
-      gesetzId: law.id,
-    };
-    newState = scheduleEffects(newState, lawForEffects);
-
-    if (voteContext?.milieus) {
-      newState = applyMilieuEffekte(
-        newState,
-        lawId,
-        voteContext.milieus,
-        voteContext.complexity,
-        voteContext.gesetzRelationen,
-      );
-    }
-    if (law.politikfeldId) {
-      newState = setPolitikfeldBeschluss(newState, law.politikfeldId);
-    }
-    // SMA-330: Proaktive Erfüllung bei Beschluss
-    newState = checkProaktiveErfuellung(newState, lawId);
-    if (voteContext?.content) {
-      newState = applyGesetzMedienAkteureNachBeschluss(
-        newState,
-        law,
-        voteContext.complexity,
-        voteContext.content,
-      );
-    }
-
-    return addLog(newState, `${law.kurz} im Bundesrat beschlossen — Wirkung in ${law.lag} Monaten`, 'g');
-  } else {
-    // Art. 77 GG: Einspruchsgesetz vs. Zustimmungsgesetz
-    const complexity = voteContext?.complexity ?? 4;
-    const einspruchAktiv = featureActive(complexity, 'einspruch_vs_zustimmung') && isEinspruchsgesetz(law);
-
-    if (einspruchAktiv) {
-      // Einspruchsgesetz: Bundesrat legt Einspruch ein — Bundestag kann überstimmen
-      const gesetze = state.gesetze.map((g, i) =>
-        i === idx ? { ...g, status: 'br_einspruch' as const, brEinspruchEingelegt: true } : g,
-      );
-      return addLog(
-        { ...state, gesetze, ...withPause(state) },
-        `${law.kurz}: Bundesrat legt Einspruch ein (Art. 77 GG). Bundestag kann mit absoluter Mehrheit überstimmen.`,
-        'r',
-      );
-    } else {
-      // Zustimmungsgesetz: endgültige Blockade — Ebenenwechsel
-      const gesetze = state.gesetze.map((g, i) =>
-        i === idx ? { ...g, status: 'blockiert' as const, blockiert: 'bundesrat' as const } : g,
-      );
-      return addLog(
-        { ...state, gesetze, ...withPause(state) },
-        `${law.kurz}: Bundesrat blockiert (Zustimmungsgesetz)! Ebenenwechsel möglich.`,
-        'r',
-      );
-    }
+  if (ergebnis === 'zustande') {
+    const newState = wendeBeschlussAn(state, idx, voteContext);
+    const text = isEinspruchsgesetz(law) && !result.mehrheit && featureActive(complexity, 'einspruch_vs_zustimmung')
+      ? `${law.kurz}: Bundesrat legt keinen Einspruch ein (Einspruchsgesetz) — Wirkung in ${law.lag} Monaten`
+      : `${law.kurz} im Bundesrat beschlossen — Wirkung in ${law.lag} Monaten`;
+    return addLog(newState, text, 'g');
   }
+
+  if (ergebnis === 'einspruch' || ergebnis === 'einspruch_qualifiziert') {
+    // Art. 77 Abs. 3 GG: vor dem Einspruch muss der Bundesrat den Vermittlungsausschuss anrufen
+    if (
+      featureActive(complexity, 'vermittlungsausschuss')
+      && !law.vermittlungAbgeschlossen
+      && state.vermittlungAktiv?.[lawId] == null
+    ) {
+      return bundesratRuftVermittlungAn(state, lawId, anrufendeFraktion(state));
+    }
+    const qualifiziert = ergebnis === 'einspruch_qualifiziert';
+    const gesetze = state.gesetze.map((g, i) =>
+      i === idx
+        ? {
+            ...g,
+            status: 'br_einspruch' as const,
+            brEinspruchEingelegt: true,
+            brEinspruchQualifiziert: qualifiziert,
+            brVermittlungsBonus: undefined,
+          }
+        : g,
+    );
+    return addLog(
+      { ...state, gesetze, ...withPause(state) },
+      qualifiziert
+        ? `${law.kurz}: Bundesrat legt mit Zweidrittelmehrheit Einspruch ein (Art. 77 Abs. 4 GG). Zurückweisung nur mit 2/3 im Bundestag.`
+        : `${law.kurz}: Bundesrat legt Einspruch ein (Art. 77 GG). Bundestag kann mit absoluter Mehrheit zurückweisen.`,
+      'r',
+    );
+  }
+
+  // Zustimmung verweigert: Blockade — Vermittlungsausschuss oder Ebenenwechsel
+  const gesetze = state.gesetze.map((g, i) =>
+    i === idx
+      ? { ...g, status: 'blockiert' as const, blockiert: 'bundesrat' as const, brVermittlungsBonus: undefined }
+      : g,
+  );
+  return addLog(
+    { ...state, gesetze, ...withPause(state) },
+    istVerfassungsaendernd(law)
+      ? `${law.kurz}: Zweidrittelmehrheit im Bundesrat verfehlt (Art. 79 Abs. 2 GG, ${result.ja} Ja)`
+      : `${law.kurz}: Bundesrat verweigert die Zustimmung (Zustimmungsgesetz). Vermittlungsausschuss oder Ebenenwechsel möglich.`,
+    'r',
+  );
 }
 
 /**
- * Bundestag überstimmt BR-Einspruch (Art. 77 Abs. 4 GG).
- * Erfordert absolute Mehrheit der Mitglieder des Bundestags und 15 PK.
+ * Bundestag weist BR-Einspruch zurück (Art. 77 Abs. 4 GG).
+ * Erfordert die absolute Mehrheit der Mitglieder des Bundestags (beim Einspruch mit 2/3 der
+ * BR-Stimmen: 2/3) und 15 PK.
  */
 export function ueberstimmeBReinspruch(
   state: GameState,
@@ -789,46 +868,18 @@ export function ueberstimmeBReinspruch(
   if (law.status !== 'br_einspruch') return state;
   if (state.pk < EINSPRUCH_UEBERSTIMMUNG_PK) return state;
 
-  // Prüfe ob absolute Mehrheit im Bundestag erreichbar (ja > 50)
-  if (law.ja <= EINSPRUCH_UEBERSTIMMUNG_SCHWELLE) {
-    return addLog(state, `${law.kurz}: Absolute Mehrheit im Bundestag verfehlt (${law.ja}%) — Einspruch bleibt bestehen.`, 'r');
-  }
-
-  // Überstimmung erfolgreich
-  const gesetze = state.gesetze.map((g, i) =>
-    i === idx ? { ...g, status: 'beschlossen' as const } : g,
-  );
-  let newState: GameState = { ...state, pk: state.pk - EINSPRUCH_UEBERSTIMMUNG_PK, gesetze };
-  newState = applyGesetzKosten(newState, lawId);
-  const lawForEffects = {
-    effekte: law.effekte as Record<string, number>,
-    lag: law.lag,
-    kurz: law.kurz,
-    gesetzId: law.id,
-  };
-  newState = scheduleEffects(newState, lawForEffects);
-
-  if (voteContext?.milieus) {
-    newState = applyMilieuEffekte(
-      newState,
-      lawId,
-      voteContext.milieus,
-      voteContext.complexity,
-      voteContext.gesetzRelationen,
-    );
-  }
-  if (law.politikfeldId) {
-    newState = setPolitikfeldBeschluss(newState, law.politikfeldId);
-  }
-  newState = checkProaktiveErfuellung(newState, lawId);
-  if (voteContext?.content) {
-    newState = applyGesetzMedienAkteureNachBeschluss(
-      newState,
-      law,
-      voteContext.complexity,
-      voteContext.content,
+  // Art. 77 Abs. 4 GG: absolute Mehrheit der Mitglieder, beim 2/3-Einspruch 2/3
+  if (!kannEinspruchZurueckweisen(law)) {
+    return addLog(
+      state,
+      law.brEinspruchQualifiziert
+        ? `${law.kurz}: Zweidrittelmehrheit im Bundestag verfehlt (${law.ja}%) — Einspruch bleibt bestehen.`
+        : `${law.kurz}: Absolute Mehrheit im Bundestag verfehlt (${law.ja}%) — Einspruch bleibt bestehen.`,
+      'r',
     );
   }
 
-  return addLog(newState, `${law.kurz}: Bundestag überstimmt BR-Einspruch (Art. 77 GG) — Wirkung in ${law.lag} Monaten`, 'g');
+  // Zurückweisung erfolgreich
+  const newState = wendeBeschlussAn({ ...state, pk: state.pk - EINSPRUCH_UEBERSTIMMUNG_PK }, idx, voteContext);
+  return addLog(newState, `${law.kurz}: Bundestag weist BR-Einspruch zurück (Art. 77 Abs. 4 GG) — Wirkung in ${law.lag} Monaten`, 'g');
 }

@@ -11,6 +11,13 @@ import { applyGesetzKosten } from '../economics/haushalt';
 import { checkProaktiveErfuellung } from '../kabinett/ministerAgenden';
 import { getVorstufenBoni } from '../legislation/gesetzLebenszyklus';
 import { featureActive } from '../features';
+import {
+  brauchtBundesrat,
+  brAbstimmungsMonat,
+  erreichtBundestagsQuorum,
+  istEinspruchsverfahren,
+  istVerfassungsaendernd,
+} from '../institutions/gesetzgebungsverfahren';
 import { applyEUKofinanzierung } from '../eu';
 import { applyFraming } from '../medien/framing';
 import { getMedienPkZusatzkosten, adjustMedienKlimaGlobal } from '../medien/medienAkteure';
@@ -464,6 +471,22 @@ export function berechneJaBreakdown(
   return { basis, modifikatoren, effectiveJa: Math.min(95, rohSumme), abweichlerRisiko };
 }
 
+/** Log nach Bundestagsbeschluss: Verweis auf den zweiten Durchgang im Bundesrat (Art. 77 GG) */
+function btPassedLog(law: Law, monate: number, complexity: number): string {
+  if (istEinspruchsverfahren(law, complexity) && !istVerfassungsaendernd(law)) {
+    return `${law.kurz} durch Bundestag — Einspruchsgesetz: Bundesrat berät in ${monate} Monat(en), Einspruch nur mit eigener Mehrheit.`;
+  }
+  const quorum = istVerfassungsaendernd(law) ? ' (Grundgesetzänderung: 2/3 nötig)' : '';
+  return `${law.kurz} durch Bundestag — Bundesratsabstimmung in ${monate} Monaten${quorum}. Lobbying möglich.`;
+}
+
+/** Log bei verfehltem Bundestags-Quorum */
+function btVerfehltLog(law: Law): string {
+  return istVerfassungsaendernd(law)
+    ? `${law.kurz}: Zweidrittelmehrheit im Bundestag verfehlt (Art. 79 Abs. 2 GG, ${law.ja}%)`
+    : `${law.kurz}: Bundestag-Mehrheit verfehlt (${law.ja}%)`;
+}
+
 export function abstimmen(
   state: GameState,
   lawId: string,
@@ -478,14 +501,14 @@ export function abstimmen(
   const { rohSumme } = berechneJaModifikatoren(state, law, lawId, complexityBt, beschlussContext);
   const effectiveJa = Math.min(95, rohSumme);
 
-  if (effectiveJa > 50) {
+  if (erreichtBundestagsQuorum(law, effectiveJa)) {
     const complexity = complexityBt;
     const bundle = beschlussContext?.content;
-    const bundesratAktiv = featureActive(complexity, 'bundesrat_sichtbar');
-    const needsBundesrat = law.tags.includes('land') && bundesratAktiv;
+    // Art. 77 Abs. 1 GG: jedes Bundesgesetz geht an den Bundesrat (sofern auf der Stufe modelliert)
+    const needsBundesrat = brauchtBundesrat(complexity);
 
     if (!needsBundesrat) {
-      // Kein Bundesrat (Stufe 1) oder kein Land-Gesetz: direkt beschlossen
+      // Kein Bundesrat (Stufe 1): direkt beschlossen
       const gesetze = state.gesetze.map((g, i) =>
         i === idx ? { ...g, status: 'beschlossen' as const } : g,
       );
@@ -520,26 +543,23 @@ export function abstimmen(
 
       return addLog(newState, `${law.kurz} beschlossen — Wirkung in ${law.lag} Monaten`, 'g');
     }
-    // Land-Gesetz + Bundesrat aktiv: BT passed → 3 Monate bis BR-Abstimmung, Lobbying-Fenster
+    // Bundesrat aktiv: BT passed → zweiter Durchgang im Bundesrat (Zustimmungsgesetz mit Lobbying-Fenster)
+    const brVoteMonth = brAbstimmungsMonat(law, state.month, complexity);
     const gesetze = state.gesetze.map((g, i) =>
       i === idx
-        ? { ...g, status: 'bt_passed' as const, brVoteMonth: state.month + 3 }
+        ? { ...g, status: 'bt_passed' as const, brVoteMonth }
         : g,
     );
     let brState: GameState = { ...state, gesetze };
     brState = applyNfBundestagMedienNachBeschluss(brState, law, complexity, bundle);
-    return addLog(
-      brState,
-      `${law.kurz} durch Bundestag — Bundesratsabstimmung in 3 Monaten. Lobbying möglich.`,
-      'g',
-    );
+    return addLog(brState, btPassedLog(law, brVoteMonth - state.month, complexity), 'g');
   } else {
     const gesetze = state.gesetze.map((g, i) =>
       i === idx ? { ...g, status: 'blockiert' as const, blockiert: 'bundestag' as const } : g,
     );
     return addLog(
       { ...state, gesetze, ...withPause(state) },
-      `${law.kurz}: Bundestag-Mehrheit verfehlt (${law.ja}%)`,
+      btVerfehltLog(law),
       'r',
     );
   }
@@ -591,19 +611,22 @@ export function resolveEingebrachteAbstimmung(
   }
 
   const effectiveJa = Math.min(95, rohSumme - abweichlerMalus);
-  const bundesratAktiv = featureActive(complexity, 'bundesrat_sichtbar');
-  const needsBundesrat = law.tags.includes('land') && bundesratAktiv;
+  // Art. 77 Abs. 1 GG: jedes Bundesgesetz geht an den Bundesrat (sofern auf der Stufe modelliert)
+  const needsBundesrat = brauchtBundesrat(complexity);
+  // Art. 79 Abs. 2 GG: Grundgesetzänderungen brauchen 2/3 der Mitglieder
+  const btAngenommen = erreichtBundestagsQuorum(law, effectiveJa);
+  const brVoteMonth = brAbstimmungsMonat(law, state.month, complexity);
 
   const gesetze = state.gesetze.map((g, i) => {
     if (i !== idx) return g;
-    if (effectiveJa > 50) {
+    if (btAngenommen) {
       if (!needsBundesrat) {
         return { ...g, status: 'beschlossen' as const };
       }
       return {
         ...g,
         status: 'bt_passed' as const,
-        brVoteMonth: state.month + 3,
+        brVoteMonth,
       };
     }
     return { ...g, status: 'blockiert' as const, blockiert: 'bundestag' as const };
@@ -628,7 +651,7 @@ export function resolveEingebrachteAbstimmung(
     );
   }
 
-  if (effectiveJa > 50) {
+  if (btAngenommen) {
     if (!needsBundesrat) {
       newState = applyGesetzKosten(newState, eg.gesetzId);
       const lawForEffects = {
@@ -661,15 +684,11 @@ export function resolveEingebrachteAbstimmung(
       return addLog(newState, `${law.kurz} beschlossen — Wirkung in ${law.lag} Monaten`, 'g');
     }
     newState = applyNfBundestagMedienNachBeschluss(newState, law, complexity, bundle);
-    return addLog(
-      newState,
-      `${law.kurz} durch Bundestag — Bundesratsabstimmung in 3 Monaten. Lobbying möglich.`,
-      'g',
-    );
+    return addLog(newState, btPassedLog(law, brVoteMonth - state.month, complexity), 'g');
   }
   return addLog(
     { ...newState, ...withPause(state) },
-    `${law.kurz}: Bundestag-Mehrheit verfehlt (${law.ja}%)`,
+    btVerfehltLog(law),
     'r',
   );
 }
