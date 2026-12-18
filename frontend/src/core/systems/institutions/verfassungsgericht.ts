@@ -6,6 +6,7 @@ import { clamp } from '../../constants';
 import { getGesetzIdeologie } from '../koalition';
 import { adjustMedienKlimaGlobal } from '../medien/medienAkteure';
 import { nextRandom } from '../../rng';
+import { istVerfassungsaendernd } from './gesetzgebungsverfahren';
 
 /**
  * Normenkontrolle beim Bundesverfassungsgericht (Art. 93 GG).
@@ -156,10 +157,50 @@ export function checkNormenkontrollKlage(
 /** Urteilsergebnisse: verfassungskonform, teilweise, verfassungswidrig */
 type Urteil = 'konform' | 'teilweise' | 'widrig';
 
-function wuerfleUrteil(): Urteil {
-  const roll = nextRandom() * 100;
-  if (roll < 40) return 'konform';
-  if (roll < 80) return 'teilweise';
+/**
+ * #461: Urteilswahrscheinlichkeiten aus dem Verfassungsrisiko statt festem 40/40/20-Raster.
+ * Formel dokumentiert in `docs/game-design/spielsysteme.md` (Normenkontrolle).
+ */
+/** Grundrisiko, dass ein unstrittiges Gesetz ganz gekippt wird */
+export const URTEIL_WIDRIG_BASIS = 0.05;
+/** Zusatz bei maximalem Risiko (quadratisch: erst extreme Gesetze werden häufig nichtig) */
+export const URTEIL_WIDRIG_RISIKO = 0.35;
+/** Grundwahrscheinlichkeit für „teilweise verfassungswidrig“ (Auflagen, Übergangsfristen) */
+export const URTEIL_TEILWEISE_BASIS = 0.2;
+/** Zusatz für „teilweise“ bei maximalem Risiko (linear) */
+export const URTEIL_TEILWEISE_RISIKO = 0.35;
+/**
+ * Faktor für Grundgesetzänderungen (Art. 79 Abs. 2 GG): Sie sind nur an der Ewigkeitsklausel
+ * (Art. 79 Abs. 3 GG) zu messen und werden deshalb sehr selten beanstandet.
+ */
+export const URTEIL_GG_AENDERUNG_FAKTOR = 0.3;
+
+/**
+ * Verfassungsrisiko 0–1 eines Gesetzes: die stärkste ideologische Achse (|Wert| / 100).
+ * Je weiter ein Gesetz vom Konsens entfernt ist, desto eher greift es in Grundrechte oder
+ * Kompetenzen ein. Grundgesetzänderungen werden mit URTEIL_GG_AENDERUNG_FAKTOR gedämpft.
+ */
+export function berechneVerfassungsrisiko(law: Law): number {
+  const ideo = getGesetzIdeologie(law);
+  const extremitaet = Math.max(Math.abs(ideo.wirtschaft), Math.abs(ideo.gesellschaft), Math.abs(ideo.staat)) / 100;
+  const risiko = clamp(extremitaet, 0, 1);
+  return istVerfassungsaendernd(law) ? risiko * URTEIL_GG_AENDERUNG_FAKTOR : risiko;
+}
+
+/** Wahrscheinlichkeiten (Summe 1) für die drei Urteilsausgänge eines Gesetzes. */
+export function berechneUrteilsWahrscheinlichkeiten(law: Law): Record<Urteil, number> {
+  const r = berechneVerfassungsrisiko(law);
+  const widrig = URTEIL_WIDRIG_BASIS + URTEIL_WIDRIG_RISIKO * r * r;
+  const teilweise = URTEIL_TEILWEISE_BASIS + URTEIL_TEILWEISE_RISIKO * r;
+  return { konform: 1 - widrig - teilweise, teilweise, widrig };
+}
+
+/** Ein Wurf: [0, konform) → konform, dann teilweise, Rest widrig. */
+function wuerfleUrteil(law: Law): Urteil {
+  const p = berechneUrteilsWahrscheinlichkeiten(law);
+  const roll = nextRandom();
+  if (roll < p.konform) return 'konform';
+  if (roll < p.konform + p.teilweise) return 'teilweise';
   return 'widrig';
 }
 
@@ -185,10 +226,10 @@ export function tickNormenkontrolle(
       continue;
     }
 
-    // Urteil fällen
-    const urteil = wuerfleUrteil();
     const law = s.gesetze.find(g => g.id === v.gesetzId);
     if (!law) continue;
+    // Urteil fällen (#461: abhängig vom Verfassungsrisiko des Gesetzes)
+    const urteil = wuerfleUrteil(law);
 
     const gesetzName = law.kurz;
 

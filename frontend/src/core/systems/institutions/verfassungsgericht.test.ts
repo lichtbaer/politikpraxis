@@ -6,6 +6,8 @@ import {
   checkNormenkontrollKlage,
   tickNormenkontrolle,
   setNormenkontrollReaktion,
+  berechneVerfassungsrisiko,
+  berechneUrteilsWahrscheinlichkeiten,
 } from './verfassungsgericht';
 
 /**
@@ -247,10 +249,10 @@ describe('tickNormenkontrolle', () => {
         medienKlima: 50,
         normenkontrollVerfahren: [{ gesetzId: 'x', klagemonat: 5, urteilMonat: 12, spielerReaktion }],
       });
-    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.5); // teilweise
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.85); // Risiko 0: teilweise in [0,75; 0,95)
     expect(tickNormenkontrolle(mk(), 3).normenkontrollUrteile).toEqual({ x: 'teilweise' });
     expect(tickNormenkontrolle(mk('nachbesserung'), 3).normenkontrollUrteile).toEqual({ x: 'teilweise_nachgebessert' });
-    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.9); // widrig
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.97); // Risiko 0: widrig ab 0,95
     expect(tickNormenkontrolle(mk(), 3).normenkontrollUrteile).toEqual({ x: 'widrig' });
   });
 
@@ -289,7 +291,7 @@ describe('tickNormenkontrolle', () => {
   });
 
   it('resolves Verfahren when urteilMonat is reached (konform)', () => {
-    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.1); // wuerfleUrteil: < 40 => konform
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.1); // wuerfleUrteil: Risiko 0 → konform unter 0,75
 
     const law = makeLaw({ id: 'resolved_law', kurz: 'RL' });
     const state = makeState({
@@ -330,7 +332,7 @@ describe('tickNormenkontrolle', () => {
   });
 
   it('teilweise without nachbesserung adds pending effects (50% negated)', () => {
-    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.5); // teilweise (40–80)
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.85); // teilweise (Risiko 0: 0,75–0,95)
 
     const law = makeLaw({ id: 'teil_law', effekte: { hh: -0.4, zf: 1.0 } });
     const state = makeState({
@@ -355,7 +357,7 @@ describe('tickNormenkontrolle', () => {
   });
 
   it('teilweise with nachbesserung does not add pending effects', () => {
-    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.5); // teilweise
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.85); // Risiko 0: teilweise in [0,75; 0,95)
 
     const law = makeLaw({ id: 'nach_law', effekte: { hh: -0.4 } });
     const state = makeState({
@@ -372,7 +374,7 @@ describe('tickNormenkontrolle', () => {
   });
 
   it('widrig reverses all effects and reduces medienKlima by 12', () => {
-    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.9); // widrig (>= 80)
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(0.97); // widrig (Risiko 0: ab 0,95)
 
     const law = makeLaw({ id: 'widrig_law', effekte: { hh: -0.2, zf: 0.5 } });
     const state = makeState({
@@ -414,5 +416,82 @@ describe('tickNormenkontrolle', () => {
     expect(result.milieuZustimmung!['postmaterielle']).toBe(53); // +3
     expect(result.milieuZustimmung!['traditionelle']).toBe(47);  // -3
 
+  });
+});
+
+// ── #461: Urteil abhängig vom Verfassungsrisiko ───────────────────────
+
+describe('berechneVerfassungsrisiko', () => {
+  it('ist 0 für ein ideologisch neutrales Gesetz', () => {
+    expect(berechneVerfassungsrisiko(makeLaw())).toBe(0);
+  });
+
+  it('folgt der stärksten Achse (Betrag / 100)', () => {
+    expect(berechneVerfassungsrisiko(makeLaw({ ideologie: { wirtschaft: -30, gesellschaft: 80, staat: 10 } }))).toBeCloseTo(0.8);
+    expect(berechneVerfassungsrisiko(makeLaw({ ideologie: { wirtschaft: -60, gesellschaft: 0, staat: 0 } }))).toBeCloseTo(0.6);
+  });
+
+  it('dämpft Grundgesetzänderungen (Art. 79 Abs. 3 GG als einziger Maßstab)', () => {
+    const law = makeLaw({ ideologie: { wirtschaft: 0, gesellschaft: 80, staat: 0 }, verfassungsaendernd: true });
+    expect(berechneVerfassungsrisiko(law)).toBeCloseTo(0.24);
+  });
+});
+
+describe('berechneUrteilsWahrscheinlichkeiten', () => {
+  it('summiert sich für alle Risikostufen zu 1 und bleibt im Wertebereich', () => {
+    for (const achse of [0, 20, 50, 80, 100]) {
+      const p = berechneUrteilsWahrscheinlichkeiten(makeLaw({ ideologie: { wirtschaft: achse, gesellschaft: 0, staat: 0 } }));
+      expect(p.konform + p.teilweise + p.widrig).toBeCloseTo(1);
+      for (const v of Object.values(p)) {
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(v).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it('bestätigt ein unstrittiges Gesetz überwiegend', () => {
+    const p = berechneUrteilsWahrscheinlichkeiten(makeLaw());
+    expect(p).toEqual({ konform: expect.closeTo(0.75), teilweise: expect.closeTo(0.2), widrig: expect.closeTo(0.05) });
+  });
+
+  it('kippt ein extremes Gesetz häufiger als es bestätigt wird', () => {
+    const p = berechneUrteilsWahrscheinlichkeiten(makeLaw({ ideologie: { wirtschaft: 0, gesellschaft: -100, staat: 0 } }));
+    expect(p.widrig).toBeCloseTo(0.4);
+    expect(p.teilweise).toBeCloseTo(0.55);
+    expect(p.konform).toBeCloseTo(0.05);
+    expect(p.widrig + p.teilweise).toBeGreaterThan(p.konform);
+  });
+
+  it('wächst monoton mit dem Risiko', () => {
+    const niedrig = berechneUrteilsWahrscheinlichkeiten(makeLaw({ ideologie: { wirtschaft: 30, gesellschaft: 0, staat: 0 } }));
+    const hoch = berechneUrteilsWahrscheinlichkeiten(makeLaw({ ideologie: { wirtschaft: 70, gesellschaft: 0, staat: 0 } }));
+    expect(hoch.widrig).toBeGreaterThan(niedrig.widrig);
+    expect(hoch.teilweise).toBeGreaterThan(niedrig.teilweise);
+    expect(hoch.konform).toBeLessThan(niedrig.konform);
+  });
+});
+
+describe('tickNormenkontrolle — Urteil nach Verfassungsrisiko (#461)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const urteilFuer = (ideologie: Law['ideologie'], roll: number) => {
+    vi.spyOn(rng, 'nextRandom').mockReturnValue(roll);
+    const law = makeLaw({ id: 'x', ideologie });
+    const state = makeState({
+      month: 12,
+      gesetze: [law],
+      medienKlima: 50,
+      normenkontrollVerfahren: [{ gesetzId: 'x', klagemonat: 5, urteilMonat: 12 }],
+    });
+    return tickNormenkontrolle(state, 3).normenkontrollUrteile?.x;
+  };
+
+  it('derselbe Wurf bestätigt das neutrale und kippt das extreme Gesetz', () => {
+    expect(urteilFuer({ wirtschaft: 0, gesellschaft: 0, staat: 0 }, 0.5)).toBe('konform');
+    // Risiko 0,9: konform < 0,0715, teilweise bis 0,7165, danach widrig
+    expect(urteilFuer({ wirtschaft: 90, gesellschaft: 0, staat: 0 }, 0.5)).toBe('teilweise');
+    expect(urteilFuer({ wirtschaft: 90, gesellschaft: 0, staat: 0 }, 0.8)).toBe('widrig');
   });
 });
