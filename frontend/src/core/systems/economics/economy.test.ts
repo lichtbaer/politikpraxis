@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { recalcApproval, applyPendingEffects, applyKPIDrift, scheduleEffects, decayZustOffsets, addZustOffset } from './economy';
 import { makeState } from '../../test-helpers';
-import { ZUST_OFFSET_MAX, ZUST_OFFSET_DECAY } from '../../constants';
+import { ZUST_OFFSET_MAX, ZUST_OFFSET_DECAY, KPI_AL_BOUNDS, KPI_HH_BOUNDS } from '../../constants';
 import type { KPI, Approval } from '../../types';
 
 function makeKpi(overrides: Partial<KPI> = {}): KPI {
@@ -110,14 +110,33 @@ describe('applyPendingEffects', () => {
     expect(result.pending).toHaveLength(1);
   });
 
-  it('clampt KPI-Werte auf minimum 0', () => {
+  it('clampt AL auf die Untergrenze aus KPI_AL_BOUNDS', () => {
     const state = makeState({
       month: 5,
-      kpi: makeKpi({ al: 0.5 }),
+      kpi: makeKpi({ al: 2.5 }),
       pending: [{ month: 5, key: 'al', delta: -2, label: 'Test' }],
     });
     const result = applyPendingEffects(state);
-    expect(result.kpi.al).toBe(0);
+    expect(result.kpi.al).toBe(KPI_AL_BOUNDS[0]);
+  });
+
+  it('lässt den Haushaltssaldo durch Ausgabengesetze ins Minus fallen', () => {
+    const state = makeState({
+      month: 5,
+      kpi: makeKpi({ hh: 0.2 }),
+      pending: [{ month: 5, key: 'hh', delta: -0.5, label: 'Ausgabengesetz' }],
+    });
+    const result = applyPendingEffects(state);
+    expect(result.kpi.hh).toBeCloseTo(-0.3, 5);
+  });
+
+  it('clampt HH auf KPI_HH_BOUNDS', () => {
+    const state = makeState({
+      month: 5,
+      kpi: makeKpi({ hh: KPI_HH_BOUNDS[0] + 0.5 }),
+      pending: [{ month: 5, key: 'hh', delta: -3, label: 'Test' }],
+    });
+    expect(applyPendingEffects(state).kpi.hh).toBe(KPI_HH_BOUNDS[0]);
   });
 
   it('clampt ZF auf maximum 100', () => {

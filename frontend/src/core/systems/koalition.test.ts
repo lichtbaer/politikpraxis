@@ -7,6 +7,8 @@ import {
   checkKoalitionsbruch,
   updateKoalitionsvertragScore,
   SCHLUESSELTHEMEN_MALUS_MAX,
+  koalitionsZugestaendnis,
+  ZUGESTAENDNIS_PK,
 } from './koalition';
 import { GRUENE } from '../../data/defaults/koalitionspartner';
 import type { GameState } from '../types';
@@ -228,5 +230,38 @@ describe('checkKoalitionsbruch', () => {
     const result = checkKoalitionsbruch(state, {}, 4);
     expect(result.gameOver).toBe(false);
     expect(result.spielendeGrund).toBeUndefined();
+  });
+});
+
+describe('koalitionsZugestaendnis', () => {
+  const content = { koalitionspartner: GRUENE };
+  const forderungId = GRUENE.forderungen?.[0]?.id ?? 'ee_prioritaet';
+
+  it('kostet PK und erhöht die Beziehung um 15', () => {
+    const s = createMockState({ pk: 30 });
+    const next = koalitionsZugestaendnis(s, forderungId, content, 4);
+    expect(next.pk).toBe(30 - ZUGESTAENDNIS_PK);
+    expect(next.koalitionspartner?.beziehung).toBe(65);
+    expect(next.koalitionspartner?.erfuellteForderungen).toEqual([forderungId]);
+  });
+
+  it('ist je Forderung nur einmal möglich (kein Klick-Spam)', () => {
+    const s = createMockState({ pk: 100 });
+    const einmal = koalitionsZugestaendnis(s, forderungId, content, 4);
+    const zweimal = koalitionsZugestaendnis(einmal, forderungId, content, 4);
+    expect(zweimal).toBe(einmal);
+  });
+
+  it('scheitert ohne ausreichend PK', () => {
+    const s = createMockState({ pk: ZUGESTAENDNIS_PK - 1 });
+    expect(koalitionsZugestaendnis(s, forderungId, content, 4)).toBe(s);
+  });
+
+  it('behält den Schlüsselthemen-Malus bei', () => {
+    const s = createMockState({
+      pk: 100,
+      koalitionspartner: { id: 'gp', beziehung: 50, koalitionsvertragScore: 60, schluesselthemenErfuellt: [], schluesselthemenMalus: 6 },
+    });
+    expect(koalitionsZugestaendnis(s, forderungId, content, 4).koalitionspartner?.schluesselthemenMalus).toBe(6);
   });
 });

@@ -120,6 +120,8 @@ export interface KoalitionspartnerState {
   schluesselthemenErfuellt: string[];
   /** Bisher abgezogene Beziehung wegen unerfüllter Schlüsselthemen (gedeckelt, fehlt bei alten Spielständen = 0) */
   schluesselthemenMalus?: number;
+  /** Bereits gewährte Zugeständnisse (Forderungs-IDs; je Forderung nur einmal pro Legislatur, fehlt bei alten Spielständen = []) */
+  erfuellteForderungen?: string[];
 }
 
 /** Koalitionspartner-Content (Daten des Partners) */

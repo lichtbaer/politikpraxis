@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useGameStore } from '../../../store/gameStore';
 import { useGameActions } from '../../hooks/useGameActions';
 import { featureActive } from '../../../core/systems/features';
-import { getKoalitionspartner } from '../../../core/systems/koalition';
+import { getKoalitionspartner, istForderungErfuellt, ZUGESTAENDNIS_PK } from '../../../core/systems/koalition';
 import styles from './KoalitionspartnerPanel.module.css';
 
 /** SMA-321: Beziehung 55 = Stabil (nicht Angespannt). Schwellen: 70/50/30/15 */
@@ -48,7 +48,8 @@ export function KoalitionspartnerPanel() {
   const pk = state.pk;
   const canKoalitionsrunde = pk >= 15;
   const forderungen = partnerContent.forderungen ?? [];
-  const ersteForderung = forderungen[0];
+  const offeneForderung = forderungen.find((f) => !istForderungErfuellt(state, f.id));
+  const canZugestaendnis = pk >= ZUGESTAENDNIS_PK;
 
   const partnerFarbe = partnerContent.partei_farbe ?? '#5a9870';
 
@@ -163,13 +164,14 @@ export function KoalitionspartnerPanel() {
             >
               {t('game:koalition.koalitionsrunde')} (15 PK)
             </button>
-            {ersteForderung && (
+            {offeneForderung && (
               <button
                 type="button"
                 className={styles.btnSecondary}
-                onClick={() => doKoalitionsZugestaendnis(ersteForderung.id)}
+                disabled={!canZugestaendnis}
+                onClick={() => doKoalitionsZugestaendnis(offeneForderung.id)}
               >
-                {t('game:koalition.zugestaendnis')}: {ersteForderung.label}
+                {t('game:koalition.zugestaendnis')}: {offeneForderung.label} ({ZUGESTAENDNIS_PK} PK)
               </button>
             )}
           </div>

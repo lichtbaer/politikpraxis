@@ -222,7 +222,9 @@ async def authenticate_user(db: AsyncSession, email: str, password: str) -> User
                 "Authentication failed: wrong password (attempt %d)",
                 user.failed_login_attempts,
             )
-        await db.flush()
+        # Explizit committen: get_db() rollt bei der folgenden HTTPException zurück,
+        # ein reines flush() würde den Zähler (und damit die Sperre) verwerfen.
+        await db.commit()
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
     # Erfolgreicher Login: Zähler zurücksetzen
