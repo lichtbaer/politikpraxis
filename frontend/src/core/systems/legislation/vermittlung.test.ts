@@ -5,6 +5,7 @@ import {
   tickVermittlungsausschuss,
   berechneVermittlungsChancen,
   bundesratRuftVermittlungAn,
+  VERMITTLUNG_EINIGUNG_BR_BONUS,
 } from './vermittlung';
 import * as rng from '../../rng';
 import type { GameState, Law, BundesratFraktion } from '../../types';
@@ -159,6 +160,18 @@ describe('kannVermitteln', () => {
     expect(kannVermitteln(state, 'ee', 2)).toBe(false);
   });
 
+  it('verweigert bei Einspruchsgesetzen — dort ruft der Bundesrat an (Art. 77 Abs. 2 S. 4 GG)', () => {
+    const law = { ...createBlockedLaw(), zustimmungspflichtig: false };
+    expect(kannVermitteln(createMockState({ gesetze: [law] }), 'ee', 2)).toBe(false);
+    const einspruch = { ...createBlockedLaw(), status: 'br_einspruch' as const, blockiert: null, zustimmungspflichtig: false };
+    expect(kannVermitteln(createMockState({ gesetze: [einspruch] }), 'ee', 2)).toBe(false);
+  });
+
+  it('verweigert, wenn die Regierung den Ausschuss für das Gesetz schon angerufen hat', () => {
+    const law = { ...createBlockedLaw(), vermittlungDurchRegierung: true };
+    expect(kannVermitteln(createMockState({ gesetze: [law] }), 'ee', 2)).toBe(false);
+  });
+
   it('verweigert bei bereits aktiver Vermittlung', () => {
     const law = createBlockedLaw();
     const state = createMockState({
@@ -202,7 +215,7 @@ describe('vermittlungsausschuss', () => {
 });
 
 describe('tickVermittlungsausschuss', () => {
-  it('beschließt Gesetz mit halben Effekten nach Frist', () => {
+  it('Kompromiss nach Frist: halbe Effekte, erneute Bundesratsabstimmung statt sofortigem Beschluss', () => {
     const law = { ...createBlockedLaw(), status: 'eingebracht' as const, blockiert: null as null };
     const state = createMockState({
       month: 14,
@@ -212,7 +225,13 @@ describe('tickVermittlungsausschuss', () => {
 
     const result = tickVermittlungsausschuss(state);
 
-    expect(result.gesetze[0].status).toBe('beschlossen');
+    expect(result.gesetze[0].status).toBe('bt_passed');
+    expect(result.gesetze[0].brVoteMonth).toBe(14);
+    expect(result.gesetze[0].brVermittlungsBonus).toBe(VERMITTLUNG_EINIGUNG_BR_BONUS);
+    expect(result.gesetze[0].vermittlungAbgeschlossen).toBe(true);
+    expect(result.gesetze[0].wirkungFaktor).toBe(0.5);
+    // Kosten/Effekte erst nach dem BR-Beschluss
+    expect(result.pending).toEqual([]);
     // Effekte halbiert
     expect(result.gesetze[0].effekte.al).toBe(-0.5);
     expect(result.gesetze[0].effekte.hh).toBe(-1);
@@ -223,7 +242,7 @@ describe('tickVermittlungsausschuss', () => {
     expect(result.vermittlungAusgang).toBeUndefined();
   });
 
-  it('beschließt Gesetz mit vollen Effekten bei Ausgang "erfolg"', () => {
+  it('Einigung ohne Abstriche ("erfolg"): volle Effekte, erneute Bundesratsabstimmung', () => {
     const law = { ...createBlockedLaw(), status: 'eingebracht' as const, blockiert: null as null };
     const state = createMockState({
       month: 14,
@@ -234,8 +253,9 @@ describe('tickVermittlungsausschuss', () => {
 
     const result = tickVermittlungsausschuss(state);
 
-    expect(result.gesetze[0].status).toBe('beschlossen');
-    expect(result.gesetze[0].wirkungFaktor).toBe(1);
+    expect(result.gesetze[0].status).toBe('bt_passed');
+    expect(result.gesetze[0].brVoteMonth).toBe(14);
+    expect(result.gesetze[0].wirkungFaktor ?? 1).toBe(1);
     // Effekte unverändert (voller Erfolg)
     expect(result.gesetze[0].effekte).toEqual(law.effekte);
     expect(result.vermittlungAktiv).toBeUndefined();
@@ -243,7 +263,7 @@ describe('tickVermittlungsausschuss', () => {
   });
 
   it('setzt Gesetz bei Ausgang "scheitern" zurück in die Bundesrat-Blockade, ohne Effekte', () => {
-    const law = { ...createBlockedLaw(), status: 'eingebracht' as const, blockiert: null as null };
+    const law = { ...createBlockedLaw(), status: 'eingebracht' as const, blockiert: null as null, vermittlungDurchRegierung: true };
     const state = createMockState({
       month: 14,
       pk: 80,
@@ -261,8 +281,8 @@ describe('tickVermittlungsausschuss', () => {
     expect(result.pk).toBe(80);
     expect(result.vermittlungAktiv).toBeUndefined();
     expect(result.vermittlungAusgang).toBeUndefined();
-    // Kann danach erneut versucht werden
-    expect(kannVermitteln(result, 'ee', 2)).toBe(true);
+    // Die Regierung ruft den Ausschuss je Gesetz nur einmal an — danach bleibt der Ebenenwechsel
+    expect(kannVermitteln(result, 'ee', 2)).toBe(false);
   });
 
   it('lässt beim Einspruchsgesetz nach gescheiterter Vermittlung den Einspruch bestehen (überstimmbar)', () => {
@@ -513,13 +533,15 @@ describe('Vermittlungsausschuss auf Anrufung des Bundesrats (#276 AC3)', () => {
       expect(kannVermitteln(result, 'ee', 4)).toBe(true);
     });
 
-    it('Scheitern beim Einspruchsgesetz: Bundesrat legt Einspruch ein (vom Bundestag überstimmbar)', () => {
+    it('Scheitern beim Einspruchsgesetz: Bundesrat entscheidet noch im selben Monat über den Einspruch', () => {
       vi.spyOn(rng, 'nextRandom').mockReturnValue(0.99);
       const result = tickVermittlungsausschuss(laufendeBrVermittlung(15, { zustimmungspflichtig: false }), { complexity: 4 });
 
-      expect(result.gesetze[0].status).toBe('br_einspruch');
-      expect(result.gesetze[0].blockiert).toBeNull();
-      expect(result.gesetze[0].brEinspruchEingelegt).toBe(true);
+      // Kein automatischer Einspruch: der braucht eine eigene Mehrheit (executeBundesratVote)
+      expect(result.gesetze[0].status).toBe('bt_passed');
+      expect(result.gesetze[0].brVoteMonth).toBe(15);
+      expect(result.gesetze[0].vermittlungAbgeschlossen).toBe(true);
+      expect(result.vermittlungAktiv).toBeUndefined();
       expect(result.log[0].msg).toBe('game:bundesrat.logVermittlungGescheitertEinspruch');
     });
 

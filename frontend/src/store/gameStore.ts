@@ -761,9 +761,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (next !== prev.state) {
         const law = next.gesetze.find(g => g.id === lawId);
         if (law?.status === 'beschlossen') {
-          toast('Bundestag überstimmt BR-Einspruch (Art. 77 GG)', 'success');
+          toast('Bundestag weist BR-Einspruch zurück (Art. 77 Abs. 4 GG)', 'success');
         } else {
-          toast('Absolute Mehrheit im Bundestag nicht erreicht', 'danger');
+          toast(
+            law?.brEinspruchQualifiziert
+              ? 'Zweidrittelmehrheit im Bundestag nicht erreicht'
+              : 'Absolute Mehrheit im Bundestag nicht erreicht',
+            'danger',
+          );
         }
       }
       return next !== prev.state ? { state: next } : {};

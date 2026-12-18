@@ -1,7 +1,7 @@
 /**
  * SMA-320: BundestagView — Sitzverteilung, laufende Abstimmungen, Historie
  * SMA-322: Sitzanteil ~53%, voller Gesetz-Titel, Datum Apr 2025, Lobbying-Button
- * SMA-344: 600 Sitze, Halbkreis, passive NF-Fraktion, Einmal-Hinweis
+ * SMA-344: 630 Sitze, Halbkreis, passive NF-Fraktion, Einmal-Hinweis
  */
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../../store/gameStore';

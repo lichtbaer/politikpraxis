@@ -1,5 +1,5 @@
 /**
- * Bundestag: Sitzverteilung (SMA-344) — 600 Sitze, fiktive Fraktionen inkl. passiver NF.
+ * Bundestag: Sitzverteilung (SMA-344) — 630 Sitze (BWahlG 2023), fiktive Fraktionen inkl. passiver NF.
  */
 import type { Ideologie } from '../core/types';
 import { BUNDESTAG_SITZE } from '../core/constants';

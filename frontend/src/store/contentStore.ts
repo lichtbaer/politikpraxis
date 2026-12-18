@@ -209,9 +209,10 @@ function transformGesetz(api: GesetzApi): Law {
     konjunktur_effekt: api.konjunktur_effekt ?? 0,
     konjunktur_lag: api.konjunktur_lag ?? 0,
     sektor_effekte: (api.sektor_effekte ?? []) as unknown as Law['sektor_effekte'],
-    // Art. 77 GG: Einspruchsgesetz vs. Zustimmungsgesetz.
-    // Default: land-Gesetze sind zustimmungspflichtig, es sei denn explizit als Einspruchsgesetz markiert.
-    zustimmungspflichtig: api.zustimmungspflichtig ?? (tags.includes('land') ? true : undefined),
+    // Art. 77 GG: Einspruchsgesetz vs. Zustimmungsgesetz. Nur explizite Content-Werte übernehmen —
+    // den Default (land-Tag, Länder-Steuern, Grundgesetzänderung) leitet die Engine ab
+    // (`istZustimmungsgesetz` in core/systems/institutions/gesetzgebungsverfahren.ts).
+    zustimmungspflichtig: api.zustimmungspflichtig ?? undefined,
   };
   if (api.locked_until_event) {
     law.locked_until_event = api.locked_until_event;

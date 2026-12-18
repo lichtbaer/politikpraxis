@@ -100,8 +100,12 @@ export const SCHULDENBREMSE_VERBRAUCH_GRENZWERTIG_BIS = 5;
 // --- Bundestag / Sitzverteilung (SMA-322) ---
 /** Sitzanteil Koalition (Spieler + Partner) — typisch ~53%, nicht Koalitionsstabilität */
 export const KOALITION_SITZANTEIL = 53;
-/** Bundestag-Sitze gesamt (für Sitzverteilung Stufe 2+) */
-export const BUNDESTAG_SITZE = 600;
+/**
+ * Bundestag-Sitze gesamt (für Sitzverteilung Stufe 2+): 630 seit der Wahlrechtsreform 2023
+ * (§ 1 Abs. 1 BWahlG, keine Überhang-/Ausgleichsmandate mehr). Nur Anzeige — Abstimmungen
+ * rechnen mit Prozentanteilen.
+ */
+export const BUNDESTAG_SITZE = 630;
 
 // --- Wahl / Spielende ---
 /** Wahlhürde in % je Komplexitätsstufe (1 = Einstieg … 4 = Vollständig) */
@@ -234,8 +238,7 @@ export const MISSTRAUENSVOTUM_KOALITION_SCHWELLE = 35;
 // --- Einspruch vs. Zustimmung (Art. 77 GG) ---
 /** PK-Kosten für Bundestag-Überstimmung eines Bundesrats-Einspruchs */
 export const EINSPRUCH_UEBERSTIMMUNG_PK = 15;
-/** BT-Ja-Schwelle für Überstimmung: absolute Mehrheit (>50% aller Mitglieder) */
-export const EINSPRUCH_UEBERSTIMMUNG_SCHWELLE = 50;
+// Quoren (absolute Mehrheit / 2/3) siehe core/systems/institutions/gesetzgebungsverfahren.ts
 
 // --- Charakter-Boni (Minister mit Mood ≥ Schwelle geben monatliche KPI-Boni) ---
 /** Mood-Schwelle ab der Minister-Boni greifen */

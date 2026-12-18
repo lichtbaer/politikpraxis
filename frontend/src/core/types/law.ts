@@ -97,8 +97,23 @@ export interface Law {
   sektor_effekte?: SektorEffekt[];
   steuer_id?: string | null;
   steuer_delta?: number | null;
+  /**
+   * Art. 77/78 GG: true = Zustimmungsgesetz, false = Einspruchsgesetz. Fehlt der Wert
+   * (Content meist leer), leitet `istZustimmungsgesetz` (gesetzgebungsverfahren.ts) einen
+   * Default ab.
+   */
   zustimmungspflichtig?: boolean;
+  /** Art. 79 Abs. 2 GG: Grundgesetzänderung — 2/3 in Bundestag und Bundesrat (Default: ID-Liste) */
+  verfassungsaendernd?: boolean;
   brEinspruchEingelegt?: boolean;
+  /** Art. 77 Abs. 4 S. 2 GG: Einspruch mit 2/3 der BR-Stimmen — Zurückweisung braucht 2/3 im BT */
+  brEinspruchQualifiziert?: boolean;
+  /** Die Bundesregierung hat den Vermittlungsausschuss für dieses Gesetz bereits angerufen (einmal je Organ) */
+  vermittlungDurchRegierung?: boolean;
+  /** Ein Vermittlungsverfahren ist abgeschlossen — der Bundesrat ruft für dasselbe Gesetz nicht erneut an */
+  vermittlungAbgeschlossen?: boolean;
+  /** Bereitschafts-Bonus der BR-Abstimmung nach einer Einigung im Vermittlungsausschuss */
+  brVermittlungsBonus?: number;
   /** SMA-500: Gewichtung für Langzeit-/Agenda-Bewertung (Content) */
   langzeit_score?: number;
   /** Kurztexte Langzeitwirkung (API: aus DB-Spalten _de, bei EN ggf. leer) */
