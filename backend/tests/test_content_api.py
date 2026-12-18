@@ -475,6 +475,10 @@ async def test_gesetze_urteil_perspektiven_locale(client: AsyncClient):
         assert [p["text"] for p in en[gid]["urteil_perspektiven"]] == [
             p["text"] for p in eintrag["en"]
         ]
-    # Gesetze ohne Daten liefern eine leere Liste
+    # Gesetze ohne Daten liefern eine leere Liste; mit vollständigen Daten: jedes Gesetz hat welche
     ohne = [gid for gid in de if gid not in daten]
-    assert ohne and de[ohne[0]]["urteil_perspektiven"] == []
+    for gid in ohne:
+        assert de[gid]["urteil_perspektiven"] == []
+    for gid in de:
+        if gid in daten:
+            assert len(de[gid]["urteil_perspektiven"]) >= 3

@@ -13437,7 +13437,28 @@
     "eu"
    ],
    "titel": "Agrar-Importtransparenz- und Kennzeichnungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände erwarten fairere Bedingungen, wenn Importe nach denselben Standards gekennzeichnet werden müssen wie heimische Produkte."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Handel und Lebensmittelindustrie befürchten aufwendige Nachweispflichten entlang globaler Lieferketten und steigende Preise."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Juristen verweisen auf den EU-Binnenmarkt und das Welthandelsrecht: Nationale Kennzeichnungspflichten müssen sorgfältig abgestimmt sein, um nicht als Handelshemmnis zu gelten."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sehen mehr Transparenz für Verbraucher, warnen aber vor verdecktem Protektionismus, der Handelspartner zu Gegenmaßnahmen verleiten kann."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -13512,7 +13533,28 @@
     "eu"
    ],
    "titel": "Ökolandbau-Förder- und Umstellungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände erwarten langfristig gesündere Böden, sauberes Grundwasser und mehr Artenvielfalt durch den Ausbau des Ökolandbaus."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände begrüßen Umstellungshilfen, mahnen aber, dass die Nachfrage mitwachsen muss, sonst sinken die Erzeugerpreise für Bio-Produkte."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen kritisieren, dass Förderung einer bestimmten Anbauform teuer ist und Klimaschutz pro eingesetztem Euro anderswo günstiger zu haben sein könnte."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "wissenschaft",
+     "text": "Agrarforscher verweisen auf Umweltvorteile je Fläche, aber geringere Erträge – ob die Bilanz insgesamt positiv ist, hängt von Konsum und Flächenverbrauch ab."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -13587,7 +13629,28 @@
     "eu"
    ],
    "titel": "Agrarumweltprogramm-Ausbaugesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände sehen in bezahlten Leistungen für Gewässer-, Klima- und Artenschutz einen wirksamen Weg, Naturschutz auf die Fläche zu bringen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände begrüßen freiwillige Programme mit fairer Vergütung, warnen aber vor komplizierten Auflagen und Kontrollen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen bemängeln, dass viele Agrarumweltprogramme Mitnahmeeffekte erzeugen und ihre tatsächliche Umweltwirkung selten überprüft wird."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder, die die Programme umsetzen, erwarten Nutzen für die Region, fordern aber eine dauerhafte Mitfinanzierung durch den Bund."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -13661,7 +13724,28 @@
     "eu"
    ],
    "titel": "Agrarsubventions-Abbaugesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "oekonomie",
+     "text": "Ökonomen erwarten, dass weniger pauschale Direktzahlungen Märkte entzerren, Bodenpreise dämpfen und Betriebe zu mehr Effizienz bewegen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände warnen, dass viele Familienbetriebe ohne Direktzahlungen nicht überleben und die Abhängigkeit von Importen wächst."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Ländliche Regionen befürchten Höfesterben, Leerstand und den Verlust von Arbeitsplätzen und Landschaftspflege."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "umwelt",
+     "text": "Umweltverbände sehen Chancen, wenn frei werdende Mittel in Umweltleistungen fließen, befürchten aber eine weitere Intensivierung bei reinem Kostendruck."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -13735,7 +13819,28 @@
     "land"
    ],
    "titel": "Tierhaltungs-Modernisierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Tierschutz- und Umweltverbände erwarten spürbar bessere Haltungsbedingungen und mehr gesellschaftliche Akzeptanz der Nutztierhaltung."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände begrüßen Investitionshilfen, warnen aber, dass Betriebe ohne verlässliche Finanzierung aufgeben und Produktion ins Ausland abwandert."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Die Lebensmittelwirtschaft befürchtet höhere Kosten und Wettbewerbsnachteile gegenüber Importware mit niedrigeren Standards."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Kommunen erwarten Konflikte bei Stallumbauten, etwa um Baugenehmigungen, Emissionen und Abstände zu Wohngebieten."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -13810,7 +13915,28 @@
     "land"
    ],
    "titel": "Agrarstrukturgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände sehen in der Umschichtung zu Ökoregelungen und Tierwohl-Prämien einen überfälligen Schritt hin zu öffentlichem Geld für öffentliche Leistungen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "landwirtschaft",
+     "text": "Größere Agrarbetriebe kritisieren Einkommensverluste und zusätzliche Auflagen; kleinere Höfe profitieren dagegen eher vom Bonus."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen begrüßen die Abkehr von reinen Flächenprämien, bezweifeln aber, dass Größenbonusse für Kleinbetriebe effiziente Strukturen fördern."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Die Länder müssen die Reform verwalten und kontrollieren; sie warnen vor hohem Verwaltungsaufwand und verlangen klare Vorgaben."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -13884,7 +14010,28 @@
     "eu"
    ],
    "titel": "Antikorruptionsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "buergerrechte",
+     "text": "Transparenzorganisationen erwarten mehr Vertrauen in staatliches Handeln und besseren Schutz für Menschen, die Missstände melden."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "sicherheit",
+     "text": "Ermittlungsbehörden begrüßen klarere Straftatbestände, die Korruption leichter nachweisbar machen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Strafrechtler mahnen, neue Tatbestände präzise zu fassen, damit erlaubte Kontaktpflege nicht unter Generalverdacht gerät."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Behörden und Verwaltungen kritisieren zusätzliche Compliance-Pflichten, die Personal binden und Entscheidungen verlangsamen können."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -13958,7 +14105,28 @@
     "land"
    ],
    "titel": "Weiterbildungs-BAföG-Gesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften sehen eine Absicherung für Beschäftigte im Strukturwandel, die sich eine Umschulung sonst nicht leisten könnten."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände begrüßen mehr Fachkräfte durch Weiterbildung, fordern aber, dass Inhalte am tatsächlichen Bedarf der Betriebe ausgerichtet sind."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen warnen vor Mitnahmeeffekten: Teile der Förderung könnten Weiterbildungen finanzieren, die ohnehin stattgefunden hätten."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Bildungsforscher sehen lebenslanges Lernen als Schlüssel, um mit technologischem Wandel Schritt zu halten."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14029,7 +14197,28 @@
     "bund"
    ],
    "titel": "Tarifbindungs-Stärkungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften erwarten stabilere Löhne, bessere Arbeitsbedingungen und weniger Lohndumping zwischen Branchen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände sehen die Tarifautonomie gefährdet, wenn der Staat Tarifbindung belohnt, und befürchten steigende Kosten für kleine Betriebe."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen erwarten eine geringere Lohnungleichheit, warnen aber vor weniger Flexibilität bei Krisen und regionalen Unterschieden."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler verweisen auf die Koalitionsfreiheit: Anreize sind zulässig, ein faktischer Zwang zur Tarifbindung wäre problematisch."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14103,7 +14292,28 @@
     "land"
    ],
    "titel": "BAföG-Modernisierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Hochschulen und Studierendenwerke erwarten, dass mehr junge Menschen unabhängig vom Elternhaus studieren und weniger nebenher jobben müssen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände sehen einen Beitrag zu mehr Chancengleichheit, besonders für Kinder aus Familien mit geringem Einkommen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen kritisieren die Elternunabhängigkeit ab einem bestimmten Alter, weil auch Kinder wohlhabender Eltern profitieren und die Kosten stark steigen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Die Länder, deren Ämter das BAföG verwalten, begrüßen digitale Anträge, verlangen aber Unterstützung bei IT-Umstellung und zusätzlichem Personal."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14177,7 +14387,28 @@
     "land"
    ],
    "titel": "Bäuerliches Betriebshilfeprogramm",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände sehen eine dringend nötige Entlastung von Familienbetrieben bei Kraftstoffkosten und Bürokratie."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "umwelt",
+     "text": "Umweltverbände kritisieren, dass Ausgleichszahlungen für Agrardiesel eine klimaschädliche Subvention verlängern."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen warnen, dass Sofortprogramme unter Protestdruck selten zielgenau sind und Erwartungen an weitere Hilfen wecken."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Ländliche Kreise begrüßen die Entlastung, fragen aber, ob sie strukturelle Probleme wie Nachfolge und Preisdruck löst."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14248,7 +14479,28 @@
     "bund"
    ],
    "titel": "Besoldungsmoratorium",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "oekonomie",
+     "text": "Haushaltsexperten sehen einen schnell wirksamen Sparbeitrag, weil Personalausgaben einen großen Teil des Haushalts ausmachen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Beamtenbünde und Gewerkschaften warnen vor Kaufkraftverlust und einem Attraktivitätsverlust des öffentlichen Dienstes im Wettbewerb um Fachkräfte."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler verweisen auf das Alimentationsprinzip: Eine längere Nullrunde kann verfassungsrechtlich angreifbar sein."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "sicherheit",
+     "text": "Polizeiverbände befürchten Nachwuchsprobleme, erkennen aber an, dass auch der öffentliche Dienst zur Haushaltskonsolidierung beitragen soll."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14322,7 +14574,28 @@
     "land"
    ],
    "titel": "Berufsbildungs-Digitalisierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Kammern und Betriebe erwarten effizientere Abläufe und eine Ausbildung, die besser auf die digitale Arbeitswelt vorbereitet."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften begrüßen moderne Lernorte, warnen aber davor, dass kleinere Ausbildungsbetriebe mit Technik und Kosten überfordert werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Datenschützer mahnen, dass vernetzte Lernplattformen und Zertifikate sensible Leistungsdaten von Jugendlichen erfassen und gut geschützt werden müssen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder und Schulträger sehen Nutzen für Berufsschulen, fordern aber eine dauerhafte Finanzierung von Geräten, Wartung und IT-Personal."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14390,7 +14663,28 @@
     "bund"
    ],
    "titel": "Nationales Bildungspaket",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Bildungsverbände erwarten, dass Bundesmittel Sanierungsstau und ungleiche Ausstattung zwischen reichen und armen Regionen verringern."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder und Schulträger begrüßen das Geld, wehren sich aber gegen Vorgaben des Bundes in ihrer Bildungshoheit."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Staatsrechtler weisen darauf hin, dass Bildung Ländersache ist; dauerhafte Bundesfinanzierung verwischt Verantwortlichkeiten zwischen den Ebenen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Bildungsökonomen sehen in gut ausgestatteten Schulen eine Investition mit hohem langfristigem Ertrag, warnen aber vor Folgekosten befristeter Programme ohne messbare Ziele."
+    }
+   ],
    "zustimmungspflichtig": true
   },
   {
@@ -14465,7 +14759,28 @@
     "kommunen"
    ],
    "titel": "Breitbandausbaugesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Ländliche Kommunen erwarten bessere Chancen für Betriebe, Homeoffice und Zuzug, wenn schnelles Internet überall verfügbar ist."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände sehen flächendeckende Glasfaser als Grundlage für Digitalisierung und Wettbewerbsfähigkeit des Mittelstands."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen begrüßen das Ziel, warnen aber, dass staatliche Förderung private Investitionen verdrängen und knappe Baukapazitäten verteuern kann."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Juristen halten einen einklagbaren Anspruch auf Glasfaser für schwer erfüllbar, wenn Bau- und Genehmigungskapazitäten fehlen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14538,7 +14853,28 @@
     "bund"
    ],
    "titel": "Bürgerversicherungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften und Sozialverbände erwarten ein solidarischeres System, in dem alle nach Leistungsfähigkeit einzahlen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "gesundheit",
+     "text": "Ärzteverbände und private Versicherer warnen, dass der Wegfall privater Honorare Praxen schwächt und Wahlfreiheit verloren geht."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände befürchten steigende Lohnnebenkosten, wenn die Beitragsbemessungsgrenze fällt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler sehen offene Fragen beim Vertrauensschutz für Privatversicherte und bei der Beihilfe für Beamte."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14649,7 +14985,28 @@
     "land"
    ],
    "titel": "Bürokratieabbau- und Entlastungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten, dass weniger Melde- und Nachweispflichten Zeit und Geld sparen und Investitionen beschleunigen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Kommunen begrüßen schlankere Verfahren, warnen aber, dass Änderungen ohne digitale Umstellung kaum spürbar werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "umwelt",
+     "text": "Umweltverbände befürchten, dass vereinfachte Genehmigungen Beteiligungsrechte und Umweltprüfungen aushöhlen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften warnen, dass weniger Nachweispflichten Kontrollen bei Arbeitsschutz und Arbeitszeit erschweren."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14721,7 +15078,28 @@
     "eu"
    ],
    "titel": "CO2-Preis-Erhöhungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Klimaverbände sehen einen höheren CO2-Preis als wirksames Signal, damit Haushalte und Unternehmen in klimafreundliche Technik investieren."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten CO2-Preise für ein effizientes Instrument, betonen aber, dass sozialer Ausgleich und Planbarkeit über die Akzeptanz entscheiden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände warnen, dass ohne Rückverteilung vor allem Pendler und Haushalte mit geringem Einkommen belastet werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Industrieverbände befürchten Wettbewerbsnachteile gegenüber Ländern ohne vergleichbaren CO2-Preis und eine Abwanderung von Produktion."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14793,7 +15171,28 @@
     "eu"
    ],
    "titel": "CO2-Steuer-Erhöhungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Klimaverbände erwarten deutliche Anreize für Gebäudesanierung, Wärmepumpen und klimafreundliche Mobilität."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände begrüßen den vorgesehenen Ausgleich, mahnen aber, dass er schnell und spürbar bei Geringverdienern ankommen muss."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände warnen vor steigenden Energiekosten, die besonders energieintensive Branchen und den Mittelstand belasten."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Ländliche Regionen befürchten Nachteile, weil dort oft Alternativen zum Auto und zur Öl- oder Gasheizung fehlen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14867,7 +15266,28 @@
     "land"
    ],
    "titel": "Cybersicherheitsstärkungsgesetz Kritische Infrastrukturen",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "sicherheit",
+     "text": "Sicherheitsbehörden erwarten ein besseres Lagebild und schnellere Reaktionen auf Angriffe gegen Strom-, Verkehrs- und Gesundheitsnetze."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Betreiber und Wirtschaftsverbände kritisieren hohe Umsetzungskosten und Meldepflichten, die gerade kleinere Versorger überfordern könnten."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "buergerrechte",
+     "text": "Bürgerrechtsorganisationen begrüßen mehr IT-Sicherheit, warnen aber davor, dass Lagezentren zu weitreichender Datensammlung führen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Kommunale Versorger sehen den Nutzen, verlangen aber Unterstützung bei Personal und Finanzierung der Schutzmaßnahmen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -14941,7 +15361,28 @@
     "eu"
    ],
    "titel": "Cybersicherheitsstärkungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "sicherheit",
+     "text": "Sicherheitsbehörden erwarten, dass verbindliche Standards die Angriffsfläche von Behörden und kritischer Infrastruktur deutlich verringern."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen begrüßen klare Vorgaben, warnen aber vor Kosten und fehlenden IT-Fachkräften in der Verwaltung."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände befürchten zusätzliche Bürokratie und Doppelregulierung neben europäischen Vorgaben."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "buergerrechte",
+     "text": "Datenschutzorganisationen unterstützen bessere IT-Sicherheit, fordern aber, dass Behörden bekannte Sicherheitslücken schließen statt sie zu nutzen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15014,7 +15455,28 @@
     "bund"
    ],
    "titel": "Demokratiefördergesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "buergerrechte",
+     "text": "Zivilgesellschaftliche Organisationen erwarten, dass verlässliche Finanzierung Präventionsarbeit vor Ort langfristig planbar macht."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Kommunen sehen Unterstützung für Bildungsarbeit und Beratung, die sie allein kaum finanzieren könnten."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Staatsrechtler mahnen, dass der Staat politisch neutral bleiben muss; Förderkriterien dürfen nicht einseitig bestimmte Meinungen begünstigen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Haushaltsexperten kritisieren dauerhafte Förderzusagen ohne klare Wirkungsmessung und fordern regelmäßige Evaluation."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15100,7 +15562,28 @@
     "bund"
    ],
    "titel": "Gewerbederegulierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten mehr Gründungen und schnellere Markteintritte, wenn Genehmigungen wegfallen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen erwarten mehr Wettbewerb und Gründungen, verweisen aber auf Erfahrungen, dass nach dem Wegfall von Zugangshürden auch viele Kleinbetriebe schnell wieder aufgeben."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften und Handwerksvertreter befürchten sinkende Qualitätsstandards, weniger Ausbildung und mehr Scheinselbstständigkeit."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Kommunen begrüßen schnellere Anmeldungen, verlieren aber Steuerungsmöglichkeiten, etwa bei Lärm, Hygiene oder Standortplanung."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15176,7 +15659,28 @@
     "kommunen"
    ],
    "titel": "Deutschlandticket-Verstetigung",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände erwarten, dass ein dauerhaft günstiges Ticket mehr Menschen vom Auto in Bus und Bahn bringt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder und Verkehrsverbünde begrüßen die Verstetigung, warnen aber, dass ohne Ausbau von Angebot und Personal überfüllte Züge drohen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen kritisieren hohe Dauerkosten und Mitnahmeeffekte bei Stammkunden; Geld für Netzausbau könnte mehr bewirken."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände sehen eine spürbare Entlastung für Pendler und mehr Mobilität für Menschen mit geringem Einkommen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15249,7 +15753,28 @@
     "eu"
    ],
    "titel": "Digitale Bildungsoffensive",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "gemischt",
+     "stimme": "wissenschaft",
+     "text": "Bildungsforscher sehen Chancen für zeitgemäßen Unterricht, betonen aber, dass Geräte ohne Lehrkräftefortbildung und Konzepte wenig bewirken."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten, dass Schulabgänger besser auf eine digitale Arbeitswelt vorbereitet sind."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Schulträger befürchten hohe Folgekosten für Wartung, Ersatzgeräte und IT-Betreuung, wenn die Bundesförderung ausläuft."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "buergerrechte",
+     "text": "Datenschützer fordern, dass Lernplattformen datensparsam sind und Schülerdaten nicht an kommerzielle Anbieter gelangen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15323,7 +15848,28 @@
     "eu"
    ],
    "titel": "Digitale-Märkte-Wettbewerbsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Mittelständische Unternehmen und Start-ups erwarten faireren Zugang zu Plattformen und weniger Abhängigkeit von wenigen Großkonzernen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "buergerrechte",
+     "text": "Verbraucherschützer sehen mehr Wahlfreiheit, wenn Dienste interoperabel sind und Nutzer leichter wechseln können."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Wettbewerbsökonomen begrüßen das Ziel, warnen aber, dass zu starre Regeln Innovation bremsen und schwer durchsetzbar sein können."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Juristen sehen Abgrenzungsprobleme zum europäischen Recht und befürchten langwierige Verfahren mit großen Plattformen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15395,7 +15941,28 @@
     "eu"
    ],
    "titel": "Digitalsteuer-Einführungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften und Sozialverbände sehen mehr Steuergerechtigkeit, wenn große Plattformen dort zahlen, wo sie ihre Umsätze erzielen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände warnen, dass Plattformen die Steuer an Händler und Kunden weitergeben und Handelspartner mit Gegenzöllen reagieren könnten."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Steuerökonomen halten eine international abgestimmte Lösung für wirksamer als einen nationalen Alleingang."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Steuerrechtler sehen Risiken bei Doppelbesteuerung und der Vereinbarkeit mit bestehenden Abkommen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15505,22 +16072,22 @@
     {
      "haltung": "positiv",
      "stimme": "umwelt",
-     "text": "Umwelt- und Klimaverbände erwarten, dass schnellere Genehmigungen den Ausbau von Wind- und Solarstrom deutlich beschleunigen und Emissionen sinken."
+     "text": "Klimaverbände erwarten einen deutlichen Rückgang der Emissionen und mehr Unabhängigkeit von fossilen Importen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände begrüßen schnellere Verfahren, mahnen aber, dass Netzausbau und Speicher mithalten müssen, damit Strom bezahlbar bleibt."
     },
     {
      "haltung": "gemischt",
      "stimme": "kommunen",
-     "text": "Kommunen begrüßen Einnahmen aus Anlagen vor Ort, rechnen aber mit Konflikten um Flächen und mit Widerstand von Anwohnern."
-    },
-    {
-     "haltung": "positiv",
-     "stimme": "arbeitgeber",
-     "text": "Wirtschaftsverbände hoffen auf mehr Planungssicherheit und langfristig günstigeren Strom, mahnen aber den Netzausbau an."
+     "text": "Kommunen sehen Einnahmechancen, rechnen aber mit Widerstand vor Ort gegen Windräder und Freiflächenanlagen."
     },
     {
      "haltung": "kritisch",
-     "stimme": "landwirtschaft",
-     "text": "Agrarverbände befürchten, dass Solarparks und Ausgleichsflächen Ackerland verteuern und knapper machen."
+     "stimme": "buergerrechte",
+     "text": "Bürgerinitiativen und Naturschützer kritisieren, dass vereinfachte Genehmigungen Mitsprache und Artenschutzprüfungen einschränken."
     }
    ],
    "zustimmungspflichtig": null
@@ -15593,7 +16160,28 @@
     "bund"
    ],
    "titel": "Bundeseffizienzprogramm",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "oekonomie",
+     "text": "Haushaltsexperten erwarten langfristige Einsparungen, wenn Abläufe digitalisiert und doppelte Zuständigkeiten abgebaut werden."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände hoffen auf schnellere Bescheide und weniger Behördengänge für Unternehmen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften im öffentlichen Dienst befürchten Stellenabbau und Arbeitsverdichtung unter dem Etikett der Effizienz."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "buergerrechte",
+     "text": "Bürgerrechtler begrüßen digitale Verwaltung, fordern aber analoge Zugänge für Menschen ohne Internet und hohen Datenschutz."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15668,7 +16256,28 @@
     "eu"
    ],
    "titel": "Agri-Photovoltaik-Rahmengesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Klimaverbände sehen zusätzliche Flächen für Solarstrom, ohne Landwirtschaft und Naturschutz gegeneinander auszuspielen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände begrüßen eine zweite Einnahmequelle, warnen aber vor steigenden Pachtpreisen und dem Verlust von Ackerland."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Kommunen kritisieren mögliche Eingriffe in ihre Planungshoheit und rechnen mit Konflikten um das Landschaftsbild."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Agrar- und Energieforscher sehen in der Doppelnutzung eine Möglichkeit, Flächenkonkurrenz zu entschärfen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15742,7 +16351,28 @@
     "land"
    ],
    "titel": "Elektronische Patientenakte und Gesundheitsdaten-Gesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "gesundheit",
+     "text": "Ärzte- und Kassenverbände erwarten weniger Doppeluntersuchungen und bessere Behandlung, wenn Befunde schnell verfügbar sind."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Forschungseinrichtungen sehen große Chancen für medizinischen Fortschritt durch freiwillig freigegebene Gesundheitsdaten."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "buergerrechte",
+     "text": "Datenschützer begrüßen das Opt-in für Forschung, warnen aber vor Datenlecks bei hochsensiblen Gesundheitsinformationen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Länder und Kliniken kritisieren hohen Umstellungsaufwand und Kosten für einheitliche Schnittstellen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15813,7 +16443,28 @@
     "bund"
    ],
    "titel": "Erbschaftssteuer-Reformgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände erwarten mehr Chancengleichheit, weil große Vermögen nicht mehr weitgehend steuerfrei vererbt werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Familienunternehmen warnen, dass die Steuer bei Betriebsübergaben Liquidität entzieht und Investitionen sowie Arbeitsplätze gefährdet."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten Erbschaftsteuern für vergleichsweise wachstumsschonend, warnen aber vor Ausweichverhalten und Wegzug Vermögender."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler betonen, dass Ausnahmen für Betriebsvermögen gleichheitsgerecht gestaltet sein müssen, um vor Gericht zu bestehen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15884,7 +16535,28 @@
     "bund"
    ],
    "titel": "Einkommensteuer-Entlastungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften erwarten mehr Netto vom Brutto für Beschäftigte mit kleinen und mittleren Einkommen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sehen eine Stärkung der Kaufkraft, warnen aber vor Einnahmeausfällen, wenn keine Gegenfinanzierung erfolgt."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen kritisieren, dass sie über ihren Anteil an der Einkommensteuer Einnahmen verlieren, ohne gefragt zu werden."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände begrüßen Entlastungen, fordern aber auch Erleichterungen für Unternehmen und Fachkräfte mit höheren Einkommen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -15955,7 +16627,28 @@
     "bund"
    ],
    "titel": "Einkommensteuer-Entlastungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten mehr Leistungsanreize und eine Entlastung vieler Personenunternehmen, die Einkommensteuer zahlen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften und Sozialverbände kritisieren, dass vor allem Spitzenverdiener profitieren, während Geld für öffentliche Aufgaben fehlt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen erwarten leichte positive Effekte auf Investitionen und Fachkräfte, aber steigende Ungleichheit und Einnahmeausfälle."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen befürchten Einnahmeverluste über ihren Anteil an der Einkommensteuer."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16026,7 +16719,28 @@
     "bund"
    ],
    "titel": "Einkommensteuer-Erhöhungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften und Sozialverbände sehen einen Beitrag zur Steuergerechtigkeit und zusätzliche Mittel für Bildung und Infrastruktur."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände warnen, dass viele Personenunternehmen betroffen sind und weniger investieren oder Fachkräfte abwandern."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen erwarten Mehreinnahmen, verweisen aber auf Ausweichreaktionen, die einen Teil davon wieder aufzehren können."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen profitieren über ihren Anteil an der Einkommensteuer von höheren Einnahmen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16100,7 +16814,28 @@
     "eu"
    ],
    "titel": "Fachkräfteeinwanderungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten, dass schnellere Visa und Anerkennung offene Stellen besetzen und Wachstum sichern."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften begrüßen geregelte Zuwanderung, fordern aber gleiche Löhne und Schutz vor Ausbeutung."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Kommunen warnen, dass Wohnraum, Kitas, Sprachkurse und Ausländerbehörden schon heute überlastet sind."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sehen Zuwanderung als Antwort auf den demografischen Wandel, betonen aber, dass Integration in Arbeit entscheidend ist."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16185,7 +16920,23 @@
     "bund"
    ],
    "titel": "Familienstärkungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Familienverbände begrüßen höheres Kindergeld und steuerliche Entlastung als Anerkennung der Erziehungsleistung und mehr finanzielle Stabilität für Familien."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen warnen, dass Eheförderung Anreize gegen die Erwerbstätigkeit von Zweitverdienern setzen kann und steuerliche Vorteile vor allem höheren Einkommen nützen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler verweisen auf den Schutz von Ehe und Familie, mahnen aber Gleichbehandlung verschiedener Familienformen an."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16259,7 +17010,28 @@
     "eu"
    ],
    "titel": "Gesetz zur Ausführung der EU-Krypto-Märkte-Verordnung",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "oekonomie",
+     "text": "Finanzmarktexperten erwarten mehr Anlegerschutz und Vertrauen, wenn Krypto-Anbieter nach einheitlichen EU-Regeln lizenziert und beaufsichtigt werden."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitgeber",
+     "text": "Die Finanzbranche begrüßt Rechtssicherheit, warnt aber vor Auflagen, die kleine Anbieter und Start-ups überfordern."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "sicherheit",
+     "text": "Ermittlungsbehörden sehen bessere Chancen, Geldwäsche und Terrorfinanzierung über Kryptowerte aufzudecken."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Datenschutzorganisationen kritisieren umfassende Meldepflichten, die Finanztransaktionen weitgehend nachverfolgbar machen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16346,7 +17118,28 @@
     "eu"
    ],
    "titel": "KI-Forschungsoffensive",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Hochschulen und Forschungsinstitute erwarten, im internationalen Wettbewerb um KI-Talente und Spitzenforschung aufzuholen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände hoffen auf schnelleren Wissenstransfer in Unternehmen und neue Geschäftsmodelle."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Bürgerrechtsorganisationen kritisieren, dass Forschungsgeld ohne Vorgaben zu Transparenz, Ethik und Grundrechtsschutz vergeben wird."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen begrüßen Investitionen in Zukunftstechnologien, bezweifeln aber, dass neue Zentren ohne Rechenkapazität und Fachkräfte schnell wirken."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16419,7 +17212,28 @@
     "land"
    ],
    "titel": "Gemeindeordnungs-Reform",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Kommunale Spitzenverbände erwarten mehr Gestaltungsspielraum vor Ort und schnellere Entscheidungen, wenn Genehmigungs- und Berichtspflichten wegfallen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände hoffen auf zügigere Verfahren bei Gewerbeansiedlungen und weniger Bürokratie im Kontakt mit Rathäusern."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler verweisen darauf, dass Kommunalrecht Ländersache ist; der Bund kann nur Rahmen setzen, sonst drohen Kompetenzkonflikte."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Transparenzinitiativen befürchten, dass beim Bürokratieabbau auch Beteiligungsrechte, Auslegungsfristen und Kontrollen gegen Vetternwirtschaft geschwächt werden."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16491,7 +17305,28 @@
     "land"
    ],
    "titel": "Krankenhaus-Notlagenprogramm-Gesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "gesundheit",
+     "text": "Kliniken und Pflegeverbände sehen eine dringend nötige Atempause für überlastete Stationen und hoffen, Schließungen aus reiner Personalnot zu verhindern."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften begrüßen schnelle Entlastung für Beschäftigte, mahnen aber, dass ohne bessere Arbeitsbedingungen Fachkräfte weiter abwandern."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Gesundheitsökonomen warnen, Notprogramme hielten auch ineffiziente Strukturen künstlich am Leben und verzögerten die eigentlich nötige Reform."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder und Kreise begrüßen das Geld, fürchten aber, nach Auslaufen des Programms allein auf den Kosten defizitärer Häuser sitzen zu bleiben."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16563,7 +17398,28 @@
     "land"
    ],
    "titel": "Präventions- und Gesundheitsförderungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "gesundheit",
+     "text": "Ärzteverbände und Krankenkassen erwarten, dass frühe Vorsorge langfristig schwere Erkrankungen und teure Behandlungen vermeidet."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Kommunen sehen Chancen, Gesundheitsangebote in Schulen, Kitas und Quartieren dorthin zu bringen, wo sie bisher kaum ankommen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten Prävention für sinnvoll, betonen aber, dass Wirkungen oft erst nach vielen Jahren messbar sind und Programme evaluiert werden müssen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Kritiker aus dem Bürgerrechtsspektrum warnen vor staatlicher Bevormundung und vor Druck, sensible Gesundheitsdaten für Früherkennung preiszugeben."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16636,7 +17492,28 @@
     "bund"
    ],
    "titel": "GKV-Beitragsstabilisierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände begrüßen den Deckel, weil er Versicherte mit kleinen Einkommen vor immer weiter steigenden Abzügen schützt."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände lehnen den zusätzlichen Arbeitgeberausgleich ab, weil er Lohnnebenkosten erhöht und Arbeitsplätze in Deutschland verteuert."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Finanzwissenschaftler kritisieren, dass eine Obergrenze die Kostendynamik nicht bremst, sondern nur Lasten in den Bundeshaushalt verschiebt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "gesundheit",
+     "text": "Krankenkassen schätzen die Planungssicherheit, fordern aber zugleich Strukturreformen, damit die Ausgaben nicht dauerhaft schneller wachsen als die Einnahmen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16708,7 +17585,28 @@
     "land"
    ],
    "titel": "Grenzkontroll-Infrastrukturgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "sicherheit",
+     "text": "Polizeigewerkschaften erwarten mehr Personal und Technik, um grenzüberschreitende Kriminalität und Schleusungen wirksamer zu bekämpfen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände befürchten Staus, Lieferverzögerungen und Probleme für Pendler, wenn Kontrollen den freien Verkehr im Binnenmarkt bremsen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Grenzregionen wünschen sich mehr Sicherheit, sorgen sich aber um den Alltag mit Pendlern, Kundschaft und Partnergemeinden im Nachbarland."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Menschenrechtsorganisationen warnen vor anlasslosen Kontrollen nach äußerem Erscheinungsbild und vor Zurückweisungen ohne faire Prüfung von Schutzgesuchen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16795,7 +17693,28 @@
     "bund"
    ],
    "titel": "Grundeinkommens-Modellprojekt",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Teile der Sozialverbände sehen im Modellversuch die Chance zu prüfen, ob ein Grundeinkommen Existenzangst mindert und Weiterbildung erleichtert."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Sozialforscher begrüßen belastbare Daten aus einem echten Feldversuch statt reiner Modellrechnungen, sofern Auswahl und Auswertung sauber geregelt sind."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen bezweifeln, dass ein zeitlich begrenzter Versuch etwas über Arbeitsanreize und Finanzierbarkeit eines dauerhaften Systems aussagt."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände halten ein bedingungsloses Grundeinkommen für unbezahlbar und fürchten, es schwäche das Prinzip, dass sich Arbeit lohnen muss."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16866,7 +17785,28 @@
     "bund"
    ],
    "titel": "Grundrechtsstärkungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "buergerrechte",
+     "text": "Datenschutzorganisationen erwarten besseren Schutz vor Überwachung und mehr Kontrolle der Bürger über ihre eigenen Daten."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler begrüßen klare gesetzliche Regeln für digitale Grundrechte, weil bisher vieles erst nachträglich von Gerichten geklärt wird."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "sicherheit",
+     "text": "Sicherheitsbehörden warnen, strengere Datenschutzregeln könnten Ermittlungen bei Terrorismus und Kindesmissbrauch im Netz erschweren."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitgeber",
+     "text": "Digitalwirtschaft schätzt Rechtssicherheit, befürchtet aber zusätzliche Dokumentationspflichten und Nachteile gegenüber Anbietern aus dem Ausland."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -16940,7 +17880,28 @@
     "land"
    ],
    "titel": "Hochschulfinanzierungsgesetz Fläche und Qualität",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Hochschulverbände begrüßen verlässliche Grundmittel, weil sie unbefristete Stellen und bessere Betreuung in der Lehre ermöglichen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Länder und Hochschulstandorte abseits der Metropolen hoffen, als Bildungs- und Innovationsorte gestärkt zu werden."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Bildungsökonomen sehen Nutzen breiter Finanzierung, mahnen aber Qualitätsziele an, damit Geld nicht ohne messbare Verbesserung verteilt wird."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Staatsrechtler warnen, dauerhafte Bundesgelder für Hochschulen verwischten die Länderzuständigkeit und schafften neue Abhängigkeiten vom Bund."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17012,7 +17973,28 @@
     "land"
    ],
    "titel": "Hochschulrahmengesetz neu",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Hochschulleitungen begrüßen mehr Autonomie bei Organisation, Berufungen und Studienangeboten, weil sie schneller auf neue Anforderungen reagieren können."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder begrüßen mehr eigene Gestaltung, fürchten aber, dass ohne zusätzliches Geld nur Verantwortung, nicht aber Mittel übertragen werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften im Bildungsbereich befürchten, dass mehr Autonomie zu mehr befristeten Verträgen und ungleichen Studienbedingungen zwischen Ländern führt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler erinnern daran, dass der Bund im Hochschulwesen nur begrenzte Kompetenzen hat und ein neues Rahmengesetz eng gefasst sein muss."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17087,7 +18069,28 @@
     "eu"
    ],
    "titel": "Hochschulexzellenzinitiative II",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Forschungsorganisationen erwarten mehr internationale Sichtbarkeit und freien Zugang zu Ergebnissen, die mit öffentlichem Geld entstanden sind."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Technologieunternehmen hoffen auf mehr Spitzenforschung im Inland, die in Ausgründungen und neue Produkte mündet."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften kritisieren, Exzellenzförderung verstärke die Kluft zwischen wenigen Spitzenstandorten und unterfinanzierten Hochschulen in der Breite."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Innovationsforscher sehen Chancen, warnen aber vor Publikationsgebühren, die mit einer Open-Access-Pflicht auf Hochschulen zukommen, und vor kurzfristigen Projektlogiken."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17162,7 +18165,28 @@
     "eu"
    ],
    "titel": "Industrieklimaschutzverträge-Gesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände sehen eine Chance, die besonders emissionsstarke Grundstoffindustrie auf einen klimaneutralen Pfad zu bringen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften erwarten, dass Industriearbeitsplätze in Stahl und Chemie gesichert werden, statt ins Ausland abzuwandern."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen warnen vor teuren Dauersubventionen für einzelne Branchen und plädieren eher für einen verlässlichen CO2-Preis als Leitinstrument."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitgeber",
+     "text": "Industrieverbände begrüßen die Planungssicherheit, kritisieren aber aufwendige Antragsverfahren und hohe Energiepreise als eigentliches Hindernis."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17235,7 +18259,28 @@
     "bund"
    ],
    "titel": "Insolvenzrechtsmodernisierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten, dass sanierungsfähige Unternehmen schneller gerettet werden und weniger Werte in langen Verfahren verloren gehen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften begrüßen, dass Beschäftigte früher beteiligt werden und ihre Ansprüche in der Restrukturierung besser geschützt sind."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Insolvenzrechtler loben klarere Abläufe, sehen aber neue Konflikte zwischen Arbeitnehmerrechten und den Interessen der Gläubiger."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen warnen, zu großzügige Sanierungswege könnten nicht überlebensfähige Firmen künstlich erhalten und Kreditgeber vorsichtiger machen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17307,7 +18352,28 @@
     "land"
    ],
    "titel": "Katastrophenschutz-Modernisierung",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "sicherheit",
+     "text": "Feuerwehren und Hilfsorganisationen erwarten schnellere Warnungen und eine bessere Abstimmung zwischen Bund, Ländern und Einsatzkräften."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Kommunen begrüßen bessere Ausstattung, fürchten aber neue Pflichten für Notfallplanung und Reservehaltung ohne ausreichende Finanzierung."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Staatsrechtler warnen vor einer schleichenden Zentralisierung, weil Katastrophenschutz verfassungsrechtlich vor allem Aufgabe der Länder ist."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten Vorsorge für günstiger als spätere Schäden, mahnen aber, dass Reserven dauerhaft gepflegt und nicht nur einmal angeschafft werden."
+    }
+   ],
    "zustimmungspflichtig": false
   },
   {
@@ -17380,7 +18446,28 @@
     "kommunen"
    ],
    "titel": "Krankenhausstrukturreform",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "oekonomie",
+     "text": "Gesundheitsökonomen erwarten bessere Qualität, wenn komplexe Eingriffe in spezialisierten Zentren statt in vielen kleinen Häusern stattfinden."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "gesundheit",
+     "text": "Krankenkassen begrüßen klare Strukturen, Klinikverbände warnen dagegen vor Insolvenzen während der langen Umstellungsphase."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Landkreise befürchten längere Anfahrtswege und den Verlust ihres Krankenhauses als wichtigen Arbeitgeber und Teil der Daseinsvorsorge."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften hoffen auf bessere Arbeitsbedingungen in größeren Häusern, fordern aber Sicherheit für Beschäftigte an Standorten, die schließen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17490,7 +18577,28 @@
     "eu"
    ],
    "titel": "KI-Förder- und Regulierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten Investitionen und Gründungen in einer Schlüsseltechnologie, bei der Deutschland bisher hinterherhinkt."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Forschungseinrichtungen begrüßen zusätzliche Mittel für Rechenkapazität und Nachwuchs, um Fachkräfte im Land zu halten."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Bürgerrechtsorganisationen befürchten, dass die Förderung Vorrang erhält und die Regeln für Hochrisiko-Anwendungen zu schwach ausfallen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften sehen Chancen für Entlastung, fordern aber Mitbestimmung beim KI-Einsatz und Weiterbildung für Beschäftigte, deren Tätigkeiten sich ändern."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17564,7 +18672,28 @@
     "eu"
    ],
    "titel": "KI-Governance-Gesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "buergerrechte",
+     "text": "Datenschutz- und Bürgerrechtsgruppen erwarten mehr Nachvollziehbarkeit, wenn Behörden KI für Entscheidungen über Menschen einsetzen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "sicherheit",
+     "text": "Sicherheitsbehörden begrüßen Schutzstandards für kritische Infrastruktur, warnen aber vor Auflagen, die den Einsatz moderner Analysewerkzeuge bremsen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Digitalverbände kritisieren zusätzliche nationale Pflichten neben EU-Regeln als doppelte Bürokratie, die Anbieter und Verwaltung ausbremst."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "recht",
+     "text": "Verwaltungsrechtler sehen in klaren Regeln eine Voraussetzung dafür, dass automatisierte Behördenentscheidungen rechtsstaatlich überprüfbar bleiben."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17636,7 +18765,28 @@
     "kommunen"
    ],
    "titel": "Kita-Ausbaugesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände und Gewerkschaften erwarten bessere Vereinbarkeit von Familie und Beruf, besonders für Alleinerziehende und Mütter."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände sehen mehr Betreuungsplätze als Mittel gegen Fachkräftemangel, weil Eltern leichter in Vollzeit arbeiten können."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Kommunen warnen, dass Bau und Betrieb ihnen dauerhaft hohe Kosten aufbürden und es schlicht an Erzieherinnen und Erziehern fehlt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "wissenschaft",
+     "text": "Bildungsforscher betonen, dass frühkindliche Bildung nur wirkt, wenn neben der Zahl der Plätze auch Qualität und Betreuungsschlüssel stimmen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17746,7 +18896,28 @@
     "eu"
    ],
    "titel": "Klimaschutzsofortprogramm",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Klimaverbände sehen einen überfälligen Schritt, um Emissionen rasch zu senken und spätere, noch teurere Klimaschäden zu begrenzen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten CO2-Preise für effizient, betonen aber, dass ein sozialer Ausgleich nötig ist, damit die Akzeptanz nicht kippt."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Industrieverbände warnen vor steigenden Energiekosten, die Produktion ins Ausland verlagern und dem Klima unterm Strich wenig nützen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände befürchten, dass höhere Preise für Heizen und Mobilität Haushalte mit geringem Einkommen und Pendler auf dem Land am stärksten treffen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17817,7 +18988,28 @@
     "bund"
    ],
    "titel": "Körperschaftsteuer-Senkungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten mehr Investitionen und einen attraktiveren Standort, weil die Steuerlast im internationalen Vergleich sinkt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sind uneins: Einige erwarten Wachstumsimpulse, andere bezweifeln, dass Gewinne tatsächlich investiert statt ausgeschüttet werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften kritisieren eine Entlastung vor allem für Kapitalgesellschaften und befürchten, dass anschließend bei Sozialem und Bildung gespart wird."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen befürchten Steuerausfälle, weil sie an der Körperschaftsteuer beteiligt sind und ohnehin knappe Haushalte haben."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17891,7 +19083,28 @@
     "land"
    ],
    "titel": "Kreislaufwirtschafts- und Verpackungsgesetz II",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände erwarten weniger Müll und Rohstoffverbrauch, wenn Hersteller für Recyclingfähigkeit und Rücknahme ihrer Verpackungen verantwortlich sind."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Kommunale Entsorger hoffen auf sauberere Stoffströme und eine Entlastung bei den Kosten für Sammlung und Sortierung."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Handel und Verpackungsindustrie warnen vor hohen Kosten, komplizierten Meldepflichten und Nachteilen besonders für kleinere Betriebe."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen begrüßen Anreize für Recycling, mahnen aber, dass Quoten nur wirken, wenn es Absatzmärkte für Rezyklate und wirksame Kontrollen gibt."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -17963,7 +19176,28 @@
     "land"
    ],
    "titel": "Polizeigesetz-Harmonisierung",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "sicherheit",
+     "text": "Polizeiverbände erwarten einheitlichere Befugnisse und eine einfachere Zusammenarbeit über Ländergrenzen hinweg."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Bürgerrechtsorganisationen befürchten, dass bei der Angleichung jeweils die weitestgehenden Eingriffsbefugnisse zum Standard werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Mehrere Länder lehnen einen Bundesrahmen ab, weil die Polizei ein Kernbereich ihrer Eigenstaatlichkeit ist."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler sehen enge Grenzen für Bundesvorgaben im Polizeirecht und erwarten, dass Gerichte jede neue Befugnis genau prüfen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -18035,7 +19269,28 @@
     "land"
    ],
    "titel": "Länderfinanzausgleich-Reform",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Geberländer hoffen auf geringere Abgaben, Nehmerländer fürchten Einbußen; die Bewertung hängt stark von der eigenen Finanzlage ab."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "oekonomie",
+     "text": "Finanzwissenschaftler begrüßen stärkere Anreize für Länder, die eigene Wirtschaftskraft zu steigern, statt sich auf Ausgleichszahlungen zu verlassen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Staatsrechtler erinnern an das Gebot gleichwertiger Lebensverhältnisse und warnen, dass ein zu schwacher Ausgleich finanzschwache Regionen abhängt."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände befürchten, dass in ärmeren Ländern dann bei Schulen, Kitas und sozialer Infrastruktur gespart wird."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -18106,7 +19361,28 @@
     "land"
    ],
    "titel": "Länderkompetenz-Stärkungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Länder begrüßen mehr eigene Zuständigkeiten, weil Entscheidungen näher an regionalen Bedürfnissen getroffen werden können."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände warnen vor einem Flickenteppich unterschiedlicher Regeln, der bundesweit tätige Unternehmen teuer zu stehen kommt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler sehen im Föderalismus ein Gegengewicht zur Bundesmacht, mahnen aber, dass Aufgaben nur mit passender Finanzausstattung übertragen werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen befürchten bei Digital- und Infrastrukturthemen Doppelstrukturen und Inkompatibilitäten, die gemeinsame Lösungen verzögern."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -18178,7 +19454,28 @@
     "eu"
    ],
    "titel": "Lieferkettensorgfaltspflichtgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften und Menschenrechtsgruppen erwarten, dass Unternehmen Kinderarbeit und Ausbeutung bei Zulieferern nicht länger ignorieren können."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände begrüßen, dass auch Umweltschäden entlang der Lieferkette in die Verantwortung der Unternehmen fallen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände kritisieren hohen Prüf- und Dokumentationsaufwand, der auch kleinere Zulieferer trifft und Firmen zum Rückzug aus schwierigen Ländern bewegen könnte."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Entwicklungsökonomen sehen Schutzwirkung, warnen aber, dass ein Rückzug von Unternehmen den Menschen vor Ort eher schaden als nützen kann."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -18265,7 +19562,28 @@
     "land"
    ],
    "titel": "Mietrecht-Reformgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Mieterverbände und Sozialverbände erwarten, dass Mieten in angespannten Städten bezahlbar bleiben und Verdrängung gebremst wird."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen warnen, ein Mietendeckel senke Anreize für Neubau und Modernisierung und verknappe so langfristig das Angebot."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wohnungswirtschaft und Eigentümerverbände befürchten Investitionsstopps und einen Rückzug privater Vermieter vom Markt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler verweisen auf den Schutz des Eigentums und fragen, ob ein bundesweiter Deckel auch in entspannten Märkten verhältnismäßig ist."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -18339,7 +19657,28 @@
     "land"
    ],
    "titel": "Mietrechtsreform",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Mieterverbände begrüßen besseren Kündigungsschutz, weil Mieter seltener aus ihrem Wohnumfeld verdrängt werden."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Städte mit Wohnungsmangel hoffen auf stabilere Nachbarschaften und weniger Druck auf ihre Sozialbudgets für Wohnkosten."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Vermieterverbände warnen, strengere Regeln machten Vermietung unattraktiv und verringerten das Angebot an Mietwohnungen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen kritisieren, dass Regulierung Symptome lindert, aber das Grundproblem fehlender Wohnungen nicht löst und den Neubau sogar bremsen kann."
+    }
+   ],
    "zustimmungspflichtig": false
   },
   {
@@ -18426,7 +19765,28 @@
     "eu"
    ],
    "titel": "Migrationssteuerungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "sicherheit",
+     "text": "Sicherheitsbehörden erwarten schnellere Verfahren und eine konsequentere Durchsetzung von Ausreisepflichten."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Viele Kommunen hoffen auf Entlastung bei Unterbringung, Schulplätzen und Integrationsangeboten, die vielerorts an Grenzen stoßen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Menschenrechtsorganisationen warnen vor verkürztem Rechtsschutz und Abschiebungen in Länder, in denen Verfolgung droht."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände befürchten, dass strengere Regeln abschreckend wirken und dringend benötigte Fachkräfte ausbleiben."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -18542,17 +19902,22 @@
     {
      "haltung": "positiv",
      "stimme": "arbeitnehmer",
-     "text": "Gewerkschaften und Sozialverbände erwarten höhere Kaufkraft im Niedriglohnbereich und weniger Menschen, die trotz Vollzeitarbeit aufstocken müssen."
+     "text": "Gewerkschaften erwarten mehr Kaufkraft und weniger Abhängigkeit von Sozialleistungen für Beschäftigte im Niedriglohnbereich."
     },
     {
      "haltung": "kritisch",
      "stimme": "arbeitgeber",
-     "text": "Arbeitgeberverbände befürchten, dass kleine Betriebe die Mehrkosten nicht tragen können und einfache Jobs wegfallen oder in Schwarzarbeit abwandern."
+     "text": "Arbeitgeberverbände warnen vor Jobverlusten in lohnintensiven Branchen und kritisieren, dass die Politik die Mindestlohnkommission übergeht."
     },
     {
      "haltung": "gemischt",
      "stimme": "oekonomie",
-     "text": "Wirtschaftsforscher sehen die Folgen abhängig von der Höhe: Moderate Anhebungen kosten kaum Jobs, große Sprünge können regional Beschäftigung dämpfen."
+     "text": "Ökonomen fanden nach Einführung des Mindestlohns geringere Jobverluste als vielfach befürchtet, halten aber einen starken Sprung in strukturschwachen Regionen für riskant."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Kommunen hoffen auf geringere Sozialausgaben, fürchten aber höhere Kosten bei eigenen Dienstleistungen und Aufträgen."
     }
    ],
    "zustimmungspflichtig": null
@@ -18627,7 +19992,28 @@
     "bund"
    ],
    "titel": "Mittelstand-Beschaffermacht-Gesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Mittelstandsverbände erwarten fairere Zahlungsziele und mehr Schutz für Zulieferer gegenüber marktmächtigen Großabnehmern."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften hoffen, dass stabilere Zulieferer weniger Druck auf Löhne und Arbeitsplätze weitergeben müssen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Wettbewerbsökonomen warnen, Eingriffe in die Vertragsfreiheit könnten Lieferbeziehungen verteuern und Abnehmer zu ausländischen Anbietern treiben."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Juristen sehen Abgrenzungsfragen: Was eine unfaire Klausel ist, müssten am Ende oft Gerichte im Einzelfall klären."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -18698,7 +20084,28 @@
     "bund"
    ],
    "titel": "Mehrwertsteuer-Erhöhungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Finanzwissenschaftler halten die Mehrwertsteuer für eine ergiebige und vergleichsweise wachstumsschonende Einnahmequelle, sehen aber Folgen für den Konsum."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen begrüßen höhere Einnahmen, weil sie an der Umsatzsteuer beteiligt sind und damit Aufgaben finanzieren können."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände kritisieren, dass Verbrauchsteuern Haushalte mit geringem Einkommen relativ am stärksten belasten."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Handel und Gastgewerbe befürchten Kaufzurückhaltung und sinkende Umsätze, wenn Preise für Verbraucher steigen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -18770,7 +20177,28 @@
     "kommunen"
    ],
    "titel": "Nahverkehr-Ausbauprogramm",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände erwarten, dass ein besseres Angebot mehr Menschen vom Auto auf Bus und Bahn bringt und Emissionen senkt."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Kommunen begrüßen Bundesmittel für Strecken und Fahrzeuge, die sie aus eigener Kraft kaum finanzieren könnten."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Verkehrsökonomen warnen, dass Investitionsförderung allein nicht reicht, wenn die laufenden Betriebskosten später bei den Kommunen hängen bleiben."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften begrüßen den Ausbau, verweisen aber auf fehlende Fahrerinnen und Fahrer und fordern bessere Arbeitsbedingungen im Nahverkehr."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -18857,7 +20285,28 @@
     "eu"
    ],
    "titel": "Renaturierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Naturschutzverbände erwarten mehr Artenvielfalt sowie Moore und Auen, die CO2 binden und vor Hochwasser schützen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände befürchten den Verlust von Nutzflächen und Einschränkungen für Betriebe, besonders bei der Wiedervernässung von Mooren."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Kommunen sehen Vorteile für Hochwasserschutz und Tourismus, fürchten aber Konflikte mit Bauvorhaben und Flächenplanung."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Ökologen betonen, dass intakte Ökosysteme langfristig Leistungen wie sauberes Wasser und fruchtbare Böden sichern, die sich schwer ersetzen lassen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -18932,7 +20381,28 @@
     "kommunen"
    ],
    "titel": "ÖPNV-Finanzsicherungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Länder und Verkehrsverbünde begrüßen die Planungssicherheit, weil Angebote nicht mehr jedes Jahr wegen Finanzlücken auf dem Prüfstand stehen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände sehen eine Voraussetzung dafür, dass Bus und Bahn zuverlässig bleiben und als Alternative zum Auto taugen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Haushaltsexperten warnen vor dauerhaften Bundeszuschüssen ohne Effizienzvorgaben, die den Kostendruck bei Verkehrsbetrieben mindern."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Staatsrechtler weisen darauf hin, dass der Nahverkehr Länderaufgabe ist und dauerhafte Bundesmittel die Verantwortlichkeiten verwischen können."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19007,7 +20477,28 @@
     "eu"
    ],
    "titel": "Offshore-Wind-Genehmigungspaket",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "gemischt",
+     "stimme": "umwelt",
+     "text": "Klimaverbände begrüßen den schnelleren Ausbau, Naturschutzverbände warnen jedoch vor Folgen für Meeressäuger, Seevögel und Schutzgebiete."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Energie- und Industrieverbände erwarten mehr klimaneutralen Strom und Aufträge für Häfen, Werften und Zulieferer."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Energieökonomen halten Offshore-Wind für wichtig, warnen aber vor hohen Netzanbindungskosten, die am Ende über Strompreise bezahlt werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Beteiligungsinitiativen kritisieren verkürzte Fristen, weil Einwände von Anwohnern, Fischerei und Verbänden weniger Gehör finden."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19081,7 +20572,28 @@
     "eu"
    ],
    "titel": "Pandemieschutzgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "gesundheit",
+     "text": "Ärzte- und Klinikverbände erwarten, dass Reserven und klare Abläufe künftige Krisen weniger chaotisch und weniger tödlich machen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Bürgerrechtsorganisationen befürchten, dass Krisenprotokolle weitreichende Grundrechtseingriffe zu leicht und ohne ausreichende Parlamentskontrolle ermöglichen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Gesundheitsämter begrüßen bessere Vorbereitung, fordern aber dauerhaft mehr Personal statt nur Konzepte für den Ernstfall."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten Vorsorge für günstiger als ungebremste Krisen, warnen aber vor Kosten verfallender Impfstoffreserven ohne kluge Beschaffungsverträge."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19152,7 +20664,28 @@
     "bund"
    ],
    "titel": "Parlamentsbeteiligungsgesetz Auslandseinsätze",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler begrüßen klare Verfahren, weil die Bundeswehr als Parlamentsarmee nur mit Zustimmung des Bundestages eingesetzt werden soll."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "buergerrechte",
+     "text": "Friedens- und Bürgerrechtsgruppen erwarten mehr Transparenz und eine regelmäßigere Überprüfung laufender Einsätze."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "sicherheit",
+     "text": "Sicherheitspolitische Fachleute warnen, aufwendigere Verfahren könnten Deutschland bei schnellen Bündniseinsätzen handlungsunfähig machen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "wissenschaft",
+     "text": "Politikwissenschaftler sehen einen Gewinn an demokratischer Kontrolle, verweisen aber auf das Spannungsfeld mit Geheimhaltung und Verlässlichkeit gegenüber Partnern."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19226,7 +20759,28 @@
     "land"
    ],
    "titel": "Pflegepersonalstärkungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften erwarten durch Tarifbindung und Mindestbesetzung bessere Arbeitsbedingungen, die Pflegekräfte im Beruf halten."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "gesundheit",
+     "text": "Pflegeverbände sehen eine Chance, die Versorgungsqualität zu sichern und Überlastung als Hauptgrund für Berufsausstiege zu verringern."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Private Heimbetreiber warnen, Pflichtquoten ohne verfügbares Personal führten zu Aufnahmestopps und höheren Eigenanteilen für Pflegebedürftige."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Gesundheitsökonomen halten bessere Bezahlung für nötig, mahnen aber eine klare Finanzierung an, damit Kosten nicht allein bei Versicherten und Familien landen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19298,7 +20852,28 @@
     "land"
    ],
    "titel": "Pflegepersonal-Mindestbesetzungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "gesundheit",
+     "text": "Pflegeverbände erwarten mehr Patientensicherheit, weil verbindliche Untergrenzen gefährliche Unterbesetzung verhindern."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften begrüßen die Untergrenzen, kritisieren aber, dass sie nur in ausgewählten Bereichen gelten und Übergangsfristen lang sind."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Träger kleiner Kliniken, oft kommunal, fürchten Bettensperrungen und Schließungen, wenn sie die Vorgaben mangels Personal nicht erfüllen können."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen warnen, starre Quoten könnten Personal aus nicht erfassten Bereichen abziehen und dort neue Lücken reißen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19411,7 +20986,28 @@
     "kommunen"
    ],
    "titel": "Pflegereformgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände erwarten, dass Pflegebedürftige und ihre Familien finanziell entlastet werden und Pflege nicht in die Armut führt."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "gesundheit",
+     "text": "Pflegeverbände begrüßen höhere Qualitätsstandards und mehr Personal als Grundlage für menschenwürdige Pflege im Heim."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände warnen vor steigenden Pflegebeiträgen, die Lohnnebenkosten erhöhen und jüngere Generationen belasten."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sehen den Bedarf, verweisen aber auf die alternde Gesellschaft und fordern eine Finanzierung, die auch langfristig trägt."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19483,7 +21079,28 @@
     "eu"
    ],
    "titel": "Digitale Plattformsteuer",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften sehen darin einen Beitrag zur Steuergerechtigkeit: Digitalkonzerne, die hier hohe Umsätze machen, sollen sich angemessen an öffentlichen Aufgaben beteiligen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände befürchten, dass die Steuer über höhere Preise an Händler und Kundschaft weitergegeben wird und Handelskonflikte mit wichtigen Partnerländern auslöst."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten eine internationale Lösung für wirksamer; ein nationaler Alleingang könne Lücken schließen, aber auch Ausweichverhalten und Doppelbesteuerung erzeugen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Steuerrechtler verweisen auf offene Fragen zur Vereinbarkeit mit EU-Recht und Doppelbesteuerungsabkommen, die eine solche Steuer langfristig angreifbar machen könnten."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19569,7 +21186,28 @@
     "bund"
    ],
    "titel": "Polizeiausstattungs- und Personalgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "sicherheit",
+     "text": "Polizeigewerkschaften erwarten spürbare Entlastung bei Überstunden und eine bessere Präsenz, etwa an Bahnhöfen und Grenzen, sowie zeitgemäße Technik."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Finanzexperten weisen darauf hin, dass zusätzliche Stellen dauerhafte Personal- und Pensionskosten verursachen, die künftige Haushalte binden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Bürgerrechtsorganisationen bezweifeln, dass mehr Personal allein mehr Sicherheit schafft, und fordern zugleich unabhängige Kontrolle und mehr Prävention."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder begrüßen die Unterstützung, fürchten aber, dass die Bundespolizei auf einem knappen Bewerbermarkt Nachwuchs von den Landespolizeien abwirbt."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19656,7 +21294,28 @@
     "bund"
    ],
    "titel": "Infrastruktur-Privatisierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten, dass privates Kapital den Investitionsstau schneller auflöst und Effizienz sowie Innovation in Betrieb und Bau bringt."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften warnen vor Renditedruck auf Kosten von Beschäftigten, Wartung und Versorgungssicherheit; einmal verkaufte Infrastruktur sei kaum zurückzuholen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen betonen, dass Privatisierung nur bei klugen Verträgen und starker Regulierung wirkt; schlecht gestaltete Partnerschaften können langfristig teurer werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Kommunen befürchten, dass unrentable Strecken und Netze in ländlichen Räumen vernachlässigt werden und sie öffentliche Steuerungsmöglichkeiten verlieren."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19727,7 +21386,28 @@
     "bund"
    ],
    "titel": "Rentenstabilisierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sehen in einem höheren Rentenalter eine Antwort auf die steigende Lebenserwartung, die Beiträge und Bundeszuschüsse langfristig stabilisiert."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften und Sozialverbände warnen, dass viele Menschen in körperlich harten Berufen nicht bis 68 arbeiten können und so faktisch Rentenkürzungen erleiden."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände begrüßen, dass Lohnnebenkosten berechenbar bleiben und erfahrene Fachkräfte länger im Erwerbsleben gehalten werden."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "gesundheit",
+     "text": "Gesundheitsverbände mahnen, dass längeres Arbeiten nur mit mehr Prävention, Rehabilitation und altersgerechten Arbeitsplätzen gelingt."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19800,7 +21480,28 @@
     "bund"
    ],
    "titel": "Generationengerechte Rentenreform",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sehen in Kapitalkomponente und Demografiefaktor einen Weg, die Lasten zwischen Generationen fairer zu verteilen und das System robuster zu machen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften befürchten, dass ein Demografiefaktor das Rentenniveau dauerhaft senkt und das Kapitalmarktrisiko auf die Versicherten verlagert wird."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände begrüßen den Beitragsdeckel, weil er Arbeitskosten planbar macht und die Wettbewerbsfähigkeit schützt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "wissenschaft",
+     "text": "Sozialforscher halten den Ansatz für zukunftsweisend, betonen aber, dass Erfolg von Anlagestrategie, Verwaltungskosten und dem Schutz Geringverdienender abhängt."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19872,7 +21573,28 @@
     "eu"
    ],
    "titel": "Schengen-Grenzmanagement-Modernisierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "sicherheit",
+     "text": "Sicherheitsbehörden erwarten, dass schneller Datenaustausch und gemeinsame Streifen grenzüberschreitende Kriminalität wirksamer bekämpfen als nationale Einzelmaßnahmen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Datenschützer warnen vor großen vernetzten Datenbanken, deren Zweck sich schleichend erweitern kann, und fordern strenge Löschfristen und Kontrolle."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände begrüßen, dass offene Binnengrenzen ohne stationäre Kontrollen Lieferketten und Pendelverkehr schützen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Grenznahe Länder befürchten, dass sie ohne eigene Kontrollmöglichkeiten stärker von der Abstimmung mit EU-Partnern abhängen, wenn es zu Krisen kommt."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -19946,7 +21668,28 @@
     "land"
    ],
    "titel": "Schienennetz-Modernisierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände sehen in einer modernen Schiene den Schlüssel, um Verkehr von Straße und Luft zu verlagern und Klimaziele im Verkehr zu erreichen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Die Wirtschaft erwartet zuverlässigere Güterverkehre und Pendelverbindungen, wenn marode Brücken und Stellwerke endlich erneuert werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Haushaltsexperten warnen, dass Großprogramme oft an Planungskapazitäten scheitern und hohe Summen ohne Strukturreform des Bahnbetriebs verpuffen können."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen begrüßen die Mittel, fürchten aber jahrelange Baustellen und Streckensperrungen sowie eine Bevorzugung der großen Hauptstrecken."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20017,7 +21760,28 @@
     "bund"
    ],
    "titel": "Reform der Schuldenbremse",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sind gespalten: Mehr Spielraum kann Investitionen in Infrastruktur ermöglichen, birgt aber das Risiko, dass auch laufende Ausgaben auf Kredit finanziert werden."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen erhoffen sich Investitionsmittel für Schulen, Straßen und Klimaanpassung, die sie aus eigenen Haushalten kaum stemmen können."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände warnen, dass steigende Zinslasten künftige Haushalte einengen und Druck auf Steuererhöhungen entsteht; Haushaltsdisziplin schaffe Vertrauen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler weisen darauf hin, dass eine Lockerung klare Regeln braucht, sonst drohen Klagen und Konflikte um die Generationengerechtigkeit."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20104,7 +21868,28 @@
     "land"
    ],
    "titel": "Bildungsfreiheitsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Bildungsverbände erwarten, dass kostenfreie Bildung und Nachhilfe die Chancengleichheit stärken und Talente unabhängig vom Elternhaus fördern."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände begrüßen, dass gerade Familien mit geringem Einkommen entlastet werden und Bildungsarmut früh entgegengewirkt wird."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen kritisieren, dass die Abschaffung von Studiengebühren oft Akademikerkinder begünstigt und Mittel fehlen, die gezielter in frühe Bildung fließen könnten."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder begrüßen das Ziel, fordern aber eine dauerhafte Finanzierung durch den Bund, da Bildung ihre Kernzuständigkeit ist und Folgekosten bei ihnen landen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20218,22 +22003,22 @@
     {
      "haltung": "positiv",
      "stimme": "sicherheit",
-     "text": "Polizei und Sicherheitsbehörden erwarten, Straftaten schneller aufklären zu können, weil Daten zwischen Behörden leichter ausgetauscht werden."
+     "text": "Sicherheitsbehörden erwarten, dass erweiterte Befugnisse und besserer Datenaustausch helfen, Gefahren früher zu erkennen und Täter schneller zu ermitteln."
     },
     {
      "haltung": "kritisch",
      "stimme": "buergerrechte",
-     "text": "Bürgerrechts- und Datenschutzorganisationen warnen vor mehr Überwachung Unverdächtiger und davor, dass einmal geschaffene Befugnisse selten zurückgenommen werden."
+     "text": "Bürgerrechtsorganisationen warnen vor einer schleichenden Ausweitung der Überwachung, die Grundrechte aller einschränkt, ohne nachweislich mehr Sicherheit zu bringen."
     },
     {
      "haltung": "gemischt",
      "stimme": "recht",
-     "text": "Verfassungsrechtler halten mehr Befugnisse für zulässig, wenn Eingriffe klar begrenzt und kontrolliert werden; zu weite Regeln könnten vor Gericht scheitern."
+     "text": "Verfassungsrechtler betonen, dass solche Befugnisse verhältnismäßig und eng begrenzt sein müssen; zu weit gefasste Regeln riskieren eine Aufhebung durch Gerichte."
     },
     {
      "haltung": "positiv",
      "stimme": "kommunen",
-     "text": "Länder und Kommunen hoffen auf mehr Sicherheit in Innenstädten und an Bahnhöfen, verlangen aber Geld für zusätzliches Personal und Technik."
+     "text": "Viele Kommunen erhoffen sich mehr Möglichkeiten gegen Kriminalitätsschwerpunkte und ein höheres Sicherheitsgefühl im öffentlichen Raum."
     }
    ],
    "zustimmungspflichtig": null
@@ -20307,7 +22092,28 @@
     "eu"
    ],
    "titel": "Sondervermögen Klimaschutz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände sehen darin die Chance, Klimainvestitionen langfristig zu sichern, statt sie jedes Jahr neu gegen andere Haushaltsposten verteidigen zu müssen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen erkennen den Investitionsbedarf an, warnen aber vor Schattenhaushalten, die Transparenz verringern und künftige Generationen mit Zinsen belasten."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler weisen darauf hin, dass Sonderkonstruktionen neben der Schuldenbremse rechtlich heikel sind und gerichtlich gekippt werden könnten."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitgeber",
+     "text": "Die Wirtschaft begrüßt Planungssicherheit für Investitionen in Netze und Technik, mahnt aber, dass Fördermittel effizient und technologieoffen vergeben werden."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20378,7 +22184,28 @@
     "bund"
    ],
    "titel": "Sozialleistungs-Konsolidierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sehen im Subventionsabbau einen Beitrag zu soliden Staatsfinanzen, warnen aber, dass Leistungskürzungen in schwacher Konjunktur die Nachfrage zusätzlich dämpfen können."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände warnen, dass Kürzungen vor allem Menschen mit wenig Einkommen treffen, Armut verfestigen und gesellschaftlichen Zusammenhalt schwächen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Kommunen befürchten, dass Folgekosten von Armut und Wohnungsnot bei ihnen landen, etwa über Notunterkünfte und kommunale Hilfen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände begrüßen den Abbau von Subventionen und erwarten, dass stärkere Arbeitsanreize mehr Menschen in Beschäftigung bringen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20449,7 +22276,23 @@
     "bund"
    ],
    "titel": "Spitzensteuersatz-Erhöhungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften sehen darin einen Beitrag zu mehr Verteilungsgerechtigkeit: Starke Schultern sollen mehr zur Finanzierung öffentlicher Aufgaben beitragen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände warnen, dass auch viele Personenunternehmen und Fachkräfte betroffen sind und Investitionen sowie Leistungsanreize sinken."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen erwarten zusätzliche Einnahmen, verweisen aber auf mögliche Ausweichreaktionen wie Gewinnverlagerung, die den Effekt langfristig schmälern."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20520,7 +22363,28 @@
     "bund"
    ],
    "titel": "Spitzensteuersatz-Erhöhungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände erwarten, dass die stärkere Umverteilung Mittel für soziale Infrastruktur schafft und die wachsende Ungleichheit bremst."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände befürchten, dass eine deutlich höhere Belastung gut verdienende Fachkräfte und Familienunternehmen ins Ausland treibt und den Standort schwächt."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen warnen, dass sehr hohe Grenzsteuersätze Ausweichverhalten fördern und die Mehreinnahmen kleiner ausfallen können als erhofft."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen profitieren über ihren Anteil an der Einkommensteuer und könnten damit Investitionen vor Ort finanzieren."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20586,7 +22450,28 @@
     "eu"
    ],
    "titel": "Unternehmenssteuerreform",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten, dass eine niedrigere Körperschaftsteuer Investitionen anlockt und deutsche Unternehmen international wettbewerbsfähiger macht."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften kritisieren, dass vor allem Kapitaleigner profitieren, während unklar bleibt, ob die Entlastung in Löhne und Arbeitsplätze fließt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten die Gegenfinanzierung über eine Digitalsteuer für unsicher, da deren Aufkommen von internationalen Verhandlungen und Ausweichreaktionen abhängt."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Länder fürchten Einnahmeausfälle, falls die Gegenfinanzierung nicht trägt, und damit weniger Geld für Bildung und Infrastruktur."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20660,7 +22545,23 @@
     "kommunen"
    ],
    "titel": "Städtebauförderungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Kommunen erwarten, dass gezielte Förderung Innenstädte belebt, Leerstand abbaut und strukturschwachen Regionen neue Perspektiven gibt."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände begrüßen Investitionen in Grünflächen, energieeffiziente Quartiere und kurze Wege als Beitrag zur Klimaanpassung."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen warnen, dass Förderprogramme oft bei finanzstarken Kommunen mit guten Planungsabteilungen landen und Mitnahmeeffekte entstehen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20732,7 +22633,28 @@
     "eu"
    ],
    "titel": "Unternehmenssteuerreform II",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten, dass eine im internationalen Vergleich geringere Steuerlast Investitionen und Unternehmensansiedlungen anzieht."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften warnen, dass die Einnahmeausfälle zu Kürzungen bei Sozialem und Infrastruktur führen, während vor allem Kapitaleigner profitieren."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen erwarten Investitionsimpulse, bezweifeln aber, dass diese die Einnahmeausfälle ausgleichen, und warnen vor einem internationalen Steuersenkungswettlauf."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen fürchten deutliche Einbußen bei ihren Steueranteilen und damit weniger Geld für Schulen, Kitas und Verkehr."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20807,7 +22729,28 @@
     "eu"
    ],
    "titel": "Netzausbau-Beschleunigungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "gemischt",
+     "stimme": "umwelt",
+     "text": "Klimaverbände unterstützen den schnelleren Netzausbau für erneuerbare Energien, warnen aber davor, dass verkürzte Verfahren Naturschutz und Beteiligung schwächen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Die Industrie erwartet niedrigere Kosten durch weniger Netzengpässe und eine sichere Versorgung mit erneuerbarem Strom."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Bürgerinitiativen und Beteiligungsverbände befürchten, dass Anwohnende weniger Mitsprache und weniger Klagemöglichkeiten bei Trassen erhalten."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder begrüßen bessere Koordination, verlangen aber Mitsprache bei Trassenführung und einen fairen Ausgleich für betroffene Regionen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20878,7 +22821,28 @@
     "bund"
    ],
    "titel": "Subventionsabbau-Gesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Umweltverbände sehen darin einen überfälligen Schritt: Wer klimaschädliches Verhalten nicht mehr steuerlich fördert, setzt wirksame Anreize für Klimaschutz."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "oekonomie",
+     "text": "Ökonomen begrüßen den Abbau verzerrender Subventionen, weil er Haushalte entlastet und Marktpreise ehrlicher macht."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände warnen, dass etwa der Wegfall von Vergünstigungen beim Diesel Betriebe stark belastet und Lebensmittel verteuert."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände befürchten, dass Pendlerinnen und Pendler im ländlichen Raum sowie Haushalte mit kleinem Einkommen überproportional belastet werden."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -20949,7 +22913,23 @@
     "bund"
    ],
    "titel": "Tarifbindungsstärkungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften erwarten höhere Löhne, bessere Arbeitsbedingungen und weniger Lohndumping, wenn Tarifverträge für mehr Betriebe gelten."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände kritisieren einen Eingriff in die Tarifautonomie und befürchten, dass kleine Betriebe an Verträge gebunden werden, die sie nicht mitverhandelt haben."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sehen Chancen für stabilere Lohnstrukturen, warnen aber vor weniger Flexibilität in Branchen mit stark schwankender Lage."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21035,7 +23015,28 @@
     "land"
    ],
    "titel": "Tierschutzgesetz-Reform",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Tier- und Umweltschutzverbände erwarten deutlich bessere Haltungsbedingungen und sehen die Reform als Schritt zu einer nachhaltigeren Landwirtschaft."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände warnen vor hohen Umbaukosten ohne gesicherte Finanzierung, die vor allem kleine Höfe zur Aufgabe zwingen und Produktion ins Ausland verlagern könnten."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Handel und Lebensmittelwirtschaft befürchten steigende Preise und Wettbewerbsnachteile gegenüber Importen mit niedrigeren Standards."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder begrüßen klarere Standards, verweisen aber auf den hohen Aufwand für Kontrollen durch ihre Veterinärbehörden."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21109,7 +23110,23 @@
     "eu"
    ],
    "titel": "Tierwohl-Kennzeichnungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Tierschutz- und Verbraucherverbände sehen in einer verbindlichen Kennzeichnung mehr Transparenz, die Kaufentscheidungen erleichtert und bessere Haltung belohnt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "landwirtschaft",
+     "text": "Agrarverbände unterstützen Transparenz, fordern aber, dass höhere Haltungsstufen auch dauerhaft besser bezahlt werden, sonst bleibe das Label folgenlos."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Handel und Fleischwirtschaft kritisieren zusätzlichen Bürokratieaufwand und Nachteile gegenüber ausländischer Ware, falls keine EU-weite Regel gilt."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21180,7 +23197,28 @@
     "bund"
    ],
    "titel": "Unternehmenssteuer-Reformgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Wirtschaftsverbände erwarten mehr Investitionen und Arbeitsplätze, weil Deutschland im internationalen Steuervergleich attraktiver wird."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften kritisieren, dass die Entlastung vor allem großen Kapitalgesellschaften zugutekommt und Lücken in öffentliche Haushalte reißt, ohne dass Investitionen garantiert sind."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen sehen positive Standorteffekte, betonen aber, dass Infrastruktur, Fachkräfte und Bürokratie oft wichtiger sind als der Steuersatz."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Länder und Kommunen fürchten Einnahmeverluste, die ihre Investitionsfähigkeit vor Ort schwächen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21267,7 +23305,23 @@
     "eu"
    ],
    "titel": "Digitales Verbraucherschutzgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "buergerrechte",
+     "text": "Verbraucher- und Bürgerrechtsorganisationen erwarten wirksameren Schutz vor Abo-Fallen und manipulativen Designs, der Vertrauen in digitale Märkte stärkt."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Digital- und Handelsverbände warnen vor unklaren Begriffen wie Dark Patterns, die Rechtsunsicherheit schaffen und besonders kleine Anbieter belasten."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Juristen begrüßen das Ziel, betonen aber, dass die Wirksamkeit von einer konsequenten Durchsetzung durch Behörden und Verbandsklagen abhängt."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21340,7 +23394,28 @@
     "bund"
    ],
    "titel": "Grundgesetzmodernisierung",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler mahnen, Grundgesetzänderungen sorgfältig und mit breitem Konsens vorzunehmen, da sie auf Jahrzehnte wirken und schwer rückgängig zu machen sind."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "buergerrechte",
+     "text": "Bürgerrechtsorganisationen erhoffen sich zeitgemäße Grundrechte, etwa beim Schutz persönlicher Daten im digitalen Raum."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "kommunen",
+     "text": "Länder befürchten, dass eine Digitalisierungsreform Zuständigkeiten zum Bund verschiebt und ihre Rolle im Föderalismus schwächt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "sicherheit",
+     "text": "Sicherheitsbehörden fordern, dass höhere Schutzstandards ihre Arbeit nicht unnötig erschweren, etwa beim Datenaustausch zwischen Behörden."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21415,7 +23490,28 @@
     "kommunen"
    ],
    "titel": "Digitales Verkehrsinfrastrukturprogramm",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Kommunen erwarten weniger Staus, sicherere Kreuzungen und schnellere Planungsverfahren durch digitale Verkehrssteuerung."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "umwelt",
+     "text": "Umweltverbände begrüßen E-Mobilität und effizientere Abläufe, warnen aber, dass flüssigerer Autoverkehr auch mehr Verkehr anziehen kann."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Datenschützer befürchten, dass vernetzte Verkehrssensorik umfangreiche Bewegungsprofile ermöglicht, wenn Daten nicht konsequent anonymisiert werden."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Die Wirtschaft sieht Chancen für Logistik und heimische Technologieanbieter, wenn Bund und Länder einheitliche digitale Standards schaffen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21524,7 +23620,28 @@
     "bund"
    ],
    "titel": "Wiedereinführung der Vermögenssteuer",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften und Sozialverbände sehen darin ein Mittel gegen die stark ungleiche Vermögensverteilung und eine Einnahmequelle für Bildung und Soziales."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Familienunternehmen und Wirtschaftsverbände warnen, dass die Steuer auch Betriebsvermögen trifft, Investitionen bremst und Kapital ins Ausland treibt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen verweisen auf hohen Bewertungsaufwand und Ausweichmöglichkeiten; das Netto-Aufkommen hänge stark von der konkreten Ausgestaltung ab."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler erinnern daran, dass eine Vermögensteuer alle Vermögensarten gleich bewerten muss, sonst droht sie erneut vor Gericht zu scheitern."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21595,7 +23712,28 @@
     "bund"
    ],
    "titel": "Vermögensteuer-Wiedereinführungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Sozialverbände erwarten, dass sehr hohe Vermögen stärker zum Gemeinwohl beitragen und so Investitionen in soziale Infrastruktur möglich werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände befürchten, dass mittelständische Betriebe auch in Verlustjahren zahlen müssen und Eigenkapital für Investitionen fehlt."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Die Länder würden als Empfänger der Einnahmen profitieren und könnten Bildung und Infrastruktur stärken."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten die Erhebung für aufwendig und anfällig für Ausweichreaktionen; andere Instrumente wie die Erbschaftsteuer seien effizienter."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21670,7 +23808,28 @@
     "kommunen"
    ],
    "titel": "Registermodernisierungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "kommunen",
+     "text": "Kommunen erwarten schnellere Verfahren und weniger Doppelarbeit, wenn Bürgerinnen und Bürger Daten nur einmal angeben müssen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "buergerrechte",
+     "text": "Datenschützer warnen, dass eine einheitliche Identifikationsnummer über Register hinweg umfassende Persönlichkeitsprofile ermöglichen kann."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Die Wirtschaft erhofft sich weniger Bürokratie und digitale Behördengänge, die Gründungen und Genehmigungen beschleunigen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Verfassungsrechtler betonen, dass Datenteilung zwischen Behörden klare Zweckbindung und Kontrollmöglichkeiten für Betroffene braucht."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21757,7 +23916,28 @@
     "bund"
    ],
    "titel": "4-Tage-Woche-Pilotgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften erwarten mehr Gesundheit, bessere Vereinbarkeit von Familie und Beruf und eine höhere Attraktivität von Arbeitsplätzen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände warnen, dass weniger Arbeitszeit den Fachkräftemangel verschärft und staatliche Förderung Fehlanreize setzt."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten Pilotprojekte für sinnvoll, um Effekte auf Produktivität zu prüfen, mahnen aber, dass sie sich nicht auf alle Branchen übertragen lassen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "gesundheit",
+     "text": "Gesundheitsverbände sehen Chancen, Erschöpfung und stressbedingte Erkrankungen zu verringern, sofern die Arbeit nicht nur verdichtet wird."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21832,7 +24012,28 @@
     "kommunen"
    ],
    "titel": "Gebäude-Wärmewende-Beschleunigungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "umwelt",
+     "text": "Klimaverbände sehen im Gebäudesektor großes Einsparpotenzial und erwarten, dass Förderung und einfachere Verfahren den Umstieg spürbar beschleunigen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitnehmer",
+     "text": "Mieter- und Sozialverbände unterstützen den Klimaschutz, warnen aber, dass Sanierungskosten über Mieterhöhungen auf Haushalte mit kleinem Einkommen abgewälzt werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Eigentümer- und Wirtschaftsverbände kritisieren hohe Anforderungen und fordern mehr Technologieoffenheit statt einseitiger Festlegung auf Wärmepumpen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Kommunen begrüßen die Unterstützung, verweisen aber auf fehlendes Personal für die Wärmeplanung und auf Engpässe im Handwerk."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21906,7 +24107,28 @@
     "eu"
    ],
    "titel": "Wagniskapital-Förderprogramm-Gesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Gründer- und Wirtschaftsverbände erwarten, dass mehr Wagniskapital Start-ups hält, die sonst für Wachstumsfinanzierung ins Ausland abwandern."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "wissenschaft",
+     "text": "Forschungseinrichtungen sehen Chancen, wissenschaftliche Erkenntnisse aus dem Deep-Tech-Bereich schneller in marktfähige Produkte zu überführen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften kritisieren, dass Steuervorteile vor allem wohlhabenden Investoren nutzen, während Risiken über Haftungsrahmen beim Staat landen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "oekonomie",
+     "text": "Ökonomen halten Förderung für sinnvoll, warnen aber vor Mitnahmeeffekten und betonen, dass Bürokratie und Kapitalmarktregeln ebenso entscheidend sind."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -21981,7 +24203,28 @@
     "eu"
    ],
    "titel": "Wasserstoffkernnetz- und Industrieanbindungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitgeber",
+     "text": "Die energieintensive Industrie sieht im Wasserstoffnetz eine Voraussetzung, um klimaneutral zu produzieren und Standorte in Deutschland zu sichern."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "umwelt",
+     "text": "Umweltverbände unterstützen grünen Wasserstoff für die Industrie, warnen aber vor Netzen ohne ausreichend erneuerbaren Strom und vor Importabhängigkeiten."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen warnen vor hohen Vorabinvestitionen mit unsicherer Nachfrage: Bleibt Wasserstoff knapp und teuer, drohen ungenutzte Leitungen auf Staatskosten."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften erwarten, dass Industriearbeitsplätze etwa in Stahl und Chemie durch den Umbau gesichert werden."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -22051,7 +24294,28 @@
     "kommunen"
    ],
    "titel": "Bundeswohnungsbauoffensive",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Mieter- und Sozialverbände erwarten, dass massiver Neubau den Wohnungsmarkt entspannt und Mieten in Ballungsräumen bremst."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitgeber",
+     "text": "Die Bauwirtschaft begrüßt die Offensive und eine Baurechtsreform, bezweifelt aber, dass Fachkräfte und Baustoffe für dieses Tempo ausreichen."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "umwelt",
+     "text": "Umweltverbände warnen vor Flächenversiegelung und hohem Ressourcenverbrauch, wenn Neubau Vorrang vor Umbau und Nachverdichtung bekommt."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen befürchten, dass staatliche Nachfrage vor allem Baupreise treibt und hohe Kosten ohne entsprechenden Wohnraumgewinn entstehen."
+    }
+   ],
    "zustimmungspflichtig": true
   },
   {
@@ -22125,7 +24389,28 @@
     "land"
    ],
    "titel": "Nationales Weiterbildungsgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften sehen im Rechtsanspruch eine Absicherung im Strukturwandel, damit Beschäftigte mit Digitalisierung und KI Schritt halten können."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände kritisieren zusätzliche Freistellungspflichten, die gerade kleine Betriebe belasten, und setzen auf betriebsnahe, bedarfsgerechte Weiterbildung."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "wissenschaft",
+     "text": "Bildungsforscher halten Weiterbildung für zentral, mahnen aber Qualitätsstandards an, damit Bildungstage nicht in wirkungslosen Kursen enden."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Länder begrüßen das Ziel, fordern aber Abstimmung mit ihren bestehenden Bildungsurlaubsgesetzen und Finanzierung für Volkshochschulen."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -22199,7 +24484,28 @@
     "eu"
    ],
    "titel": "Hinweisgeberschutzgesetz",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "buergerrechte",
+     "text": "Bürgerrechtsorganisationen erwarten, dass mehr Schutz Menschen ermutigt, Missstände zu melden, und so Korruption und Rechtsverstöße früher aufgedeckt werden."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "arbeitgeber",
+     "text": "Arbeitgeberverbände befürchten Aufwand für interne Meldestellen und Missbrauch durch unbegründete Meldungen, die Betriebsklima und Ruf schädigen."
+    },
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Gewerkschaften begrüßen, dass Beschäftigte vor Kündigung und Benachteiligung geschützt werden, wenn sie auf Missstände hinweisen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "recht",
+     "text": "Juristen sehen einen Fortschritt, weisen aber auf Abgrenzungsfragen hin, etwa zum Schutz von Geschäftsgeheimnissen und zur Reichweite des Schutzes."
+    }
+   ],
    "zustimmungspflichtig": null
   },
   {
@@ -22274,7 +24580,28 @@
     "kommunen"
    ],
    "titel": "Bundesprogramm Sozialer Wohnungsbau",
-   "urteil_perspektiven": [],
+   "urteil_perspektiven": [
+    {
+     "haltung": "positiv",
+     "stimme": "arbeitnehmer",
+     "text": "Mieter- und Sozialverbände erwarten mehr bezahlbare Wohnungen und dass weniger Sozialwohnungen aus der Bindung fallen."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "kommunen",
+     "text": "Kommunen begrüßen die Mittel, verweisen aber auf knappe Grundstücke und fürchten, dass die Kofinanzierung finanzschwache Städte überfordert."
+    },
+    {
+     "haltung": "kritisch",
+     "stimme": "oekonomie",
+     "text": "Ökonomen kritisieren, dass Sozialwohnungen oft nach Jahren aus der Bindung fallen und Fehlbelegung auftritt; Wohngeld oder mehr Bauland seien teils effizienter."
+    },
+    {
+     "haltung": "gemischt",
+     "stimme": "arbeitgeber",
+     "text": "Die Bauwirtschaft begrüßt die Nachfrage, mahnt aber, dass ohne schnellere Genehmigungen und geringere Baukosten die Programme ins Leere laufen."
+    }
+   ],
    "zustimmungspflichtig": null
   }
  ],
