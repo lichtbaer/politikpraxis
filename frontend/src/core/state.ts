@@ -888,7 +888,8 @@ export function migrateGameState(state: GameState): GameState {
       koalitionspartner: {
         id: 'gp',
         beziehung: kp.beziehung ?? 50,
-        koalitionsvertragScore: kp.koalitionsvertragScore ?? 50,
+        // #483: Score ist eine Abweichung (0 = vertragstreu)
+        koalitionsvertragScore: kp.koalitionsvertragScore ?? 0,
         schluesselthemenErfuellt: kp.schluesselthemenErfuellt ?? [],
       },
     };

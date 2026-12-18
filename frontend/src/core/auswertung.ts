@@ -3,6 +3,7 @@
  */
 import type { GameState, Law, LegislaturBilanz } from './types';
 import { legitimationGesetz, wirkdauerAnteil, wirkungEingetreten } from './urteil';
+import { koalitionsvertragErfuellung } from './systems/koalition';
 
 export type Gesamtnote = 'A' | 'B' | 'C' | 'D' | 'F';
 
@@ -33,7 +34,7 @@ function noteFromScore(score: number): Gesamtnote {
 export function berechneLegislaturBewertung(state: GameState): LegislaturBewertung {
   const kp = state.koalitionspartner;
   const beziehung = kp?.beziehung ?? 50;
-  const kv = kp?.koalitionsvertragScore ?? 50;
+  const kv = kp ? koalitionsvertragErfuellung(state) * 100 : 50;
   const extremPos =
     state.koalitionsvertragProfil &&
     (Math.abs(state.koalitionsvertragProfil.wirtschaft) > 70 ||
