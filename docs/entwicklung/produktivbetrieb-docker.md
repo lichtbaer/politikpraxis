@@ -101,7 +101,7 @@ Ziel: Ein minimaler nginx beantwortet nur `/.well-known/acme-challenge/…` übe
 4. **Zertifikat ausstellen** (Volumes `certbot_conf` / `certbot_www` werden vom `certbot`-Service wie in `docker-compose.prod.yml` verwendet):
 
    ```bash
-   docker compose -f docker-compose.prod.yml run --rm certbot certonly --webroot \
+   docker compose -f docker-compose.prod.yml run --rm --entrypoint certbot certbot certonly --webroot \
      --webroot-path=/var/www/certbot \
      --email deine-mail@beispiel.de \
      --agree-tos \
@@ -138,7 +138,7 @@ Ziel: Certbot lauscht **selbst** kurz auf Port 80. Alle anderen Dienste auf Port
 2. **Einmalig Zertifikat holen** (Port 80 wird an den Certbot-Container durchgereicht; Daten landen wieder im Volume `certbot_conf`):
 
    ```bash
-   docker compose -f docker-compose.prod.yml run --rm -p 80:80 certbot certonly --standalone \
+   docker compose -f docker-compose.prod.yml run --rm -p 80:80 --entrypoint certbot certbot certonly --standalone \
      --email deine-mail@beispiel.de \
      --agree-tos \
      --no-eff-email \
@@ -170,7 +170,7 @@ docker compose -f docker-compose.prod.yml exec nginx nginx -s reload
 Optional prüfen, ob Renew grundsätzlich funktioniert (ändert auf Produktion nichts am Zertifikat, wenn noch nicht fällig):
 
 ```bash
-docker compose -f docker-compose.prod.yml run --rm certbot renew --dry-run
+docker compose -f docker-compose.prod.yml run --rm --entrypoint certbot certbot renew --dry-run
 ```
 
 ### HTTP-01 und Firewalls
