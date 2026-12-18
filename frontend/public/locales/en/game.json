@@ -3278,6 +3278,8 @@
       "kohaerenz": "{{treu}} of {{gesetze}} laws serve your agenda or the coalition agreement. What counts is commitment to your promises, not the political direction."
     },
     "aussagekraft": "With fewer than {{n}} laws, soundness, legitimacy and coherence are damped (factor {{f}}).",
+    "haushaltslage": "The budget deficit at the end of the term lowers soundness (factor {{f}}).",
+    "staffelung": "Sum of criteria: {{summe}}/100. The verdict scales this sum progressively: mediocrity counts less, top performance remains fully achievable.",
     "perspektivenTitel": "Voices on your laws",
     "perspektivenHinweis": "The voices show typical positions of social groups. They do not count towards the score.",
     "keinePerspektiven": "No voices are available yet for your passed laws.",

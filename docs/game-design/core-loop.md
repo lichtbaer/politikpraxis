@@ -43,7 +43,7 @@ Das Spiel endet mit einem Sieg wenn `spielziel.gesamtpunkte ≥ 40` (Skala 0–1
 | Historisches Urteil | 35 % | „Wirkung statt Gesinnung“: Wirksamkeit, Solidität, Legitimation, Kohärenz (je 0–25, `core/urteil.ts`) |
 | Wahl-Bonus/Malus | −15 … +15 | Linear nach Abstand zur Wahlhürde: +15 ab 10 Pp. darüber, −15 ab 10 Pp. darunter, 0 genau auf der Hürde |
 
-Ohne ein einziges beschlossenes Gesetz fällt das Historische Urteil auf 25 (statt neutral 50 — verhindert passives Gewinnen).
+Ohne ein einziges beschlossenes Gesetz fällt das Historische Urteil auf 13 (gestaffelte Summe 25; früher neutral 50 — verhindert passives Gewinnen).
 
 **Historisches Urteil — Wirkung statt Gesinnung (Mehrperspektiven-Urteil):** Das Urteil bewertet nicht die
 politische Richtung, sondern wie wirksam und solide regiert wurde (Beutelsbacher Konsens: Kontroversität).
@@ -57,7 +57,11 @@ Vier Kriterien, je 0–25 Punkte, alle Konstanten in `frontend/src/core/urteil.t
 | Kohärenz | Ø je Gesetz: 1 für Agenda-/Koalitionsziel oder Schlüsselthema des Vertrags, sonst 0,1…0,7 nach Kongruenz mit dem Koalitionsvertrags-Profil (60…95); ohne Vertrag (Stufe 1) 0,5 |
 
 Solidität, Legitimation und Kohärenz sind Durchschnitte je Gesetz und werden unter vier Gesetzen bis auf Faktor
-0,5 gedämpft (Aussagekraft). Der frühere Content-Wert `langzeit_score` ist deprecated und fließt nicht mehr ein.
+0,5 gedämpft (Aussagekraft). Ein Haushaltsdefizit am Legislaturende drückt die gesamte Solidität zusätzlich
+(Faktor 1 + Saldo/60, mindestens 0,3; ab Stufe 2). Das Urteil ist nicht die bloße Summe der Kriterien, sondern
+gestaffelt: `100 · (Summe/100)^1,5`. 0 und 100 bleiben erreichbar, Mittelmaß fällt deutlicher ab (Summe 60 ⇒ 46,
+Summe 80 ⇒ 72). Ohne beides lagen Zufallsspiel und schuldenfinanzierte Legislatur nah an gutem Spiel und
+gewannen häufiger als vor dem Umbau. Der frühere Content-Wert `langzeit_score` ist deprecated und fließt nicht mehr ein.
 Zu jedem Gesetz zeigt die Auswertung 3–4 Stimmen gesellschaftlicher Gruppen (`urteil_perspektiven`, mit je
 mindestens einer positiven und einer kritischen Haltung) — nur Anzeige, nicht punktwirksam.
 

@@ -11,6 +11,9 @@ import {
   SOLIDITAET_VERFASSUNG_MAX,
   URTEIL_KRITERIUM_MAX,
   URTEIL_OHNE_GESETZE,
+  HAUSHALT_FAKTOR_MIN,
+  HAUSHALT_SALDO_SPANNE,
+  URTEIL_KURVE_EXPONENT,
   VERFASSUNG_ABZUG_TEILWEISE,
   VERFASSUNG_ABZUG_WIDRIG,
   WIRKSAMKEIT_VOLL_MONATE,
@@ -24,9 +27,11 @@ import {
   berechneSchuldenbremse,
   berechneVerfassung,
   berechneWirksamkeit,
+  haushaltsFaktor,
   haushaltsWirkung,
   legitimationGesetz,
   legitimationsWeg,
+  urteilKurve,
   wirkdauerAnteil,
 } from './urteil';
 import { SCHULDENBREMSE_SPIELRAUM_BASIS, ROUTE_EFFEKT_ANTEIL } from './constants';
@@ -246,6 +251,34 @@ describe('2. Solidität', () => {
   });
 });
 
+describe('2b. Haushaltslage', () => {
+  it('ausgeglichener oder positiver Saldo ⇒ 1', () => {
+    expect(haushaltsFaktor(state({ haushalt: haushalt({ saldo: 0 }) }))).toBe(1);
+    expect(haushaltsFaktor(state({ haushalt: haushalt({ saldo: 25 }) }))).toBe(1);
+  });
+
+  it('Defizit senkt linear bis HAUSHALT_FAKTOR_MIN', () => {
+    expect(haushaltsFaktor(state({ haushalt: haushalt({ saldo: -HAUSHALT_SALDO_SPANNE / 2 }) }))).toBeCloseTo(0.5);
+    expect(haushaltsFaktor(state({ haushalt: haushalt({ saldo: -1000 }) }))).toBe(HAUSHALT_FAKTOR_MIN);
+  });
+
+  it('ohne Haushalt oder auf Stufe 1 neutral', () => {
+    expect(haushaltsFaktor(state())).toBe(1);
+    expect(haushaltsFaktor(state({ complexity: 1, haushalt: haushalt({ saldo: -50 }) }))).toBe(1);
+  });
+
+  it('Defizit drückt die Solidität im Gesamturteil', () => {
+    const ids = ['a', 'b', 'c', 'd'];
+    const verlauf = Object.fromEntries(ids.map((id) => [id, { beschlossenMonat: 3, blockaden: 0 }]));
+    const basis = { gesetze: ids.map((id) => law({ id })), urteilVerlauf: verlauf };
+    const solide = berechneHistorischesUrteil(state({ ...basis, haushalt: haushalt() }), leer);
+    const defizit = berechneHistorischesUrteil(state({ ...basis, haushalt: haushalt({ saldo: -30 }) }), leer);
+    expect(defizit.teilpunkte!.soliditaet).toBeCloseTo(solide.teilpunkte!.soliditaet * 0.5, 0);
+    expect(defizit.detail!.haushaltsFaktor).toBe(0.5);
+    expect(defizit.punkte).toBeLessThan(solide.punkte);
+  });
+});
+
 describe('3. Legitimation', () => {
   it('Gesetzgebungsweg', () => {
     expect(legitimationsWeg(law())).toBe('glatt');
@@ -351,7 +384,37 @@ describe('Gesamt-Urteil', () => {
     expect(aussagekraft(AUSSAGEKRAFT_VOLL_AB_GESETZE + 5)).toBe(1);
   });
 
-  it('Summe der Teilpunkte = Urteil; vorbildliche Legislatur erreicht 100', () => {
+  it('URTEIL_OHNE_GESETZE entspricht gestaffelter Summe 25 und liegt unter einem einzigen Gesetz', () => {
+    expect(URTEIL_OHNE_GESETZE).toBe(Math.round(urteilKurve(25)));
+    const eins = berechneHistorischesUrteil(
+      state({ gesetze: [law({ id: 'a' })], urteilVerlauf: { a: { beschlossenMonat: 3, blockaden: 0 } } }),
+      leer,
+    );
+    expect(eins.punkte).toBeGreaterThan(URTEIL_OHNE_GESETZE);
+  });
+
+  it('Staffelung: 0 und 100 bleiben fix, Mittelmaß fällt überproportional ab', () => {
+    expect(urteilKurve(0)).toBe(0);
+    expect(urteilKurve(100)).toBe(100);
+    expect(urteilKurve(50)).toBeCloseTo(100 * Math.pow(0.5, URTEIL_KURVE_EXPONENT));
+    expect(urteilKurve(50)).toBeLessThan(40);
+    expect(urteilKurve(-5)).toBe(0);
+    expect(urteilKurve(130)).toBe(100);
+    for (let x = 0; x < 100; x += 10) expect(urteilKurve(x + 10)).toBeGreaterThan(urteilKurve(x));
+  });
+
+  it('Urteil = gestaffelte Summe der Teilpunkte', () => {
+    const ids = ['a', 'b'];
+    const verlauf = Object.fromEntries(ids.map((id) => [id, { beschlossenMonat: 3, blockaden: 0 }]));
+    const r = berechneHistorischesUrteil(state({ gesetze: ids.map((id) => law({ id })), urteilVerlauf: verlauf }), leer);
+    const t = r.teilpunkte!;
+    const summe = t.wirksamkeit + t.soliditaet + t.legitimation + t.kohaerenz;
+    expect(r.detail!.summe).toBeCloseTo(summe, 1);
+    expect(r.punkte).toBe(Math.round(urteilKurve(summe)));
+    expect(r.punkte).toBeLessThan(summe);
+  });
+
+  it('vorbildliche Legislatur: alle Teilpunkte voll, Urteil 100', () => {
     const ids = ['a', 'b', 'c', 'd', 'e'];
     const content = {
       agendaZiele: [{ id: 'z', bedingung_typ: 'gesetz_politikfeld', bedingung_param: { politikfeld_id: 'bildung' } }],

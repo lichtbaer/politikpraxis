@@ -221,6 +221,10 @@ export interface UrteilDetail {
   agendaTreu: number;
   /** Dämpfung von Solidität/Legitimation/Kohärenz bei wenigen Gesetzen (0.5–1) */
   aussagekraft: number;
+  /** Dämpfung der Solidität durch das Haushaltsdefizit am Legislaturende (0.3–1); fehlt in Altständen */
+  haushaltsFaktor?: number;
+  /** Rohsumme der Teilpunkte vor der Staffelung (urteilKurve); fehlt in Altständen */
+  summe?: number;
 }
 
 /** SMA-499: Gesamtbewertung aus Bilanz, Agenda, Urteil (± Wahl-Bonus/Malus) */

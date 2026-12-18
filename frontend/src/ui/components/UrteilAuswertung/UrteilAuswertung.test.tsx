@@ -69,6 +69,26 @@ describe('UrteilTeilpunkteListe', () => {
     );
     expect(screen.getByText(/urteil\.aussagekraft/)).toBeTruthy();
   });
+
+  it('zeigt Rohsumme mit Staffelungs-Hinweis und Haushaltsdämpfung, Altstände ohne', () => {
+    const { unmount } = render(
+      <UrteilTeilpunkteListe
+        teilpunkte={{ wirksamkeit: 18, soliditaet: 10, legitimation: 20, kohaerenz: 12 }}
+        detail={{ ...detail, summe: 60, haushaltsFaktor: 0.5 }}
+      />,
+    );
+    expect(screen.getByTestId('urteil-staffelung')).toBeTruthy();
+    expect(screen.getByText(/urteil\.haushaltslage/)).toBeTruthy();
+    unmount();
+    render(
+      <UrteilTeilpunkteListe
+        teilpunkte={{ wirksamkeit: 18, soliditaet: 10, legitimation: 20, kohaerenz: 12 }}
+        detail={detail}
+      />,
+    );
+    expect(screen.queryByTestId('urteil-staffelung')).toBeNull();
+    expect(screen.queryByText(/urteil\.haushaltslage/)).toBeNull();
+  });
 });
 
 describe('UrteilPerspektivenListe', () => {

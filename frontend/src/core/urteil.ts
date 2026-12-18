@@ -43,8 +43,10 @@ export const URTEIL_KRITERIUM_MAX = 25;
  * Historisches Urteil wenn kein einziges Gesetz beschlossen wurde.
  * Eine Regierung ohne ein einziges Gesetz hinterlässt historisch ein schlechtes Urteil
  * (vorher neutral 50 — komplette Passivität erreichte so fast die Erfolgsschwelle).
+ * Entspricht einer Kriterien-Summe von 25 nach der Staffelung (urteilKurve(25) ≈ 13), damit
+ * schon ein einziges beschlossenes Gesetz besser bewertet wird als gar keins.
  */
-export const URTEIL_OHNE_GESETZE = 25;
+export const URTEIL_OHNE_GESETZE = 13;
 
 // ─── Wirksamkeit ─────────────────────────────────────────────────────────────
 
@@ -272,6 +274,19 @@ export function berechneSchuldenbremse(state: GameState): number {
   return clamp(rest / SCHULDENBREMSE_SPIELRAUM_BASIS, 0, 1) * SOLIDITAET_SCHULDENBREMSE_MAX;
 }
 
+/**
+ * Haushaltslage am Legislaturende: Ein hohes Defizit drückt die ganze Solidität
+ * (Faktor HAUSHALT_FAKTOR_MIN–1). Ohne Haushalts-Mechanik (Stufe 1) neutral 1.
+ */
+export const HAUSHALT_SALDO_SPANNE = 60;
+export const HAUSHALT_FAKTOR_MIN = 0.3;
+export function haushaltsFaktor(state: GameState): number {
+  const complexity = state.complexity ?? 4;
+  if (!featureActive(complexity, 'gegenfinanzierung') || !state.haushalt) return 1;
+  const saldo = state.haushalt.saldo ?? 0;
+  return clamp(1 + Math.min(0, saldo) / HAUSHALT_SALDO_SPANNE, HAUSHALT_FAKTOR_MIN, 1);
+}
+
 /** Verfassungsfestigkeit 0–SOLIDITAET_VERFASSUNG_MAX: Abzüge für vom BVerfG gekippte Gesetze */
 export function berechneVerfassung(state: GameState, beschlossen: Law[]): { punkte: number; gekippt: number } {
   let abzug = 0;
@@ -395,7 +410,19 @@ export interface HistorischesUrteilErgebnis {
 const r1 = (x: number) => Math.round(x * 10) / 10;
 
 /**
- * Historisches Urteil 0–100 = Summe der vier Kriterien (je 0–25, eine Nachkommastelle).
+ * Staffelung des Gesamturteils: Die Summe der Teilpunkte wird überproportional gewertet
+ * (100 · (summe/100)^URTEIL_KURVE_EXPONENT). Mittelmaß fällt so deutlicher ab als
+ * Spitzenleistung — ohne Staffelung lagen Zufallsspiel (≈57) und gutes Spiel (≈80) zu nah beieinander.
+ */
+export const URTEIL_KURVE_EXPONENT = 1.5;
+export function urteilKurve(summe: number): number {
+  const x = clamp(summe, 0, 100) / 100;
+  return 100 * Math.pow(x, URTEIL_KURVE_EXPONENT);
+}
+
+/**
+ * Historisches Urteil 0–100 = gestaffelte Summe der vier Kriterien (je 0–25, eine
+ * Nachkommastelle) über urteilKurve: Spitzenwerte bleiben erreichbar, Mittelmaß zählt weniger.
  * Ohne beschlossene Gesetze: URTEIL_OHNE_GESETZE, keine Teilpunkte.
  */
 export function berechneHistorischesUrteil(state: GameState, content: ContentBundle): HistorischesUrteilErgebnis {
@@ -412,9 +439,10 @@ export function berechneHistorischesUrteil(state: GameState, content: ContentBun
   const k = berechneKohaerenz(state, content, beschlossen);
 
   const a = aussagekraft(beschlossen.length);
+  const haushalt = haushaltsFaktor(state);
   const teilpunkte: UrteilTeilpunkte = {
     wirksamkeit: r1(w.punkte),
-    soliditaet: r1((finanzierung + schuldenbremse + verfassung.punkte) * a),
+    soliditaet: r1((finanzierung + schuldenbremse + verfassung.punkte) * haushalt * a),
     legitimation: r1(l.punkte * a),
     kohaerenz: r1(k.punkte * a),
   };
@@ -422,7 +450,7 @@ export function berechneHistorischesUrteil(state: GameState, content: ContentBun
     teilpunkte.wirksamkeit + teilpunkte.soliditaet + teilpunkte.legitimation + teilpunkte.kohaerenz;
 
   return {
-    punkte: clamp(Math.round(summe), 0, 100),
+    punkte: clamp(Math.round(urteilKurve(summe)), 0, 100),
     anzahl: beschlossen.length,
     teilpunkte,
     detail: {
@@ -435,6 +463,8 @@ export function berechneHistorischesUrteil(state: GameState, content: ContentBun
       glattBeschlossen: l.glatt,
       agendaTreu: k.agendaTreu,
       aussagekraft: Math.round(a * 100) / 100,
+      haushaltsFaktor: Math.round(haushalt * 100) / 100,
+      summe: r1(summe),
     },
   };
 }

@@ -61,6 +61,14 @@ export function UrteilTeilpunkteListe({ teilpunkte, detail }: TeilpunkteProps) {
           </li>
         ))}
       </ul>
+      {detail?.haushaltsFaktor !== undefined && detail.haushaltsFaktor < 1 && (
+        <p className={styles.hinweis}>{t('urteil.haushaltslage', { f: fmt(detail.haushaltsFaktor) })}</p>
+      )}
+      {detail?.summe !== undefined && (
+        <p className={styles.hinweis} data-testid="urteil-staffelung">
+          {t('urteil.staffelung', { summe: fmt(detail.summe) })}
+        </p>
+      )}
       {detail && detail.aussagekraft < 1 && (
         <p className={styles.hinweis}>
           {t('urteil.aussagekraft', { n: AUSSAGEKRAFT_VOLL_AB_GESETZE, f: fmt(detail.aussagekraft) })}

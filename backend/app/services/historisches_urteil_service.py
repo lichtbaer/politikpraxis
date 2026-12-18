@@ -8,7 +8,7 @@ das Ergebnis in ``gameState.spielziel`` ab (``urteilPunkte``, ``urteilTeilpunkte
 Dieser Service dient nur Anzeige/Statistik (``/agenda-eval``, ``/spielende``) und
 übernimmt deshalb die Frontend-Werte. Für Spielstände ohne ``spielziel`` (alte bzw.
 nicht regulär beendete Spiele) gibt es eine dokumentierte Vereinfachung: ohne
-beschlossenes Gesetz ``URTEIL_OHNE_GESETZE`` (25), sonst neutral ``URTEIL_FALLBACK`` (50).
+beschlossenes Gesetz ``URTEIL_OHNE_GESETZE`` (13), sonst neutral ``URTEIL_FALLBACK`` (50).
 
 Der Content-Wert ``langzeit_score`` und die Texte ``langzeitwirkung_*`` sind deprecated
 und fließen nicht mehr ein; die Felder ``langzeitwirkungenPositiv/Negativ`` bleiben aus
@@ -58,7 +58,7 @@ def _beschlossene_gesetz_ids(gs: dict[str, Any]) -> list[str]:
 
 
 # Wie frontend/src/core/urteil.ts URTEIL_OHNE_GESETZE
-URTEIL_OHNE_GESETZE = 25
+URTEIL_OHNE_GESETZE = 13
 # Vereinfachung für Spielstände ohne vom Frontend berechnetes Urteil
 URTEIL_FALLBACK = 50
 _TEILPUNKTE_KEYS = ("wirksamkeit", "soliditaet", "legitimation", "kohaerenz")
@@ -117,7 +117,7 @@ def berechne_historisches_urteil(
     Liefert Auswertungs-Dict (ohne GameState zu mutieren).
 
     Punkte = vom Frontend berechnetes Urteil (``spielziel.urteilPunkte``), sonst
-    Vereinfachung (25 ohne Gesetze / 50 neutral). ``gesetze_content`` wird nicht mehr
+    Vereinfachung (13 ohne Gesetze / 50 neutral). ``gesetze_content`` wird nicht mehr
     ausgewertet (früher: Summe ``langzeit_score``) und bleibt nur für die Signatur.
     """
     del gesetze_content  # deprecated: langzeit_score fließt nicht mehr ein
