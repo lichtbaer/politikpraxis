@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { tickMedienKlima } from './medienEvents';
+import { tickMedienKlima, gesetzMedienReaktionsKey } from './medienEvents';
+import { makeLaw } from '../../test-helpers';
 import type { GameState, Law } from '../../types';
 
 function createMockState(overrides: Partial<GameState> = {}): GameState {
@@ -79,5 +80,22 @@ describe('tickMedienKlima Drift', () => {
     const state = createMockState({ medienKlima: 50, complexity: 1 });
     const result = tickMedienKlima(state, minimalContent, 1);
     expect(result.medienKlima).toBe(50);
+  });
+});
+
+describe('gesetzMedienReaktionsKey', () => {
+  it('ordnet Klimaschutz (progressiv, Umverteilung) der progressiven Reaktion zu', () => {
+    const law = makeLaw({ id: 'klimaschutz', ideologie: { wirtschaft: -70, gesellschaft: -80, staat: -30 } });
+    expect(gesetzMedienReaktionsKey(law)).toBe('gesetz_progressiv');
+  });
+
+  it('ordnet ein Sicherheitspaket (konservativ) der konservativen Reaktion zu', () => {
+    const law = makeLaw({ id: 'sicherheit_paket', ideologie: { wirtschaft: 10, gesellschaft: 80, staat: 25 } });
+    expect(gesetzMedienReaktionsKey(law)).toBe('gesetz_konservativ');
+  });
+
+  it('Gesellschafts-Achse allein entscheidet die Richtung korrekt', () => {
+    expect(gesetzMedienReaktionsKey(makeLaw({ ideologie: { wirtschaft: 0, gesellschaft: -40, staat: 0 } }))).toBe('gesetz_progressiv');
+    expect(gesetzMedienReaktionsKey(makeLaw({ ideologie: { wirtschaft: 0, gesellschaft: 40, staat: 0 } }))).toBe('gesetz_konservativ');
   });
 });

@@ -534,6 +534,13 @@
   color: var(--red);
 }
 
+.routeSperrgrund {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text2);
+}
+
 /* Effect preview for draft laws */
 .effectPreview {
   margin-top: 10px;

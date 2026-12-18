@@ -221,7 +221,7 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
             <p className={styles.muted}>
               {t(
                 'game:auswertung.spielzielHint',
-                'Gesamtnote aus Legislatur-Bilanz (30 %), Agenda (35 %) und historischem Urteil der Gesetze (35 %). Die Wahlhürde gibt einen kleinen Bonus.',
+                'Gesamtnote aus Legislatur-Bilanz (30 %), Agenda (35 %) und historischem Urteil der Gesetze (35 %). Das Wahlergebnis wirkt als Bonus oder Malus: bis zu +15 Punkte über, bis zu −15 Punkte unter der Wahlhürde.',
               )}
             </p>
             <div className={styles.spielzielMeta}>
@@ -242,7 +242,9 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
                 {t('game:auswertung.spielzielUrteil', 'Historisches Urteil (35 %)')}: {spielziel.urteilPunkte}
               </div>
               <div className={styles.dimItem}>
-                {t('game:auswertung.spielzielWahlbonus', 'Wahlbonus')}: +{spielziel.wahlbonus.toFixed(1)}
+                {spielziel.wahlbonus < 0
+                  ? `${t('game:auswertung.spielzielWahlmalus', 'Wahlmalus')}: −${Math.abs(spielziel.wahlbonus).toFixed(1)}`
+                  : `${t('game:auswertung.spielzielWahlbonus', 'Wahlbonus')}: +${spielziel.wahlbonus.toFixed(1)}`}
               </div>
             </div>
             {(spielziel.agendaSpielerGesamt > 0 || spielziel.agendaKoalitionGesamt > 0) && (

@@ -348,7 +348,7 @@ export function KanzlerbilanzBeat({ state, content, showDetails, showArchetype, 
       <p className={styles.subtitle}>
         {t(
           'game:kanzlerbilanz.subtitle',
-          'Bilanz, Agenda und historisches Urteil — gewichtet zur Gesamtnote (Wahlbonus separat).',
+          'Bilanz, Agenda und historisches Urteil — gewichtet zur Gesamtnote (Wahl-Bonus/Malus separat).',
         )}
       </p>
 

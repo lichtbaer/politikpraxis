@@ -77,7 +77,7 @@ Die mitgelieferte `nginx/nginx.conf` referenziert Dateien unter `/etc/letsencryp
 
 ```bash
 cd /opt/politikpraxis
-docker compose -f docker-compose.prod.yml run --rm certbot certonly --webroot \
+docker compose -f docker-compose.prod.yml run --rm --entrypoint certbot certbot certonly --webroot \
   --webroot-path=/var/www/certbot \
   --email kontakt@politikpraxis.de \
   --agree-tos \
@@ -98,7 +98,7 @@ docker compose -f docker-compose.prod.yml restart nginx
 Alle Dienste stoppen, die Port 80 belegen, dann z. B.:
 
 ```bash
-docker compose -f docker-compose.prod.yml run --rm -p 80:80 certbot certonly --standalone \
+docker compose -f docker-compose.prod.yml run --rm -p 80:80 --entrypoint certbot certbot certonly --standalone \
   --email kontakt@politikpraxis.de \
   --agree-tos \
   --no-eff-email \
@@ -107,6 +107,8 @@ docker compose -f docker-compose.prod.yml run --rm -p 80:80 certbot certonly --s
 ```
 
 Anschließend vollständigen Stack mit `nginx/nginx.conf` starten.
+
+`--entrypoint certbot` ist nötig, weil der Service **certbot** als Entrypoint die Erneuerungsschleife hat: Ohne die Option werden die Argumente ignoriert, und der Container schläft 12 Stunden (bei `-p 80:80` mit belegtem Port 80).
 
 Der Service **certbot** im Compose-Stack führt regelmäßig `certbot renew` aus (gemeinsame Volumes mit nginx). Nach erfolgreicher Erneuerung ggf. `nginx` neu laden (`docker compose ... exec nginx nginx -s reload`), falls laufende Prozesse alte Zertifikate im Speicher halten.
 

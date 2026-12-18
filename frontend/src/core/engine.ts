@@ -6,7 +6,7 @@ import {
   MISSTRAUENSVOTUM_MONATE, trimHistory, MEDIEN_KLIMA_DEFAULT,
 } from './constants';
 import { applyPendingEffects, applyKPIDrift, recalcApproval, decayZustOffsets, roundKpi } from './systems/economics/economy';
-import { berechneWahlprognose } from './systems/medien/wahlprognose';
+import { amtsabnutzung, berechneWahlprognose } from './systems/medien/wahlprognose';
 import { applyCharBonuses, checkUltimatums, applyRessortKonflikt } from './systems/kabinett/characters';
 import { updateCoalitionStability } from './systems/coalition';
 import { advanceRoutes } from './systems/levels';
@@ -557,6 +557,12 @@ const ENGINE_PIPELINE: EnginePhase[] = [
           let newZust = recalcApproval(ctx.s.kpi, ctx.s.zust, ctx.s.zustOffsets);
           if (content.milieus && content.milieus.length > 0) {
             let g = berechneWahlprognose({ ...ctx.s, zust: newZust }, content, complexity);
+            // Amtsabnutzung: auf Stufe 2+ bereits in berechneWahlprognose enthalten; auf Stufe 1
+            // (Fallback zust.g aus recalcApproval) hier abziehen — zust.g wird jeden Monat frisch
+            // aus den KPIs berechnet, der Abschlag kumuliert also nicht.
+            if (!featureActive(complexity, 'milieus_voll')) {
+              g = Math.max(0, Math.round(g - amtsabnutzung(ctx.s.month, complexity)));
+            }
             if (ctx.s.verfassungsgerichtAktiv && !ctx.s.verfassungsgerichtPausiert) {
               g = Math.max(0, g - 3);
             }

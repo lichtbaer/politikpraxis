@@ -50,7 +50,7 @@ Monat 48: Wahl → Wiederwahl ≥ Wahlhürde?
 
 **Win-Bedingung:** Das dreistufige Spielziel entscheidet: `spielziel.gesamtpunkte ≥ 40` (Skala 0–100) aus Bilanz 30 % / Agenda 35 % / Historisches Urteil 35 %; bei überschrittener Wahlhürde zusätzlicher Bonus von 0–4 Punkten. Die Wahlhürde je Komplexitätsstufe (35 % / 38 % / 40 % / 42 %, zentral in `ELECTION_THRESHOLDS_BY_COMPLEXITY`, Feld `electionThreshold` im Spielstand) ist kein alleiniges Siegkriterium — man kann trotz überschrittener Hürde verlieren und trotz verfehlter Hürde gewinnen. Ohne ein einziges beschlossenes Gesetz fällt das Historische Urteil auf 25 (statt neutral 50), und die Legislatur gilt auf keiner Stufe als Erfolg (#267). Auf Stufe 1 muss zusätzlich die komplette Spieler-Agenda (2 Ziele) erfüllt sein. Die Agenda-Säule mittelt über alle Spieler- und Koalitionsziele, jedes Ziel gleich gewichtet; eine Zählziel-Ampel ist ohne jeden Fortschritt rot. Milieu- und Verbandsziele messen seit #475 relativ zum Spielstart: erfüllt, wenn der Wert am Legislaturende mindestens Startwert + 10 beträgt (`*_steigern`, Startwerte in `agendaStartwerte`) — absolute Schwellen lagen teils unter dem Startwert und waren ohne Zutun erfüllt. Die „nichts kaputt gemacht“-Bilanzpunkte (Haushalt, Stabilität, Koalition, Zusammenhalt) sind erst ab 5 beschlossenen Gesetzen voll.
 
-**Lose-Bedingungen:** `spielziel.gesamtpunkte < 40` am Legislaturende (Dreipfeiler-Score: Bilanz/Agenda/Urteil), Koalitionsbruch (Stabilitätswert < 15 %), Misstrauensvotum (6 Monate mit realer Bundestags-Mehrheitsbasis der Opposition: Sitzanteil ≥ 45 % + Koalitionsstabilität < 35 %; kritische Zustimmung < 20 % zählt nur sekundär, wenn einer der beiden primären Faktoren bereits erfüllt ist — Art. 67 GG), gescheiterte Vertrauensfrage oder Rücktritt. Die Wahlhürde allein ist kein Verlustkriterium — sie beeinflusst nur den Wahlbonus (0–4 Punkte).
+**Lose-Bedingungen:** `spielziel.gesamtpunkte < 40` am Legislaturende (Dreipfeiler-Score: Bilanz/Agenda/Urteil), Koalitionsbruch (Stabilitätswert < 15 %), Misstrauensvotum (6 Monate mit realer Bundestags-Mehrheitsbasis der Opposition: Sitzanteil ≥ 45 % + Koalitionsstabilität < 35 %; kritische Zustimmung < 20 % zählt nur sekundär, wenn einer der beiden primären Faktoren bereits erfüllt ist — Art. 67 GG), gescheiterte Vertrauensfrage oder Rücktritt. Die Wahlhürde allein ist kein Verlustkriterium — das Wahlergebnis wirkt aber als Bonus/Malus auf die Gesamtpunkte (linear bis ±15 Punkte bei 10 Prozentpunkten Abstand zur Hürde). Amtsabnutzung senkt die Wahlprognose über die Legislatur, sodass passives Regieren die Hürde verfehlt.
 
 ---
 
@@ -157,6 +157,17 @@ Bei Blockade öffnen sich drei Ausweichrouten:
 - Ideal für Experimentierräume
 
 Alle Routen laufen als Fortschrittsbalken sichtbar auf den Ebenen-Panels. Mehrere Routen können parallel laufen.
+
+**Trade-offs in der Implementierung** (`frontend/src/core/systems/levels.ts`, Konstanten `ROUTE_EFFEKT_ANTEIL` u. a.): Je günstiger und sicherer die Route, desto geringer die nationale Wirkung.
+
+| Route | Kosten / Dauer | Erfolg | Wirkung der Gesetzeseffekte |
+|-------|----------------|--------|-----------------------------|
+| EU-Lobbyismus | 28 PK / 8 Mo | 40–85 % (EU-Klima, Lobbying, Kompromiss) | 100 %, bei Kompromiss 85 % |
+| Länder-Pilot | 18 PK / 5 Mo | 30 % + 60 % × Stimmanteil befreundeter Länder (max. 90 %) | 70 % |
+| Städtebündnis | 10 PK / 4 Mo | sicher | 45 % |
+
+- **Befreundete Länder:** Land-Beziehung ≥ 50 (falls modelliert), sonst Koalitions-Alignment oder MP-Stimmung ≥ 3. Scheitert der Pilot, fällt das Gesetz in die Bundesrats-Blockade zurück (PK verloren, neue Route möglich).
+- **Städtebündnis nur mit kommunalem Bezug:** Tag `kommunen`/`kommune` und Politikfeld mit kommunaler Zuständigkeit (Soziales, Bildung, Infrastruktur/Verkehr, Gesundheit/Pflege, Umwelt/Energie); Tag `kommune` gilt unabhängig vom Politikfeld. Sonst ist der Button deaktiviert und der Grund wird angezeigt.
 
 ---
 

@@ -18,7 +18,7 @@ Random Events reagieren (pausieren Spiel, fordern Entscheidung)
     ↓
 Monat +1
     ↓
-Monat 48: Wahl → Spielziel-Auswertung (Dreipfeiler ≥ 40 Punkte; Wahlhürde gibt Bonus von 0–4 Punkten)
+Monat 48: Wahl → Spielziel-Auswertung (Dreipfeiler ≥ 40 Punkte; Wahlergebnis gibt Bonus/Malus von bis zu ±15 Punkten)
 ```
 
 ---
@@ -41,24 +41,31 @@ Das Spiel endet mit einem Sieg wenn `spielziel.gesamtpunkte ≥ 40` (Skala 0–1
 | Legislatur-Bilanz | 30 % | 10+ KPI-Metriken (Gesetze, Budget, Koalition …) |
 | Agenda | 35 % | Ampelwert eigener + Koalitionsziele (grün=100, gelb=55, rot=15) |
 | Historisches Urteil | 35 % | `langzeit_score` beschlossener Gesetze (0–10, gew. Mittelwert) |
-| Wahlbonus | +0–4 | Zuschlag wenn Wahlergebnis ≥ Wahlhürde |
+| Wahl-Bonus/Malus | −15 … +15 | Linear nach Abstand zur Wahlhürde: +15 ab 10 Pp. darüber, −15 ab 10 Pp. darunter, 0 genau auf der Hürde |
 
 Ohne ein einziges beschlossenes Gesetz fällt das Historische Urteil auf 25 (statt neutral 50 — verhindert passives Gewinnen).
 
-**Wahlhürde (`wahlUeberHuerde`) — Bonus, kein alleiniges Siegkriterium:**
-`wahlergebnis ≥ electionThreshold` entscheidet **nicht** allein über Sieg/Niederlage, liefert aber den Wahlbonus (0–4 Punkte auf den Spielziel-Score). Zwei Sonderfälle sind möglich:
+**Wahlhürde (`wahlUeberHuerde`) — Bonus und Malus, kein alleiniges Siegkriterium:**
+`wahlergebnis ≥ electionThreshold` entscheidet **nicht** allein über Sieg/Niederlage, verschiebt den Spielziel-Score aber spürbar: `berechneWahlbonus()` in `core/spielziel.ts` liefert linear bis zu +15 Punkte über bzw. bis zu −15 Punkte unter der Hürde (volle Höhe ab 10 Prozentpunkten Abstand; Konstanten `SPIELZIEL_WAHLBONUS_MAX`, `SPIELZIEL_WAHLMALUS_MAX`, `SPIELZIEL_WAHL_SPANNE`). Zwei Sonderfälle sind möglich:
 
 - Wahlhürde überschritten, aber Spielziel < 40 → **Niederlage** (trotz Wahlsieg)
 - Wahlhürde unterschritten, aber Spielziel ≥ 40 → **Sieg** (trotz Wahlniederlage)
 
 Wahlhürde je Komplexitätsstufe (gespeichert in `electionThreshold`):
 
-| Stufe | Wahlhürde |
-|-------|-----------|
-| 1 | 35 % |
-| 2 | 38 % |
-| 3 | 40 % |
-| 4 | 42 % |
+| Stufe | Wahlhürde | Amtsabnutzung bis Monat 48 |
+|-------|-----------|----------------------------|
+| 1 | 36 % | −9 Pp. |
+| 2 | 42 % | −17 Pp. |
+| 3 | 43 % | −12 Pp. |
+| 4 | 44 % | −11 Pp. |
+
+**Amtsabnutzung:** Die Wahlprognose sinkt linear über die Legislatur um den Stufenwert
+(`AMTSABNUTZUNG_MAX_BY_COMPLEXITY` in `core/constants.ts`, `amtsabnutzung()` in
+`core/systems/medien/wahlprognose.ts`). Die Startprognose liegt über der Hürde — wer nichts
+tut, rutscht bis zur Wahl darunter; nur aktive, erfolgreiche Regierungsarbeit hält die Prognose
+oben. Stufe 2 hat den höchsten Wert, weil die dort sichtbaren Milieus eine höhere
+Grundzustimmung liefern. Kalibriert mit dem [Balance-Report](../entwicklung/balance-report.md).
 
 **Verlust-Bedingungen (sofortiges Spielende, `won = false`):**
 
@@ -82,6 +89,6 @@ einer regulär beendeten Legislatur kommt aus `legislaturMisserfolgGrund()` in
 | Begriff | Bedeutung |
 |---------|-----------|
 | `won` / `legislaturErfolg` | Primäres Spielergebnis — `spielziel.gesamtpunkte ≥ 40` |
-| `wahlUeberHuerde` | Wahlergebnis ≥ komplexitätsspezifische Schwelle — beeinflusst Bonus, nicht allein das Ergebnis |
+| `wahlUeberHuerde` | Wahlergebnis ≥ komplexitätsspezifische Schwelle — bestimmt Bonus/Malus, nicht allein das Ergebnis |
 | `spielziel` | Dreistufiges Auswertungsobjekt (Typ `SpielzielErgebnis`) aus `core/spielziel.ts` |
-| `electionThreshold` | Komplexitätsabhängige Wahlhürde (35–42 %), im `GameState` gespeichert |
+| `electionThreshold` | Komplexitätsabhängige Wahlhürde (36–44 %), im `GameState` gespeichert |

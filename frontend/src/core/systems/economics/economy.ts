@@ -75,6 +75,14 @@ export function addZustOffset(
   };
 }
 
+/** Grenzen für verzögerte Gesetzeseffekte. ZF bleibt bei 0–100 (Drift nutzt das engere KPI_ZF_BOUNDS). */
+const PENDING_KPI_BOUNDS: Record<keyof KPI, [number, number]> = {
+  al: KPI_AL_BOUNDS,
+  hh: KPI_HH_BOUNDS,
+  gi: KPI_GI_BOUNDS,
+  zf: [0, 100],
+};
+
 export function applyPendingEffects(state: GameState): GameState {
   const remaining: typeof state.pending = [];
   const newKpi = { ...state.kpi };
@@ -82,8 +90,10 @@ export function applyPendingEffects(state: GameState): GameState {
 
   for (const p of state.pending) {
     if (p.month <= state.month) {
-      newKpi[p.key] = Math.max(0, newKpi[p.key] + p.delta);
-      if (p.key === 'zf') newKpi.zf = Math.min(100, newKpi.zf);
+      // Pro KPI die echten Grenzen: vorher Math.max(0, …) für alle — dadurch konnten
+      // Ausgabengesetze den Haushaltssaldo (hh) nie ins Minus drücken, und AL/GI
+      // ignorierten ihre Untergrenzen 2 bzw. 10.
+      newKpi[p.key] = clamp(newKpi[p.key] + p.delta, ...PENDING_KPI_BOUNDS[p.key]);
       newLog.unshift({
         time: formatTime(state.month),
         msg: `Wirkung spürbar: ${p.label}`,
