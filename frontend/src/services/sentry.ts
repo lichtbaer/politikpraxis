@@ -11,7 +11,17 @@ export function initSentry() {
     environment: import.meta.env.VITE_SENTRY_ENVIRONMENT ?? import.meta.env.MODE,
     // Ohne Release lassen sich Issues nicht Deploys zuordnen.
     release: `politikpraxis-frontend@${__APP_VERSION__}`,
-    sendDefaultPii: false,
+    // Sentry 11 ersetzt sendDefaultPii durch dataCollection — die Defaults sammeln dort
+    // ALLES (User-Infos inkl. IP-Ableitung, Cookies, Header, Bodies). Datenschutzerklärung:
+    // keine personenbezogenen Daten, daher explizit abschalten. URL-Query-Parameter auch,
+    // weil Magic-Link- und Passwort-Reset-Tokens in der URL stehen.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+    },
   });
 
   // logger.error → Sentry-Event, logger.warn → Breadcrumb. Damit erreichen die
