@@ -178,6 +178,34 @@ describe('SpielauswertungScreen — Grund für eine verfehlte Legislatur (#267)'
   });
 });
 
+describe('SpielauswertungScreen — Wahl als Bonus und Malus', () => {
+  const basis = {
+    gesamtpunkte: 55,
+    gesamtnote: 'C',
+    bilanzPunkte: 60,
+    agendaPunkte: 58,
+    urteilPunkte: 60,
+    agendaSpielerErfuellt: 2,
+    agendaSpielerGesamt: 2,
+    agendaKoalitionErfuellt: 0,
+    agendaKoalitionGesamt: 0,
+    beschlosseneGesetzeUrteil: 6,
+  };
+
+  it('positiver Wert: als Wahlbonus mit Plus', () => {
+    setupMocks({ state: { spielziel: { ...basis, wahlbonus: 7.5 } }, complexity: 2 });
+    render(<SpielauswertungScreen {...defaultProps} />);
+    expect(screen.getByText(/^Wahlbonus: \+7\.5$/)).toBeInTheDocument();
+  });
+
+  it('negativer Wert: als Wahlmalus mit Minus', () => {
+    setupMocks({ state: { spielziel: { ...basis, wahlbonus: -12 } }, complexity: 2 });
+    render(<SpielauswertungScreen {...defaultProps} />);
+    expect(screen.getByText(/^Wahlmalus: −12\.0$/)).toBeInTheDocument();
+    expect(screen.queryByText(/^Wahlbonus:/)).not.toBeInTheDocument();
+  });
+});
+
 describe('SpielauswertungScreen — vorzeitiges Spielende (#482)', () => {
   it('ohne Wahl: kein Wahlergebnis-/Wahlhürden-Block', () => {
     render(<SpielauswertungScreen {...defaultProps} gewonnen={false} vorzeitigesEnde />);

@@ -177,13 +177,14 @@ export interface LegislaturBilanz {
   };
 }
 
-/** SMA-499: Gesamtbewertung aus Bilanz, Agenda, Urteil (+ Wahlbonus) */
+/** SMA-499: Gesamtbewertung aus Bilanz, Agenda, Urteil (± Wahl-Bonus/Malus) */
 export interface SpielzielSnapshot {
   gesamtpunkte: number;
   gesamtnote: LegislaturBilanzNote;
   bilanzPunkte: number;
   agendaPunkte: number;
   urteilPunkte: number;
+  /** Wahl-Bonus (positiv) bzw. -Malus (negativ), siehe `berechneWahlbonus` */
   wahlbonus: number;
 }
 
