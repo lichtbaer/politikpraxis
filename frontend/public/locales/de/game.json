@@ -2104,7 +2104,15 @@
     "ueberstimmenKeineMehrheit": "Absolute Mehrheit im Bundestag nicht erreichbar",
     "ueberstimmenKeineZweidrittel": "Zweidrittelmehrheit im Bundestag nicht erreichbar",
     "vermittlungsausschuss": "Vermittlungsausschuss anrufen",
-    "vermittlungsausschussTooltip": "Art. 77 Abs. 2 GG: Bei Zustimmungsgesetzen kann die Bundesregierung den Vermittlungsausschuss einmal anrufen. Ein Einigungsvorschlag geht zurück in den Bundesrat, der erneut abstimmt."
+    "vermittlungsausschussTooltip": "Art. 77 Abs. 2 GG: Bei Zustimmungsgesetzen kann die Bundesregierung den Vermittlungsausschuss einmal anrufen. Ein Einigungsvorschlag geht zurück in den Bundesrat, der erneut abstimmt.",
+    "routeWirkung": "Wirkung",
+    "routeErfolg": "Erfolg",
+    "routeErfolgSicher": "sicher",
+    "routeErfolgUnsicher": "unsicher",
+    "routeGesperrt": {
+      "keinKommunalBezug": "Nicht verfügbar: Gesetz hat keinen kommunalen Bezug",
+      "politikfeldNichtKommunal": "Nicht verfügbar: Politikfeld liegt nicht in kommunaler Zuständigkeit"
+    }
   },
   "partnerWiderstand": {
     "titleHinweis": "{{partner}} sieht dieses Gesetz kritisch",

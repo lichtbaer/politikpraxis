@@ -9,6 +9,7 @@ import { featureActive } from './features';
 import { scheduleEffects } from './economics/economy';
 import { applyGesetzMedienAkteureNachBeschluss } from './medien/medienEvents';
 import { nextRandom } from '../rng';
+import { ROUTE_EFFEKT_ANTEIL, EU_ROUTE_EFFEKT_VERWAESSERT, skaliereEffekte } from './levels';
 
 /** Default EU-Klima-Startwerte (Fallback wenn API nicht liefert) */
 const DEFAULT_EU_KLIMA: Record<string, number> = {
@@ -292,12 +293,9 @@ export function resolveEURoute(
 
   if (erfolg) {
     const kofinanzierung = berechneKofinanzierung(feldId, s);
-    let effekte = gesetz.effekte as Record<string, number>;
-    if (route.verwässert) {
-      effekte = Object.fromEntries(
-        Object.entries(effekte).map(([k, v]) => [k, (v ?? 0) * 0.85]),
-      );
-    }
+    // Belohnung fürs Risiko: volle Wirkung, bei Kompromiss leicht verwässert (levels.ts)
+    const effektAnteil = route.verwässert ? EU_ROUTE_EFFEKT_VERWAESSERT : ROUTE_EFFEKT_ANTEIL.eu;
+    const effekte = skaliereEffekte(gesetz.effekte, effektAnteil);
     const lawForEffects = { effekte, lag: gesetz.lag, kurz: gesetz.kurz, gesetzId: route.gesetzId };
     s = scheduleEffects(s, lawForEffects);
     s = applyEUKofinanzierung(s, kofinanzierung);

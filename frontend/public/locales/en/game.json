@@ -2078,7 +2078,15 @@
     "ueberstimmenKeineMehrheit": "Absolute majority in the Bundestag not achievable",
     "ueberstimmenKeineZweidrittel": "Two-thirds majority in the Bundestag not achievable",
     "vermittlungsausschuss": "Call mediation committee",
-    "vermittlungsausschussTooltip": "Art. 77(2) GG: For consent laws the federal government can call the mediation committee once. A proposed agreement goes back to the Bundesrat, which votes again."
+    "vermittlungsausschussTooltip": "Art. 77(2) GG: For consent laws the federal government can call the mediation committee once. A proposed agreement goes back to the Bundesrat, which votes again.",
+    "routeWirkung": "Effect",
+    "routeErfolg": "Success",
+    "routeErfolgSicher": "certain",
+    "routeErfolgUnsicher": "uncertain",
+    "routeGesperrt": {
+      "keinKommunalBezug": "Not available: law has no municipal dimension",
+      "politikfeldNichtKommunal": "Not available: policy field is outside municipal responsibility"
+    }
   },
   "partnerWiderstand": {
     "titleHinweis": "{{partner}} is critical of this bill",
