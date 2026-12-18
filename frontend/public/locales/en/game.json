@@ -2071,7 +2071,15 @@
     "routeName": "Route",
     "routeKosten": "PK cost",
     "routeDauer": "Duration (mo)",
-    "routeStarten": "Start"
+    "routeStarten": "Start",
+    "routeWirkung": "Effect",
+    "routeErfolg": "Success",
+    "routeErfolgSicher": "certain",
+    "routeErfolgUnsicher": "uncertain",
+    "routeGesperrt": {
+      "keinKommunalBezug": "Not available: law has no municipal dimension",
+      "politikfeldNichtKommunal": "Not available: policy field is outside municipal responsibility"
+    }
   },
   "partnerWiderstand": {
     "titleHinweis": "{{partner}} is critical of this bill",

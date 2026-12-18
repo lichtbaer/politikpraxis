@@ -127,6 +127,17 @@ Bei Blockade öffnen sich drei Ausweichrouten:
 
 Alle Routen laufen als Fortschrittsbalken sichtbar auf den Ebenen-Panels. Mehrere Routen können parallel laufen.
 
+**Trade-offs in der Implementierung** (`frontend/src/core/systems/levels.ts`, Konstanten `ROUTE_EFFEKT_ANTEIL` u. a.): Je günstiger und sicherer die Route, desto geringer die nationale Wirkung.
+
+| Route | Kosten / Dauer | Erfolg | Wirkung der Gesetzeseffekte |
+|-------|----------------|--------|-----------------------------|
+| EU-Lobbyismus | 28 PK / 8 Mo | 40–85 % (EU-Klima, Lobbying, Kompromiss) | 100 %, bei Kompromiss 85 % |
+| Länder-Pilot | 18 PK / 5 Mo | 30 % + 60 % × Stimmanteil befreundeter Länder (max. 90 %) | 70 % |
+| Städtebündnis | 10 PK / 4 Mo | sicher | 45 % |
+
+- **Befreundete Länder:** Land-Beziehung ≥ 50 (falls modelliert), sonst Koalitions-Alignment oder MP-Stimmung ≥ 3. Scheitert der Pilot, fällt das Gesetz in die Bundesrats-Blockade zurück (PK verloren, neue Route möglich).
+- **Städtebündnis nur mit kommunalem Bezug:** Tag `kommunen`/`kommune` und Politikfeld mit kommunaler Zuständigkeit (Soziales, Bildung, Infrastruktur/Verkehr, Gesundheit/Pflege, Umwelt/Energie); Tag `kommune` gilt unabhängig vom Politikfeld. Sonst ist der Button deaktiviert und der Grund wird angezeigt.
+
 ---
 
 ## 3.5 Wirtschaftssystem (4 KPIs)

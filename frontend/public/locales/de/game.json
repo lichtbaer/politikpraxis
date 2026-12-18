@@ -2097,7 +2097,15 @@
     "routeName": "Route",
     "routeKosten": "PK-Kosten",
     "routeDauer": "Dauer (Mo)",
-    "routeStarten": "Starten"
+    "routeStarten": "Starten",
+    "routeWirkung": "Wirkung",
+    "routeErfolg": "Erfolg",
+    "routeErfolgSicher": "sicher",
+    "routeErfolgUnsicher": "unsicher",
+    "routeGesperrt": {
+      "keinKommunalBezug": "Nicht verfügbar: Gesetz hat keinen kommunalen Bezug",
+      "politikfeldNichtKommunal": "Nicht verfügbar: Politikfeld liegt nicht in kommunaler Zuständigkeit"
+    }
   },
   "partnerWiderstand": {
     "titleHinweis": "{{partner}} sieht dieses Gesetz kritisch",

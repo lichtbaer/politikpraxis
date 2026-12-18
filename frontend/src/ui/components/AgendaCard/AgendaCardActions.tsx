@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { featureActive } from '../../../core/systems/features';
-import { ROUTE_INFO } from '../../../core/systems/levels';
+import { ROUTE_INFO, ROUTE_EFFEKT_ANTEIL, routeSperrgrund } from '../../../core/systems/levels';
 import { VorbereitungModal } from '../VorbereitungModal/VorbereitungModal';
 import { FramingModal } from '../FramingModal/FramingModal';
 import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
@@ -18,6 +18,8 @@ interface AgendaCardActionsProps {
   lobbyingTooltip: string;
   geschaetztePkKosten: number;
   hasFraming: boolean;
+  /** Erfolgschancen der Ausweichrouten (0–1), Kommune ist sicher */
+  routeErfolgschancen?: { eu?: number; land?: number };
   actions: {
     einbringen: (lawId: string) => void;
     einbringenMitFraming: (lawId: string, framingKey: string | null) => void;
@@ -33,7 +35,7 @@ interface AgendaCardActionsProps {
 export function AgendaCardActions({
   law, pk, complexity, canEinbringen, canLobbying,
   einbringenTooltip, lobbyingTooltip, geschaetztePkKosten,
-  hasFraming, actions,
+  hasFraming, routeErfolgschancen, actions,
 }: AgendaCardActionsProps) {
   const { t } = useTranslation(['common', 'game']);
   const [showVorbereitungModal, setShowVorbereitungModal] = useState(false);
@@ -150,6 +152,8 @@ export function AgendaCardActions({
                 <th>{t('game:agenda.routeName')}</th>
                 <th>{t('game:agenda.routeKosten')}</th>
                 <th>{t('game:agenda.routeDauer')}</th>
+                <th>{t('game:agenda.routeWirkung')}</th>
+                <th>{t('game:agenda.routeErfolg')}</th>
                 <th></th>
               </tr>
             </thead>
@@ -159,12 +163,29 @@ export function AgendaCardActions({
                 const overrides = law.route_overrides?.[route];
                 const cost = overrides?.cost ?? info.cost;
                 const dur = overrides?.dur ?? info.dur;
-                const canRoute = pk >= cost;
+                const sperrgrund = routeSperrgrund(law, route);
+                const canRoute = pk >= cost && !sperrgrund;
+                const chance = route === 'kommune' ? 1 : routeErfolgschancen?.[route];
                 return (
                   <tr key={route}>
-                    <td>{t(`game:routes.${route}`)}</td>
-                    <td className={!canRoute ? styles.routeCostInsufficient : undefined}>{cost} PK</td>
+                    <td>
+                      {t(`game:routes.${route}`)}
+                      {sperrgrund && (
+                        <span className={styles.routeSperrgrund}>
+                          {t(`game:agenda.routeGesperrt.${sperrgrund}`)}
+                        </span>
+                      )}
+                    </td>
+                    <td className={pk < cost ? styles.routeCostInsufficient : undefined}>{cost} PK</td>
                     <td>{dur}</td>
+                    <td>{Math.round(ROUTE_EFFEKT_ANTEIL[route] * 100)} %</td>
+                    <td>
+                      {chance == null
+                        ? t('game:agenda.routeErfolgUnsicher')
+                        : chance >= 1
+                          ? t('game:agenda.routeErfolgSicher')
+                          : `${Math.round(chance * 100)} %`}
+                    </td>
                     <td>
                       <button
                         type="button"

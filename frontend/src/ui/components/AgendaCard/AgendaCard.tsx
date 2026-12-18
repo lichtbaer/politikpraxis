@@ -8,6 +8,8 @@ import { getVorstufenBoni } from '../../../core/systems/legislation/gesetzLebens
 import { isVerfassungsgerichtBlockiert } from '../../../core/systems/parliament/parliament';
 import { einbringenPkKosten } from '../../../core/commands/einbringen';
 import { isEinspruchsgesetz } from '../../../core/systems/institutions/bundesrat';
+import { laenderRouteErfolgschance } from '../../../core/systems/levels';
+import { bewerteEURoute } from '../../../core/systems/eu';
 import {
   kannGesetzEingebracht,
   getFehlendeRequires,
@@ -71,6 +73,12 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
   const projekt = state.gesetzProjekte?.[law.id];
   const boni = getVorstufenBoni(state, law.id);
   const hasFraming = featureActive(complexity, 'framing') && (law.framing_optionen?.length ?? 0) > 0;
+  const routeErfolgschancen = law.status === 'blockiert' && law.blockiert === 'bundesrat'
+    ? {
+      land: laenderRouteErfolgschance(state),
+      eu: bewerteEURoute(state, law.id, [], complexity).erfolgschance,
+    }
+    : undefined;
 
   const haushalt = state.haushalt;
   const spielraum = haushalt?.spielraum ?? 0;
@@ -277,6 +285,7 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
             lobbyingTooltip={lobbyingTooltip}
             geschaetztePkKosten={geschaetztePkKosten}
             hasFraming={hasFraming}
+            routeErfolgschancen={routeErfolgschancen}
             actions={actions}
           />
         </div>
