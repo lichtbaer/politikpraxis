@@ -4,6 +4,12 @@
  */
 import { tick } from '../engine';
 import { createInitialState } from '../state';
+import { applyAusrichtung } from '../systems/ausrichtung';
+import { startRoute } from '../systems/levels';
+import { startEURoute } from '../systems/eu';
+import { berechneKoalitionspartnerKandidaten } from '../systems/koalition';
+import { featureActive } from '../systems/features';
+import { PARTEI_STARTPUNKTE, SPIELBARE_PARTEIEN, type SpielerParteiId } from '../../data/defaults/parteien';
 import { lobbying, fraktionssitzung } from '../systems/parliament/parliament';
 import { koalitionsrunde, prioritaetsgespraech } from '../systems/koalition';
 import {
@@ -26,9 +32,18 @@ import { startKommunalPilot } from '../systems/legislation/gesetzLebenszyklus';
 import { laenderGipfel } from '../systems/ebeneActions';
 import { vermittlungsausschuss } from '../systems/legislation/vermittlung';
 import { resolveEvent } from '../systems/events/events';
-import type { GameState, ContentBundle, SpielendeGrund, UrteilDetail, UrteilTeilpunkte } from '../types';
+import type { Ausrichtung } from '../systems/ausrichtung';
+import type {
+  GameState,
+  ContentBundle,
+  KoalitionspartnerParteiId,
+  RouteType,
+  SpielendeGrund,
+  UrteilDetail,
+  UrteilTeilpunkte,
+} from '../types';
 import { legislaturMisserfolgGrund, type LegislaturMisserfolgGrund } from '../spielziel';
-import type { StrategyAction, Strategy } from './strategien';
+import { setzeSimIdeologie, type StrategyAction, type Strategy } from './strategien';
 import {
   LEGISLATUR_MONATE,
   ELECTION_THRESHOLDS_BY_COMPLEXITY,
@@ -82,6 +97,8 @@ export interface SimResult {
   einbringenHaengerMax: number;
   /** #483: Auflösung von Partner-Widerstand (Trotzdem / Koalitionsrunde / verschoben) */
   partnerEntscheidungen?: PartnerEntscheidungen;
+  /** Ausweichrouten und Vermittlungsausschuss nach Bundesrats-Blockaden */
+  routen?: RoutenStatistik;
 }
 
 export interface AggregatedResult {
@@ -116,6 +133,8 @@ export interface AggregatedResult {
     haeufigster: VerlustGrund | null;
     counts: Record<VerlustGrund, number>;
   };
+  /** Ausweichrouten: Summen über alle nicht-gecrashten Runs */
+  routen: RoutenStatistik;
 }
 
 const DEFAULT_AUSRICHTUNG = { wirtschaft: -20, gesellschaft: -40, staat: -15 };
@@ -139,6 +158,64 @@ export interface PartnerEntscheidungen {
 }
 
 /**
+ * #466 / Ausweichrouten: Wie oft die Sim nach einer Bundesrats-Blockade ausweicht.
+ * `gestartet` zählt gestartete Routen (Städtebündnis, Länder-Pilot, EU), `beschlossen`
+ * die am Legislaturende über eine Route beschlossenen Gesetze, `vermittlung` die von der
+ * Regierung angerufenen Vermittlungsausschüsse.
+ */
+export interface RoutenStatistik {
+  gestartet: Record<RouteType, number>;
+  beschlossen: Record<RouteType, number>;
+  vermittlung: number;
+}
+
+function leereRoutenStatistik(): RoutenStatistik {
+  return {
+    gestartet: { kommune: 0, land: 0, eu: 0 },
+    beschlossen: { kommune: 0, land: 0, eu: 0 },
+    vermittlung: 0,
+  };
+}
+
+/**
+ * #466: Eine wählbare Startkonstellation — Spielerpartei und Koalitionspartner
+ * (`null` auf Stufen ohne Koalitionspartner).
+ */
+export interface Konstellation {
+  partei: SpielerParteiId;
+  partner: KoalitionspartnerParteiId | null;
+}
+
+/** Kurzlabel einer Konstellation, z. B. `CDP + LDP` */
+export function konstellationLabel(k: Konstellation): string {
+  const kuerzel = (id: string) => SPIELBARE_PARTEIEN.find(p => p.id === id)?.kuerzel ?? id.toUpperCase();
+  return k.partner ? `${kuerzel(k.partei)} + ${kuerzel(k.partner)}` : kuerzel(k.partei);
+}
+
+/** So viele Partner bietet das Onboarding zur Wahl an (WahlnachtOnboarding: Top-2 nach Distanz). */
+const ONBOARDING_PARTNER_AUSWAHL = 2;
+
+/**
+ * #466: Alle Konstellationen, die eine Spielerin auf der Stufe wählen kann — wie das
+ * Onboarding (`WahlnachtOnboarding`):
+ * - Stufe 1: keine Parteiwahl (SDP), kein Koalitionspartner.
+ * - Stufe 2: Parteiwahl, Partner automatisch (nächster nach Ideologie-Distanz).
+ * - Stufe 3+: Parteiwahl und Wahl zwischen den zwei nächsten Partnern. Die Ideologie ist der
+ *   Startpunkt der Partei (der Regler im Onboarding steht anfangs dort).
+ */
+export function waehlbareKonstellationen(complexity: number): Konstellation[] {
+  if (complexity < 2) return [{ partei: 'sdp', partner: null }];
+  const mitPartner = featureActive(complexity, 'koalitionspartner');
+  const auswahl = complexity >= 3 ? ONBOARDING_PARTNER_AUSWAHL : 1;
+  return SPIELBARE_PARTEIEN.flatMap(({ id }): Konstellation[] => {
+    if (!mitPartner) return [{ partei: id, partner: null }];
+    return berechneKoalitionspartnerKandidaten(id, PARTEI_STARTPUNKTE[id])
+      .slice(0, auswahl)
+      .map(k => ({ partei: id, partner: k.parteiId }));
+  });
+}
+
+/**
  * Löst pendingPartnerWiderstand in der Simulation automatisch auf (ohne UI) — wie eine
  * umsichtige Spielerin im Modal:
  * - Hinweis: „Trotzdem“ (−5, die Koalitionsrunde ist dafür nicht vorgesehen).
@@ -154,17 +231,18 @@ function autoResolvePartnerWiderstand(
   content: ContentBundle,
   complexity: number,
   stats: PartnerEntscheidungen,
+  ausrichtung: Ausrichtung,
 ): GameState {
   const pending = state.pendingPartnerWiderstand;
   if (!pending) return state;
-  const input = { ausrichtung: DEFAULT_AUSRICHTUNG, complexity, content };
+  const input = { ausrichtung, complexity, content };
 
   if (pending.intensitaet === 'hinweis') {
     stats.trotzdem++;
     return partnerWiderstandTrotzdemCommand(state, input).state;
   }
   const rundeLeistbar =
-    state.pk >= 15 + einbringenPkKosten(state, pending.lawId, DEFAULT_AUSRICHTUNG, complexity);
+    state.pk >= 15 + einbringenPkKosten(state, pending.lawId, ausrichtung, complexity);
   if (rundeLeistbar) {
     stats.runde++;
     const { state: s } = partnerWiderstandKoalitionsverhandlungCommand(state, input);
@@ -196,6 +274,7 @@ function autoResolveGegenfinanzierung(
   state: GameState,
   content: ContentBundle,
   complexity: number,
+  ausrichtung: Ausrichtung,
 ): GameState {
   const pending = state.pendingGegenfinanzierung;
   if (!pending) return state;
@@ -223,7 +302,7 @@ function autoResolveGegenfinanzierung(
       gesetzId: pending.gesetzId,
       option,
       subOption,
-      ausrichtung: DEFAULT_AUSRICHTUNG,
+      ausrichtung,
       complexity,
       content,
     });
@@ -239,15 +318,17 @@ function applyAction(
   content: ContentBundle,
   complexity: number,
   stats: PartnerEntscheidungen,
+  ausrichtung: Ausrichtung,
+  routen: RoutenStatistik,
 ): GameState {
   switch (action.typ) {
     case 'einbringen': {
       const { gesetzId } = action;
       // Reicht das PK nicht, ist der Button im Spiel gesperrt — kein Modal, keine Gegenfinanzierung.
-      if (state.pk < einbringenPkKosten(state, gesetzId, DEFAULT_AUSRICHTUNG, complexity)) return state;
+      if (state.pk < einbringenPkKosten(state, gesetzId, ausrichtung, complexity)) return state;
       const { state: s1 } = einbringenCommand(state, {
         lawId: gesetzId,
-        ausrichtung: DEFAULT_AUSRICHTUNG,
+        ausrichtung,
         complexity,
         content,
       });
@@ -256,8 +337,8 @@ function applyAction(
       let s = s1;
       for (let i = 0; i < 4 && (s.pendingGegenfinanzierung || s.pendingPartnerWiderstand); i++) {
         s = s.pendingGegenfinanzierung
-          ? autoResolveGegenfinanzierung(s, content, complexity)
-          : autoResolvePartnerWiderstand(s, content, complexity, stats);
+          ? autoResolveGegenfinanzierung(s, content, complexity, ausrichtung)
+          : autoResolvePartnerWiderstand(s, content, complexity, stats, ausrichtung);
       }
       return { ...s, pendingGegenfinanzierung: undefined, pendingPartnerWiderstand: undefined };
     }
@@ -280,7 +361,7 @@ function applyAction(
     case 'verbandGespraech':
       return verbandGespraech(state, action.verbandId, content.verbaende ?? [], complexity);
     case 'wahlkampfRede':
-      return wahlkampfRede(state, action.milieuId, content, DEFAULT_AUSRICHTUNG, complexity);
+      return wahlkampfRede(state, action.milieuId, content, ausrichtung, complexity);
     case 'wahlkampfKoalition':
       return wahlkampfKoalition(state, content, complexity);
     case 'wahlkampfMedienoffensive':
@@ -293,8 +374,22 @@ function applyAction(
       return laenderGipfel(state, complexity);
     case 'prioritaetsgespraech':
       return prioritaetsgespraech(state, action.gesetzId, complexity);
-    case 'vermittlungsausschuss':
-      return vermittlungsausschuss(state, action.gesetzId, complexity);
+    case 'vermittlungsausschuss': {
+      const s = vermittlungsausschuss(state, action.gesetzId, complexity);
+      if (s !== state) routen.vermittlung++;
+      return s;
+    }
+    case 'ausweichroute': {
+      // Wie gameStore.doStartRoute: EU-Route über die dreiphasige EU-Mechanik (Option „direkt“)
+      const s = action.route === 'eu'
+        ? startEURoute(state, action.gesetzId, 'direkt', content, complexity)
+        : startRoute(state, action.gesetzId, action.route);
+      if (s.gesetze.find(g => g.id === action.gesetzId)?.status === 'ausweich'
+        && state.gesetze.find(g => g.id === action.gesetzId)?.status !== 'ausweich') {
+        routen.gestartet[action.route]++;
+      }
+      return s;
+    }
     case 'einspruchZurueckweisen':
       // Wie gameStore.doUeberstimmeBReinspruch: Beschluss mit Milieu-/Medien-Kontext
       return ueberstimmeBReinspruch(state, action.gesetzId, {
@@ -363,9 +458,40 @@ export function runSingleSim(
   strategy: Strategy,
   complexity: number = 4,
   spielerAgendaIds?: string[],
+  konstellation?: Konstellation,
 ): SimResult {
+  setzeSimIdeologie(konstellation ? PARTEI_STARTPUNKTE[konstellation.partei] : null);
   try {
-    let state = createInitialState(content, complexity, DEFAULT_AUSRICHTUNG);
+    // #466: Ohne Konstellation bleibt die bisherige Standardpartie (SDP-Default, Ausrichtung
+    // DEFAULT_AUSRICHTUNG, nächster Partner) — die Report-Zahlen bleiben vergleichbar. Mit
+    // Konstellation startet die Sim wie gameStore.init nach dem Onboarding: Partei,
+    // Partei-Startpunkt als Ausrichtung (einmalig angewandt), gewählter Partner.
+    const ausrichtung: Ausrichtung = konstellation ? PARTEI_STARTPUNKTE[konstellation.partei] : DEFAULT_AUSRICHTUNG;
+    let state: GameState;
+    if (konstellation) {
+      const partei = SPIELBARE_PARTEIEN.find(p => p.id === konstellation.partei);
+      if (!partei) throw new Error(`Unbekannte Partei ${konstellation.partei}`);
+      state = createInitialState(
+        content,
+        complexity,
+        ausrichtung,
+        { id: partei.id, kuerzel: partei.kuerzel, farbe: partei.farbe, name: partei.name },
+        undefined,
+        'sie',
+        konstellation.partner ?? undefined,
+      );
+      // createInitialState fällt bei ungültigem Partner still auf den nächsten zurück —
+      // die Sim soll dann laut scheitern statt die falsche Konstellation zu messen.
+      const partnerIst = state.koalitionspartner?.id ?? null;
+      if (partnerIst !== konstellation.partner) {
+        throw new Error(
+          `Konstellation ${konstellationLabel(konstellation)} nicht startbar (Partner: ${partnerIst ?? 'keiner'})`,
+        );
+      }
+      state = applyAusrichtung(state, ausrichtung);
+    } else {
+      state = createInitialState(content, complexity, DEFAULT_AUSRICHTUNG);
+    }
     // Reale Wahlhürde der simulierten Stufe — die Sim soll messen, was Spieler tatsächlich erleben.
     state = {
       ...state,
@@ -380,6 +506,16 @@ export function runSingleSim(
       waehlbareSpielerAgendaZiele(content, complexity, state.spielerPartei?.id).map((z) => z.id),
     );
     const wunsch = (spielerAgendaIds ?? []).filter((id) => waehlbar.has(id));
+    // #466: Fehlen einer Partei Wunschziele (z. B. Klimawende für CDP/LDP), füllt die Sim wie
+    // eine Spielerin mit den nächsten wählbaren Zielen auf — sonst spielte sie mit weniger
+    // Zielen als das Onboarding verlangt. Nur mit Konstellation, die Standardpartie bleibt gleich.
+    if (konstellation && wunsch.length > 0) {
+      const soll = spielerAgendaZielAnzahl(complexity, waehlbar.size);
+      for (const id of waehlbar) {
+        if (wunsch.length >= soll) break;
+        if (!wunsch.includes(id)) wunsch.push(id);
+      }
+    }
     const agenda = wunsch.slice(0, spielerAgendaZielAnzahl(complexity, wunsch.length));
     if (agenda.length > 0) {
       state = { ...state, spielerAgenda: agenda };
@@ -387,6 +523,7 @@ export function runSingleSim(
 
     let pkKnappeMonate = 0;
     const partnerEntscheidungen: PartnerEntscheidungen = { trotzdem: 0, runde: 0, verschoben: 0 };
+    const routen = leereRoutenStatistik();
     let pkRegenSumme = 0;
     let engineErrors = 0;
     const engineErrorDetails: string[] = [];
@@ -411,11 +548,11 @@ export function runSingleSim(
       );
       const leistbar =
         versuch != null &&
-        state.pk >= einbringenPkKosten(state, versuch.gesetzId, DEFAULT_AUSRICHTUNG, complexity);
+        state.pk >= einbringenPkKosten(state, versuch.gesetzId, ausrichtung, complexity);
 
       // Aktionen sequenziell anwenden (jede prüft ihre eigene PK-Affordability)
       for (const a of actions) {
-        state = applyAction(state, a, content, complexity, partnerEntscheidungen);
+        state = applyAction(state, a, content, complexity, partnerEntscheidungen, ausrichtung, routen);
       }
 
       if (versuch && leistbar && state.gesetze.find(g => g.id === versuch.gesetzId)?.status === 'entwurf') {
@@ -431,7 +568,7 @@ export function runSingleSim(
       pkRegenSumme += berechnePkRegen(state.zust.g, complexity);
 
       // Engine-Tick (echte Engine!)
-      state = tick(state, content, complexity, DEFAULT_AUSRICHTUNG);
+      state = tick(state, content, complexity, ausrichtung);
 
       // Abgefangene Systemfehler aus engineDiagnostics erfassen (Monat + Phase + System)
       for (const diag of state.engineDiagnostics ?? []) {
@@ -450,6 +587,10 @@ export function runSingleSim(
 
       // Spielende prüfen
       if (state.gameOver) break;
+    }
+
+    for (const g of state.gesetze) {
+      if (g.status === 'beschlossen' && g.route) routen.beschlossen[g.route]++;
     }
 
     const saldo = state.haushalt?.saldo ?? 0;
@@ -482,6 +623,7 @@ export function runSingleSim(
       zfEnde: state.kpi.zf,
       einbringenHaengerMax,
       partnerEntscheidungen,
+      routen,
     };
   } catch (e) {
     return {
@@ -500,6 +642,8 @@ export function runSingleSim(
       zfEnde: 0,
       einbringenHaengerMax: 0,
     };
+  } finally {
+    setzeSimIdeologie(null);
   }
 }
 
@@ -518,6 +662,20 @@ function teilMedian(valid: SimResult[]): UrteilTeilpunkte {
     legitimation: med('legitimation'),
     kohaerenz: med('kohaerenz'),
   };
+}
+
+/** Summiert die Routen-Statistik über Runs */
+function summiereRouten(valid: SimResult[]): RoutenStatistik {
+  const summe = leereRoutenStatistik();
+  for (const e of valid) {
+    if (!e.routen) continue;
+    for (const r of ['kommune', 'land', 'eu'] as const) {
+      summe.gestartet[r] += e.routen.gestartet[r];
+      summe.beschlossen[r] += e.routen.beschlossen[r];
+    }
+    summe.vermittlung += e.routen.vermittlung;
+  }
+  return summe;
 }
 
 /** Aggregiert N Simulationsergebnisse */
@@ -619,6 +777,7 @@ export function aggregiere(ergebnisse: SimResult[]): AggregatedResult {
     gesetze: { median: median(gesetzeArr) },
     einbringenHaengerMax: ergebnisse.reduce((m, e) => Math.max(m, e.einbringenHaengerMax), 0),
     verlustGrund: { haeufigster: verlustHaeufigster, counts: verlustCounts },
+    routen: summiereRouten(valid),
   };
 }
 
@@ -629,10 +788,11 @@ export function monteCarlo(
   n: number = 200,
   complexity: number = 4,
   spielerAgendaIds?: string[],
+  konstellation?: Konstellation,
 ): AggregatedResult {
   const ergebnisse: SimResult[] = [];
   for (let i = 0; i < n; i++) {
-    ergebnisse.push(runSingleSim(content, strategy, complexity, spielerAgendaIds));
+    ergebnisse.push(runSingleSim(content, strategy, complexity, spielerAgendaIds, konstellation));
   }
   return aggregiere(ergebnisse);
 }

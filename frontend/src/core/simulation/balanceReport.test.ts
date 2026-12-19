@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { aggregiere, bestimmeVerlustGrund, type SimResult, type VerlustGrund } from './balanceSim';
-import { formatVerlustVerteilung, generateBalanceReport } from '../../../scripts/balanceReportCore';
+import { formatRouten, formatVerlustVerteilung, generateBalanceReport } from '../../../scripts/balanceReportCore';
 import { createInitialState } from '../state';
 import { DEFAULT_CONTENT } from '../../data/defaults/scenarios';
 import { SPIELZIEL_ERFOLG_SCHWELLE } from '../spielziel';
@@ -157,4 +157,40 @@ describe('generateBalanceReport — Smoke (Issue #210)', () => {
     expect(json.bloecke[0].rows.length).toBe(json.strategienAnzahl);
     expect(json.bloecke[0].rows[0].ergebnis.verlustGrund).toBeDefined();
   }, 60_000);
+});
+
+describe('generateBalanceReport — Konstellationen (#466)', () => {
+  it('erzeugt je wählbarer Konstellation eine Zeile und die Detailtabellen', () => {
+    const { markdown, json } = generateBalanceReport({
+      n: 1,
+      complexities: [4],
+      strategies: ['pk_horten'],
+      konstellationStufen: [4],
+      konstellationStrategien: ['pk_horten', 'ebenenwechsler'],
+    });
+    expect(markdown).toContain('## Konstellationen, Komplexität 4');
+    expect(markdown).toContain('| CDP + SDP |');
+    expect(markdown).toContain('### LDP + CDP');
+    expect(json.konstellationBloecke).toHaveLength(1);
+    expect(json.konstellationBloecke[0].konstellationen).toHaveLength(10);
+    expect(json.konstellationBloecke[0].strategien).toEqual(['pk_horten', 'ebenenwechsler']);
+  }, 60_000);
+
+  it('ohne Anforderung kein Konstellations-Abschnitt', () => {
+    const { markdown, json } = generateBalanceReport({ n: 1, complexities: [1], strategies: ['pk_horten'] });
+    expect(json.konstellationBloecke).toEqual([]);
+    expect(markdown).not.toContain('## Konstellationen');
+  }, 60_000);
+});
+
+describe('formatRouten', () => {
+  it('nennt gestartet/beschlossen je Route und die Vermittlungsausschüsse', () => {
+    expect(
+      formatRouten({
+        gestartet: { kommune: 3, land: 2, eu: 1 },
+        beschlossen: { kommune: 3, land: 1, eu: 0 },
+        vermittlung: 4,
+      }),
+    ).toBe('Städte 3/3 · Länder 2/1 · EU 1/0 · VA 4');
+  });
 });

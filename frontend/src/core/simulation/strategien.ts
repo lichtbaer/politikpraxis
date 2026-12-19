@@ -3,17 +3,21 @@
  * Port der Python-Strategien aus backend/tests/simulation/strategien.py
  * auf die echte TypeScript-Engine.
  */
-import type { GameState, ContentBundle, Law } from '../types';
+import type { GameState, ContentBundle, Ideologie, Law, RouteType } from '../types';
+import { getGesetzIdeologie } from '../systems/koalition';
+import { ALLE_PARTEIEN } from '../../data/defaults/koalitionspartner';
 import { kannGesetzEingebracht } from '../gesetz';
 import { isVerfassungsgerichtBlockiert } from '../systems/parliament/parliament';
 import { featureActive } from '../systems/features';
 import { brauchtGegenfinanzierung, berechneOptionen } from '../systems/economics/gegenfinanzierung';
 import { buildAgendaSidebarRows } from '../agendaTracking';
 import { dientAktivemZiel, haushaltsWirkung } from '../urteil';
-import { milieuGesetzKongruenz } from '../ideologie';
-import { MILIEU_SCORE_SCHWELLEN, EINSPRUCH_UEBERSTIMMUNG_PK } from '../constants';
+import { berechneKongruenz, milieuGesetzKongruenz } from '../ideologie';
+import { MILIEU_SCORE_SCHWELLEN, EINSPRUCH_UEBERSTIMMUNG_PK, LEGISLATUR_MONATE } from '../constants';
 import { kannVermitteln } from '../systems/legislation/vermittlung';
 import { kannEinspruchZurueckweisen } from '../systems/institutions/gesetzgebungsverfahren';
+import { ROUTE_INFO, ROUTE_EFFEKT_ANTEIL, routeSperrgrund, laenderRouteErfolgschance } from '../systems/levels';
+import { bewerteEURoute } from '../systems/eu';
 
 /** Ein Bundesrats-Einspruch, den der Bundestag jetzt zurückweisen kann (Quorum + PK) */
 function zurueckweisbarerEinspruch(state: GameState): Law | undefined {
@@ -42,7 +46,9 @@ export type StrategyAction =
   | { typ: 'prioritaetsgespraech'; gesetzId: string }
   | { typ: 'vermittlungsausschuss'; gesetzId: string }
   /** Art. 77 Abs. 4 GG: Bundestag weist einen Bundesrats-Einspruch zurück (15 PK) */
-  | { typ: 'einspruchZurueckweisen'; gesetzId: string };
+  | { typ: 'einspruchZurueckweisen'; gesetzId: string }
+  /** Ebenenwechsel nach Bundesrats-Blockade (Städtebündnis, Länder-Pilot, EU) */
+  | { typ: 'ausweichroute'; gesetzId: string; route: RouteType };
 
 /**
  * Eine Strategie liefert pro Monat entweder eine einzelne Aktion oder — um das
@@ -82,12 +88,57 @@ function gegenfinanzierbar(state: GameState, law: Law, content: ContentBundle, c
   return berechneOptionen(state, law, content, complexity).some(o => o.verfuegbar);
 }
 
-/** Kongruenz-Score Gesetz vs. Partei (vereinfacht) */
-function kongruenz(law: Law, partei: 'sdp' | 'cdp'): number {
+/** Links-rechts-Score eines Gesetzes (vereinfacht): negativ = links, positiv = rechts */
+function lrScore(law: Law): number {
   const ideo = law.ideologie;
   if (!ideo) return 0;
-  const score = ideo.wirtschaft * 0.4 + ideo.gesellschaft * 0.35 + ideo.staat * 0.25;
-  return partei === 'sdp' ? score : -score;
+  return ideo.wirtschaft * 0.4 + ideo.gesellschaft * 0.35 + ideo.staat * 0.25;
+}
+
+type Lager = 'links' | 'rechts';
+
+/** Gesetze sortiert nach Nähe zum Lager — die linkesten bzw. rechtesten zuerst. */
+function nachLager(gesetze: Law[], lager: Lager): Law[] {
+  return [...gesetze].sort((a, b) => (lager === 'links' ? lrScore(a) - lrScore(b) : lrScore(b) - lrScore(a)));
+}
+
+/**
+ * #466: Ideologie, an der die Strategien in einer Konstellations-Partie Gesetze auswählen.
+ * `runSingleSim` setzt sie für die Dauer eines Laufs mit Konstellation (sonst `null`).
+ * Ein Modul-Kontext statt eines Strategie-Parameters, weil sich die Strategien gegenseitig
+ * aufrufen und die Signatur `Strategy` sonst überall wachsen müsste.
+ */
+let simIdeologie: Ideologie | null = null;
+
+/** Setzt die Auswahl-Ideologie für die folgenden Strategie-Aufrufe (`null` = Standardpartie). */
+export function setzeSimIdeologie(ideologie: Ideologie | null): void {
+  simIdeologie = ideologie;
+}
+
+/**
+ * Gesetze nach Kongruenz zur Regierung — die passendsten zuerst.
+ * - Standardpartie (ohne Konstellation): die linkesten Gesetze zuerst, wie bisher (SDP-Default,
+ *   Report-Zahlen bleiben vergleichbar).
+ * - #466 Konstellation: Kongruenz zum Koalitionsvertrags-Profil (60 % eigene Ausrichtung,
+ *   40 % Partner), wie eine Spielerin, die ihre Gesetze auch durch die Koalition bringen will.
+ *   Eine reine Lager-Sortierung schickte die CDP mit Privatisierungen in die Große Koalition.
+ */
+function nachSpielerKongruenz(state: GameState, gesetze: Law[]): Law[] {
+  if (!simIdeologie) return nachLager(gesetze, 'links');
+  const ziel = state.koalitionsvertragProfil ?? simIdeologie;
+  return [...gesetze].sort(
+    (a, b) => berechneKongruenz(ziel, getGesetzIdeologie(b)) - berechneKongruenz(ziel, getGesetzIdeologie(a)),
+  );
+}
+
+/** Gesetze, die dem Partner am stärksten widersprechen, zuerst (koalitionsbrecher). */
+function gegenPartner(state: GameState, gesetze: Law[]): Law[] {
+  const partner = state.koalitionspartner?.id;
+  if (!simIdeologie || !partner) return nachLager(gesetze, 'rechts');
+  const ideo = ALLE_PARTEIEN.find((p) => p.id === partner)?.ideologie ?? simIdeologie;
+  return [...gesetze].sort(
+    (a, b) => berechneKongruenz(ideo, getGesetzIdeologie(a)) - berechneKongruenz(ideo, getGesetzIdeologie(b)),
+  );
 }
 
 // =============================================================================
@@ -182,8 +233,7 @@ export function strategieIdeologischSdp(
 ): StrategyAction {
   const gesetze = verfuegbareGesetze(state, content, complexity);
   if (gesetze.length === 0 || state.pk < 15) return { typ: 'nichts' };
-  // Höchster kongruenz(·,'sdp') = am linksten (negativster Achsen-Mix)
-  const passend = [...gesetze].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+  const passend = nachLager(gesetze, 'links');
   return { typ: 'einbringen', gesetzId: passend[0].id };
 }
 
@@ -195,7 +245,8 @@ export function strategieIdeologischCdp(
 ): StrategyAction {
   const gesetze = verfuegbareGesetze(state, content, complexity);
   if (gesetze.length === 0 || state.pk < 15) return { typ: 'nichts' };
-  const passend = [...gesetze].sort((a, b) => kongruenz(b, 'cdp') - kongruenz(a, 'cdp'));
+  // #466: sortierte bisher wie ideologisch_sdp (Vorzeichenfehler) und wählte linke Gesetze
+  const passend = nachLager(gesetze, 'rechts');
   return { typ: 'einbringen', gesetzId: passend[0].id };
 }
 
@@ -220,7 +271,7 @@ export function strategieMusterschueler(
   if (bereitsGebracht < gesetzeErwartet) {
     const gesetze = verfuegbareGesetze(state, content, complexity);
     if (gesetze.length > 0) {
-      const passend = [...gesetze].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+      const passend = nachSpielerKongruenz(state, gesetze);
       return { typ: 'einbringen', gesetzId: passend[0].id };
     }
   }
@@ -258,8 +309,8 @@ export function strategieKoalitionsbrecher(
   if (state.pk < 15) return { typ: 'nichts' };
   const gesetze = verfuegbareGesetze(state, content, complexity);
   if (gesetze.length === 0) return { typ: 'nichts' };
-  // Gesetze mit niedrigster CDP-Kongruenz (widerspricht Partner)
-  const widersprechend = [...gesetze].sort((a, b) => kongruenz(a, 'cdp') - kongruenz(b, 'cdp'));
+  // Gesetze, die dem Partner widersprechen (Standardpartie: die rechtesten gegen den GP-Partner)
+  const widersprechend = gegenPartner(state, gesetze);
   return { typ: 'einbringen', gesetzId: widersprechend[0].id };
 }
 
@@ -333,7 +384,7 @@ export function strategieBundesratProfi(
   // Gesetze einbringen
   const gesetze = verfuegbareGesetze(state, content, complexity);
   if (gesetze.length > 0 && state.pk >= 15) {
-    const passend = [...gesetze].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+    const passend = nachSpielerKongruenz(state, gesetze);
     return { typ: 'einbringen', gesetzId: passend[0].id };
   }
 
@@ -360,7 +411,7 @@ export function strategieKabinettspfleger(
   // Gesetze einbringen (SDP-kongruent)
   const gesetze = verfuegbareGesetze(state, content, complexity);
   if (gesetze.length > 0 && state.pk >= 15) {
-    const passend = [...gesetze].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+    const passend = nachSpielerKongruenz(state, gesetze);
     return { typ: 'einbringen', gesetzId: passend[0].id };
   }
 
@@ -448,7 +499,7 @@ export function strategieWahlkaempfer(
   // Normale Phase: Gesetze einbringen
   const gesetze = verfuegbareGesetze(state, content, complexity);
   if (gesetze.length > 0 && state.pk >= 15) {
-    const passend = [...gesetze].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+    const passend = nachSpielerKongruenz(state, gesetze);
     return { typ: 'einbringen', gesetzId: passend[0].id };
   }
   return { typ: 'nichts' };
@@ -474,7 +525,7 @@ export function strategieKoalitionsmanager(
   // Gesetze einbringen
   const gesetze = verfuegbareGesetze(state, content, complexity);
   if (gesetze.length > 0 && state.pk >= 15) {
-    const passend = [...gesetze].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+    const passend = nachSpielerKongruenz(state, gesetze);
     return { typ: 'einbringen', gesetzId: passend[0].id };
   }
 
@@ -504,7 +555,7 @@ export function strategieAllrounder(
       // Gesetze einbringen
       const gesetze = verfuegbareGesetze(state, content, complexity);
       if (gesetze.length > 0 && state.pk >= 15) {
-        const passend = [...gesetze].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+        const passend = nachSpielerKongruenz(state, gesetze);
         return { typ: 'einbringen', gesetzId: passend[0].id };
       }
       break;
@@ -587,7 +638,7 @@ export function strategieVermittlungsprofi(
   // Neue Gesetze einbringen
   const gesetze = verfuegbareGesetze(state, content, complexity);
   if (gesetze.length > 0 && state.pk >= 15) {
-    const passend = [...gesetze].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+    const passend = nachSpielerKongruenz(state, gesetze);
     return { typ: 'einbringen', gesetzId: passend[0].id };
   }
   if (state.pk >= 5) return { typ: 'pressemitteilung' };
@@ -673,7 +724,7 @@ export function strategieStapler(
     // Reicht das PK nicht fürs Einbringen, spart der Stapler auf das nächste Gesetz,
     // statt es jeden Monat für Nebenaktionen auszugeben (sonst kommt nie ein Gesetz durch).
     if (state.pk < STAPLER_EINBRINGEN_RESERVE) return [{ typ: 'nichts' }];
-    const passend = [...gesetze].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+    const passend = nachSpielerKongruenz(state, gesetze);
     actions.push({ typ: 'einbringen', gesetzId: passend[0].id });
   }
 
@@ -710,7 +761,7 @@ export function strategieBurstSpieler(
   const actions: StrategyAction[] = [];
   const gesetze = verfuegbareGesetze(state, content, complexity);
   if (gesetze.length > 0) {
-    const passend = [...gesetze].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+    const passend = nachSpielerKongruenz(state, gesetze);
     actions.push({ typ: 'einbringen', gesetzId: passend[0].id });
   }
 
@@ -776,7 +827,7 @@ export function strategieAgendaFokus(
     offeneMilieus.some((m) => milieuGesetzKongruenz(m, g) < MILIEU_SCORE_SCHWELLEN[3]);
 
   const gesetze = verfuegbareGesetze(state, content, complexity).filter((g) => !senktMilieu(g));
-  const nachKongruenz = (liste: Law[]) => [...liste].sort((a, b) => kongruenz(a, 'sdp') - kongruenz(b, 'sdp'));
+  const nachKongruenz = (liste: Law[]) => nachSpielerKongruenz(state, liste);
 
   if (state.pk >= 15) {
     for (const z of offeneZiele) {
@@ -799,6 +850,90 @@ export function strategieAgendaFokus(
     const best = [...gesetze].sort((a, b) => milieuGesetzKongruenz(ziel, b) - milieuGesetzKongruenz(ziel, a))[0];
     return { typ: 'einbringen', gesetzId: best.id };
   }
+
+  return strategieMusterschueler(state, content, complexity);
+}
+
+// =============================================================================
+// Ebenenwechsler: nutzt die Ausweichrouten nach Bundesrats-Blockaden (#520/#521)
+// =============================================================================
+
+/**
+ * Wie viel erwartete Wirkung (Anteil × Erfolgschance, 0–1) die Sim für einen PK zu zahlen
+ * bereit ist. 0,01 heißt: 10 PK mehr lohnen sich für 10 Prozentpunkte mehr erwartete Wirkung.
+ */
+export const ROUTE_PK_GEWICHT = 0.01;
+
+/** Eine Ausweichroute aus Sicht der Sim: Kosten, Dauer und erwartete Wirkung */
+export interface RoutenBewertung {
+  route: RouteType;
+  kosten: number;
+  dauer: number;
+  chance: number;
+  /** ROUTE_EFFEKT_ANTEIL × Erfolgschance − ROUTE_PK_GEWICHT × Kosten */
+  wert: number;
+}
+
+/**
+ * Bewertet die offenen Ausweichrouten eines vom Bundesrat blockierten Gesetzes so, wie die
+ * Routentabelle im Spiel sie zeigt (AgendaCardActions): Kosten inkl. `route_overrides`,
+ * Sperrgrund (Städtebündnis nur mit kommunalem Bezug), Erfolgschance (Länder-Pilot nach
+ * befreundeten Ländern, EU nach EU-Klima). Ausgelassen werden Routen, die das PK nicht
+ * hergibt oder die vor Legislaturende nicht mehr abschließen.
+ */
+export function bewerteAusweichrouten(state: GameState, law: Law, complexity: number): RoutenBewertung[] {
+  const restMonate = LEGISLATUR_MONATE - state.month;
+  const routen: RouteType[] = ['kommune', 'land', 'eu'];
+  return routen
+    .filter((route) => !routeSperrgrund(law, route))
+    .map((route) => {
+      const overrides = law.route_overrides?.[route];
+      let kosten = overrides?.cost ?? ROUTE_INFO[route].cost;
+      let dauer = overrides?.dur ?? ROUTE_INFO[route].dur;
+      let chance = 1;
+      if (route === 'land') chance = laenderRouteErfolgschance(state);
+      if (route === 'eu') {
+        const eu = bewerteEURoute(state, law.id, [], complexity);
+        kosten = eu.pkKosten;
+        dauer = eu.dauer;
+        chance = eu.erfolgschance;
+      }
+      const wert = ROUTE_EFFEKT_ANTEIL[route] * chance - ROUTE_PK_GEWICHT * kosten;
+      return { route, kosten, dauer, chance, wert };
+    })
+    .filter((b) => state.pk >= b.kosten && b.dauer < restMonate);
+}
+
+/**
+ * Ebenenwechsler: regiert wie musterschueler, reagiert aber auf jede Bundesrats-Blockade.
+ * Reihenfolge je Monat:
+ * 1. Einspruch des Bundesrats zurückweisen, wenn das Quorum steht (Art. 77 Abs. 4 GG).
+ * 2. Abgelehntes Zustimmungsgesetz: zuerst der Vermittlungsausschuss (regulärer Weg, einmal
+ *    je Gesetz).
+ * 3. Sonst die Ausweichroute mit dem höchsten Wert aus {@link bewerteAusweichrouten}
+ *    (erwartete Wirkung abzüglich PK-Preis), solange der Wert positiv ist.
+ * 4. Ohne Blockade: musterschueler.
+ */
+export function strategieEbenenwechsler(
+  state: GameState,
+  content: ContentBundle,
+  complexity: number,
+): StrategyAction {
+  const einspruch = zurueckweisbarerEinspruch(state);
+  if (einspruch) return { typ: 'einspruchZurueckweisen', gesetzId: einspruch.id };
+
+  const blockiert = state.gesetze.filter((g) => g.status === 'blockiert' && g.blockiert === 'bundesrat');
+  const vermittelbar = blockiert.find((g) => kannVermitteln(state, g.id, complexity));
+  if (vermittelbar) return { typ: 'vermittlungsausschuss', gesetzId: vermittelbar.id };
+
+  let beste: { gesetzId: string; bewertung: RoutenBewertung } | null = null;
+  for (const g of blockiert) {
+    if (state.vermittlungAktiv?.[g.id] != null) continue;
+    for (const b of bewerteAusweichrouten(state, g, complexity)) {
+      if (b.wert > 0 && (!beste || b.wert > beste.bewertung.wert)) beste = { gesetzId: g.id, bewertung: b };
+    }
+  }
+  if (beste) return { typ: 'ausweichroute', gesetzId: beste.gesetzId, route: beste.bewertung.route };
 
   return strategieMusterschueler(state, content, complexity);
 }
@@ -833,5 +968,7 @@ export function alleStrategien(): Record<string, Strategy> {
     // Multi-Aktion-Strategien (SMA-271): PK-Stacking-Verhalten
     stapler: strategieStapler,
     burst_spieler: strategieBurstSpieler,
+    // Ebenenwechsel nach Bundesrats-Blockade (Ausweichrouten, #466)
+    ebenenwechsler: strategieEbenenwechsler,
   };
 }

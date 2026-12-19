@@ -18,7 +18,7 @@
  * stammen seit dem Umstieg aus dem echten Content — Block G sichert dessen Grundlagen ab.
  */
 import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
-import { monteCarlo } from './balanceSim';
+import { monteCarlo, waehlbareKonstellationen, konstellationLabel } from './balanceSim';
 import { alleStrategien } from './strategien';
 import { SIM_CONTENT, SIM_CONTENT_WITH_UNLOCK_EVENTS } from './testContent';
 import { echterContent } from './echterContent';
@@ -26,6 +26,7 @@ import { createInitialState } from '../state';
 import { berechneOptionen, brauchtGegenfinanzierung } from '../systems/economics/gegenfinanzierung';
 import { mulberry32 } from '../rng';
 import { ELECTION_THRESHOLDS_BY_COMPLEXITY } from '../constants';
+import { KONSTELLATION_STRATEGIEN } from '../../../scripts/balanceReportCore';
 
 const N = 200;
 const COMPLEXITY = 4;
@@ -575,5 +576,51 @@ describe('Echter Content (DB-Snapshot)', () => {
       .filter(g => g.locked_until_event && !freischaltbar.has(g.id))
       .map(g => g.id);
     expect(unerreichbar).toEqual([]);
+  });
+});
+
+// =============================================================================
+// #466: jede wählbare Konstellation (Spielerpartei + Partner) ist spielbar
+// =============================================================================
+describe('Konstellationen (#466)', () => {
+  const strategien = alleStrategien();
+  const AGENDA = ['ag_gesetz_breit_regieren', 'ag_milieu_mitte', 'ag_gesetz_klimawende'];
+  const N_K = 5;
+
+  for (const complexity of [2, 3, 4]) {
+    it(`Stufe ${complexity}: keine Konstellation erzeugt Crashes, Engine-Fehler oder Einbringen-Hänger`, () => {
+      const content = echterContent();
+      const fehler: string[] = [];
+      for (const k of waehlbareKonstellationen(complexity)) {
+        for (const name of KONSTELLATION_STRATEGIEN) {
+          const r = monteCarlo(content, strategien[name], N_K, complexity, AGENDA, k);
+          if (r.crashes > 0 || r.engineErrors > 0 || r.einbringenHaengerMax > 6) {
+            fehler.push(
+              `${konstellationLabel(k)} / ${name}: ${r.crashes} Crashes, ${r.engineErrors} Engine-Fehler, ` +
+              `Hänger ${r.einbringenHaengerMax} – ${(r.engineErrorDetails ?? []).slice(0, 2).join('; ')}`,
+            );
+          }
+        }
+      }
+      expect(fehler).toEqual([]);
+    }, 300_000);
+  }
+
+  it('Stufe 4: in jeder Konstellation schlägt gutes Spiel das Nichtstun beim Gesamtscore', () => {
+    const content = echterContent();
+    for (const k of waehlbareKonstellationen(4)) {
+      const aktiv = monteCarlo(content, strategien['agenda_fokus'], 20, 4, AGENDA, k);
+      const passiv = monteCarlo(content, strategien['pk_horten'], 20, 4, AGENDA, k);
+      expect(aktiv.gewinnRate, konstellationLabel(k)).toBeGreaterThanOrEqual(passiv.gewinnRate);
+    }
+  }, 300_000);
+
+  it('ebenenwechsler nutzt nach Bundesrats-Blockaden die Ausweichrouten (Stufe 2)', () => {
+    const r = monteCarlo(echterContent(), strategien['ebenenwechsler'], 40, 2, AGENDA);
+    const gestartet = r.routen.gestartet.kommune + r.routen.gestartet.land + r.routen.gestartet.eu;
+    expect(gestartet).toBeGreaterThan(0);
+    // Jede Route endet beschlossen, gescheitert (Länder-Pilot) oder läuft bei Legislaturende noch
+    const beschlossen = r.routen.beschlossen.kommune + r.routen.beschlossen.land + r.routen.beschlossen.eu;
+    expect(beschlossen).toBeLessThanOrEqual(gestartet);
   });
 });
