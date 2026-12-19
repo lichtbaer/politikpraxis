@@ -55,7 +55,9 @@ def _set(einnahmeeffekt: float, desc: dict[str, str]) -> None:
     )
     for locale, text in desc.items():
         conn.execute(
-            sa.text("UPDATE gesetze_i18n SET \"desc\" = :d WHERE gesetz_id = :id AND locale = :l"),
+            sa.text(
+                'UPDATE gesetze_i18n SET "desc" = :d WHERE gesetz_id = :id AND locale = :l'
+            ),
             {"d": text, "id": GESETZ_ID, "l": locale},
         )
 
