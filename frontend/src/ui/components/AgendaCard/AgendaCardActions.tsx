@@ -24,6 +24,8 @@ interface AgendaCardActionsProps {
   hasFraming: boolean;
   /** Erfolgschancen der Ausweichrouten (0–1), Kommune ist sicher */
   routeErfolgschancen?: { eu?: number; land?: number };
+  /** #281: vom Berater-Memo empfohlene Route (nur bis zur ersten genutzten Route) */
+  empfohleneRoute?: RouteType | null;
   actions: {
     einbringen: (lawId: string) => void;
     einbringenMitFraming: (lawId: string, framingKey: string | null) => void;
@@ -39,7 +41,7 @@ interface AgendaCardActionsProps {
 export function AgendaCardActions({
   law, pk, complexity, canEinbringen, canLobbying,
   einbringenTooltip, lobbyingTooltip, geschaetztePkKosten,
-  hasFraming, routeErfolgschancen, actions,
+  hasFraming, routeErfolgschancen, empfohleneRoute, actions,
 }: AgendaCardActionsProps) {
   const { t } = useTranslation(['common', 'game']);
   const [showVorbereitungModal, setShowVorbereitungModal] = useState(false);
@@ -185,6 +187,11 @@ export function AgendaCardActions({
                   <tr key={route}>
                     <td>
                       {t(`game:routes.${route}`)}
+                      {route === empfohleneRoute && (
+                        <span className={styles.routeEmpfohlen} title={t('game:agenda.routeEmpfohlenTooltip')}>
+                          {t('game:agenda.routeEmpfohlen')}
+                        </span>
+                      )}
                       {sperrgrund && (
                         <span className={styles.routeSperrgrund}>
                           {t(`game:agenda.routeGesperrt.${sperrgrund}`)}
