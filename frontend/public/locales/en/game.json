@@ -2231,6 +2231,7 @@
     "lostKoalitionsbruch": "Coalition collapse! Coalition stability fell too low — the coalition has broken apart.",
     "lostPartnerKuendigt": "Your coalition partner has terminated the coalition — the relationship stayed below 15 for three months. Without a majority, your government is finished.",
     "lostVertrauensfrage": "Confidence vote lost (Art. 68 Basic Law)! The Bundestag has withdrawn its confidence in you — your government has fallen.",
+    "vorgezogeneNeuwahl": "Snap election in month {{month}} of 48: the confidence vote failed and the Federal President dissolved the Bundestag (Art. 68 Basic Law). Your record up to this point is assessed.",
     "lostRuecktritt": "Resignation! Facing the looming vote of no confidence, you stepped down and handed the government over to a successor.",
     "beschlosseneGesetze": "Laws passed",
     "finaleKPIs": "Final KPIs",

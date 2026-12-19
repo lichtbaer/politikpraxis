@@ -247,13 +247,32 @@ describe('Konstruktives Misstrauensvotum (Art. 67 GG)', () => {
       expect(result.spielendeGrund).toBe('ruecktritt');
     });
 
-    it('vertrauensfrage gescheitert: Spielende mit Grund vertrauensfrage (#482, Pfad A)', () => {
+    it('vertrauensfrage gescheitert: vorgezogene Neuwahl statt Spielende (#459)', () => {
       // coalition 10 + max. 20 Zufall = 30 < Schwelle 45 → scheitert immer
       const state = makeState({ coalition: 10, lowApprovalMonths: 4 });
       const result = resolveMisstrauensvotum(state, 'vertrauensfrage');
-      expect(result.gameOver).toBe(true);
-      expect(result.won).toBe(false);
-      expect(result.spielendeGrund).toBe('vertrauensfrage');
+      expect(result.gameOver).toBe(false);
+      expect(result.vorgezogeneNeuwahl).toBe(true);
+      expect(result.vertrauensfrageGestellt).toBe(true);
+    });
+
+    it('vorgezogene Neuwahl: checkGameEnd wertet regulär aus, mit eigenem Grund (#459)', () => {
+      const base = createInitialState(DEFAULT_CONTENT, 3);
+      const state = { ...resolveMisstrauensvotum({ ...base, month: 30, coalition: 10, lowApprovalMonths: 4 }, 'vertrauensfrage') };
+      expect(state.vorgezogeneNeuwahl).toBe(true);
+      const ende = checkGameEnd(state, DEFAULT_CONTENT, 3);
+      expect(ende.gameOver).toBe(true);
+      expect(ende.spielendeGrund).toBe('vorgezogene_neuwahl');
+      expect(ende.vorgezogeneNeuwahl).toBeUndefined();
+      expect(ende.spielziel).toBeDefined();
+      expect(ende.legislaturBilanz).toBeDefined();
+      expect(typeof ende.wahlergebnis).toBe('number');
+      expect(ende.legislaturErfolg).toBe(ende.won);
+    });
+
+    it('vorgezogene Neuwahl ohne Content: wartet auf den nächsten Tick mit Content (#459)', () => {
+      const state = makeState({ coalition: 10, vorgezogeneNeuwahl: true });
+      expect(checkGameEnd(state).vorgezogeneNeuwahl).toBe(true);
     });
 
     it('vertrauensfrage erfolgreich: kein Spielende-Grund (#482)', () => {
@@ -270,7 +289,7 @@ describe('Konstruktives Misstrauensvotum (Art. 67 GG)', () => {
       for (let i = 0; i < 50; i++) {
         const state = makeState({ coalition: 100, lowApprovalMonths: 4 });
         const result = resolveMisstrauensvotum(state, 'vertrauensfrage');
-        if (!result.gameOver) successCount++;
+        if (!result.vorgezogeneNeuwahl) successCount++;
       }
       // Mit coalition 100 + bis zu 20 random (Schwelle 45) sollte es fast immer klappen
       expect(successCount).toBeGreaterThan(40);
@@ -280,7 +299,7 @@ describe('Konstruktives Misstrauensvotum (Art. 67 GG)', () => {
       for (let i = 0; i < 50; i++) {
         const state = makeState({ coalition: 10, lowApprovalMonths: 4 });
         const result = resolveMisstrauensvotum(state, 'vertrauensfrage');
-        if (result.gameOver) failCount++;
+        if (result.vorgezogeneNeuwahl) failCount++;
       }
       expect(failCount).toBeGreaterThan(30);
     });
@@ -292,7 +311,7 @@ describe('Konstruktives Misstrauensvotum (Art. 67 GG)', () => {
       let found = false;
       for (let i = 0; i < 100; i++) {
         const result = resolveMisstrauensvotum(state, 'vertrauensfrage');
-        if (!result.gameOver) {
+        if (!result.vorgezogeneNeuwahl) {
           expect(result.coalition).toBe(95); // 80 + 15
           expect(result.misstrauensvotumAbgewendet).toBe(true);
           found = true;

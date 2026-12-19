@@ -785,8 +785,20 @@ export function triggerWahlnacht(
 ): GameState {
   if (state.month !== 48) return state;
   if (state.gameOver) return state;
+  return fuehreWahlDurch(state, content, complexity, 'legislatur');
+}
 
-  let s = state;
+/**
+ * Wahl mit regulärer Spielende-Auswertung (Bilanz, Spielziel, Wahlbonus). Gemeinsam für die
+ * Wahl in Monat 48 und die vorgezogene Neuwahl nach gescheiterter Vertrauensfrage (#459).
+ */
+export function fuehreWahlDurch(
+  state: GameState,
+  content: ContentBundle,
+  complexity: number,
+  grund: 'legislatur' | 'vorgezogene_neuwahl',
+): GameState {
+  let s: GameState = { ...state, vorgezogeneNeuwahl: undefined };
   s = {
     ...s,
     legislaturBilanz: finalisiereLegislaturBilanzAmSpielende(s, content),
@@ -806,7 +818,7 @@ export function triggerWahlnacht(
     ...s,
     wahlergebnis,
     gameOver: true,
-    spielendeGrund: 'legislatur',
+    spielendeGrund: grund,
     won,
     legislaturErfolg: won,
     wahlUeberHuerde,
