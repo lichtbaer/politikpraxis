@@ -17,6 +17,8 @@ import {
   KOMMUNAL_ROUTE_POLITIKFELDER,
   kommunalRouteSperrgrund,
   routeSperrgrund,
+  empfohleneAusweichroute,
+  routeKostenUndDauer,
   befreundeteLaenderAnteil,
   laenderRouteErfolgschance,
   LAENDER_ROUTE_ERFOLG_BASIS,
@@ -322,5 +324,32 @@ describe('Länder-Pilot: Abschluss', () => {
     const retry = startRoute(failed, 'test_law', 'kommune');
     expect(retry.gesetze[0].status).toBe('ausweich');
     expect(retry.gesetze[0].route).toBe('kommune');
+  });
+});
+
+describe('#281 empfohleneAusweichroute (Berater-Memo zur ersten Blockade)', () => {
+  const kommunal: Pick<Law, 'tags' | 'politikfeldId'> = { tags: ['bund', 'kommunen'], politikfeldId: 'digital_infrastruktur' };
+  const ohneKommunalBezug: Pick<Law, 'tags' | 'politikfeldId'> = { tags: ['bund'], politikfeldId: null };
+
+  it('empfiehlt das Städtebündnis, wenn es offen und bezahlbar ist', () => {
+    expect(empfohleneAusweichroute(kommunal, 100)).toBe('kommune');
+    expect(empfohleneAusweichroute(kommunal, ROUTE_INFO.kommune.cost)).toBe('kommune');
+  });
+
+  it('weicht auf Länder-Pilot bzw. EU aus, wenn das Städtebündnis gesperrt ist', () => {
+    expect(routeSperrgrund(ohneKommunalBezug, 'kommune')).not.toBeNull();
+    expect(empfohleneAusweichroute(ohneKommunalBezug, 100)).toBe('land');
+    expect(empfohleneAusweichroute(ohneKommunalBezug, ROUTE_INFO.land.cost - 1)).toBe('land');
+  });
+
+  it('nennt bei zu wenig PK die günstigste offene Route', () => {
+    expect(empfohleneAusweichroute(kommunal, 0)).toBe('kommune');
+    expect(empfohleneAusweichroute(ohneKommunalBezug, 0)).toBe('land');
+  });
+
+  it('berücksichtigt Kosten-Overrides aus dem Content', () => {
+    const teuresBuendnis = { ...kommunal, route_overrides: { kommune: { cost: 50 } } };
+    expect(empfohleneAusweichroute(teuresBuendnis, 30)).toBe('land');
+    expect(routeKostenUndDauer(teuresBuendnis, 'kommune')).toEqual({ cost: 50, dur: ROUTE_INFO.kommune.dur });
   });
 });

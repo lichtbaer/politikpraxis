@@ -9,7 +9,7 @@ import { isVerfassungsgerichtBlockiert } from '../../../core/systems/parliament/
 import { einbringenPkKosten } from '../../../core/commands/einbringen';
 import { isEinspruchsgesetz } from '../../../core/systems/institutions/bundesrat';
 import { istVerfassungsaendernd } from '../../../core/systems/institutions/gesetzgebungsverfahren';
-import { laenderRouteErfolgschance } from '../../../core/systems/levels';
+import { empfohleneAusweichroute, laenderRouteErfolgschance } from '../../../core/systems/levels';
 import { bewerteEURoute } from '../../../core/systems/eu';
 import {
   kannGesetzEingebracht,
@@ -87,6 +87,11 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
       eu: bewerteEURoute(state, law.id, [], complexity).erfolgschance,
     }
     : undefined;
+  // #281: Solange der Spieler noch nie eine Ausweichroute genommen hat, markiert die Karte die
+  // Route, die das Berater-Memo empfiehlt (geführter Einstieg, keine Mechanik).
+  const empfohleneRoute = routeErfolgschancen && !state.gesetze.some((g) => g.route != null)
+    ? empfohleneAusweichroute(law, pk)
+    : null;
 
   const haushalt = state.haushalt;
   const spielraum = haushalt?.spielraum ?? 0;
@@ -307,6 +312,7 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
             geschaetztePkKosten={geschaetztePkKosten}
             hasFraming={hasFraming}
             routeErfolgschancen={routeErfolgschancen}
+            empfohleneRoute={empfohleneRoute}
             actions={actions}
           />
         </div>

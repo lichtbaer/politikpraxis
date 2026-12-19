@@ -2086,7 +2086,9 @@
     "routeGesperrt": {
       "keinKommunalBezug": "Not available: law has no municipal dimension",
       "politikfeldNichtKommunal": "Not available: policy field is outside municipal responsibility"
-    }
+    },
+    "routeEmpfohlen": "Advisers' pick",
+    "routeEmpfohlenTooltip": "Recommendation from the advisers' memo on the first blockade: the cheapest safe start. Other routes have a stronger effect but cost more or can fail."
   },
   "partnerWiderstand": {
     "titleHinweis": "{{partner}} is critical of this bill",
@@ -2696,6 +2698,10 @@
         "term": "Pre-stages",
         "explanation": "Municipal or state pilots before introducing a law. Grant bonuses on parliament votes, PK costs and Bundesrat approval."
       },
+      "ebenenwechsel": {
+        "term": "Switching levels",
+        "explanation": "If the Bundesrat blocks a law, the government can advance the idea on another level: city alliance (municipalities), state pilot or EU. The cheaper and safer the route, the smaller its effect. In real federalism this often creates models that are later adopted nationwide."
+      },
       "bundesrat": {
         "term": "Bundesrat (Federal Council)",
         "explanation": "States' chamber (Art. 50 ff. GG): every federal law goes to the Bundesrat after the Bundestag. Consent laws need its approval (35 of 69 votes); for objection laws it can only lodge an objection. Game simplification: the 16 states are grouped into 4 “factions” — in reality there are no factions in the Bundesrat, each state votes as a block."
@@ -2786,9 +2792,9 @@
       "title": "Media climate",
       "text": "The media climate affects public perception. Scandals lower it, good news raises it. From level 3 you can use press releases."
     },
-    "euRouteInfo": {
-      "title": "Alternative routes",
-      "text": "A law was blocked? You can push it through via the EU, state pilots, or municipalities on an alternative path. Each route has its own pros and cons."
+    "ersteBlockadeRoute": {
+      "title": "Memo: blocked doesn't mean failed",
+      "text": "The Bundesrat has stopped {{gesetz}}. Via another level the idea can still move forward. My advice for a start: {{route}} ({{kosten}} PC, {{dauer}} months). The price: this way the law only achieves {{wirkung}} % of its effect. The route is marked on the agenda card; the others are listed next to it."
     },
     "verbaendeIntro": {
       "title": "Associations & interest groups",
