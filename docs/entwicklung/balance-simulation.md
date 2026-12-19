@@ -9,7 +9,7 @@ Die Balance-Simulation testet 26 Spielstrategien gegen die echte Game-Engine (`f
 | Komponente | Beschreibung |
 |------------|--------------|
 | `frontend/src/core/simulation/balanceSim.ts` | Simulations-Runner, Monte-Carlo-Aggregation |
-| `frontend/src/core/simulation/strategien.ts` | 26 Strategie-Definitionen (random, musterschueler, agenda_fokus, …) |
+| `frontend/src/core/simulation/strategien.ts` | 27 Strategie-Definitionen (random, musterschueler, agenda_fokus, ebenenwechsler, …) |
 | `frontend/src/core/simulation/content-snapshot.json` | **Echter Content**: Rohantworten der Content-API aus einer frisch migrierten DB |
 | `frontend/src/core/simulation/echterContent.ts` | Baut daraus das ContentBundle — mit derselben Umwandlung wie das Spiel (`contentDatenAusApi`) |
 | `frontend/src/core/simulation/testContent.ts` | Kleines Content-Fixture (19 Gesetze) für Engine-Invarianten-Tests |
@@ -41,6 +41,23 @@ Die Sim löst Modals so auf, wie eine umsichtige Spielerin es täte:
   wenn das PK reicht (+8 statt −15); sonst bei Widerstand „Trotzdem“ nur ab Beziehung 65,
   ansonsten verschieben. `SimResult.partnerEntscheidungen` zählt die Fälle.
 - **Spieler-Agenda:** wie das Onboarding (siehe unten).
+- **Bundesrats-Blockade (`ebenenwechsler`):** erst Einspruch zurückweisen bzw. bei
+  Zustimmungsgesetzen den Vermittlungsausschuss anrufen; danach die Ausweichroute mit dem
+  höchsten Wert `Wirkungsanteil × Erfolgschance − 0,01 × PK` (`bewerteAusweichrouten`), sofern
+  positiv, bezahlbar und vor Legislaturende abgeschlossen. Ohne Blockade spielt sie wie
+  `musterschueler`. `SimResult.routen` zählt gestartete und über Routen beschlossene Gesetze.
+
+### Konstellationen (#466)
+
+`runSingleSim`/`monteCarlo` nehmen optional eine `Konstellation` (Spielerpartei + Partner).
+`waehlbareKonstellationen(stufe)` liefert, was das Onboarding anbietet: Stufe 1 nur SDP ohne
+Partner, Stufe 2 jede Partei mit dem nächsten Partner, ab Stufe 3 jede Partei mit den zwei
+nächsten Partnern (10 Konstellationen). Mit Konstellation startet die Sim wie `gameStore.init`:
+Partei-Startpunkt als Ausrichtung (einmalig angewandt), gewählter Partner; ein ungültiger
+Partner ist ein Crash statt eines stillen Fallbacks. Die Strategien wählen Gesetze dann nach dem
+Koalitionsvertrags-Profil (60 % eigene Ausrichtung, 40 % Partner) statt wie die Standardpartie
+die linkesten. Fehlen einer Partei Wunschziele der Agenda, füllt die Sim mit wählbaren Zielen
+auf. Ohne Konstellation bleibt die Standardpartie unverändert (geseedet verhaltensgleich geprüft).
 
 ### Zielbänder (Block G, echter Content)
 
@@ -104,7 +121,13 @@ npm run balance:report -- --complexity=1,4   # nur ausgewählte Stufen
 npm run balance:report -- --json             # zusätzlich JSON neben dem Markdown
 npm run balance:report -- --out=../report.md # eigener Ausgabepfad (relativ zu cwd)
 npm run balance:report -- --content=test     # Test-Fixture statt echtem Content (Vergleich)
+npm run balance:report -- --konstellationen=3,4  # Konstellations-Abschnitt (Default: Stufe 4; leer = aus)
+npm run balance:report -- --konstellation-n=50   # Läufe je Konstellation (Default: --n)
 ```
+
+Der Konstellations-Abschnitt spielt je Konstellation eine Auswahl an Strategien
+(`KONSTELLATION_STRATEGIEN`: musterschueler, agenda_fokus, koalitionsmanager, ebenenwechsler,
+pk_horten, random). Ein Abschnitt „Ausweichrouten“ zeigt, welche Strategie wie oft ausweicht.
 
 ### Content: echter Snapshot statt Fixture
 
