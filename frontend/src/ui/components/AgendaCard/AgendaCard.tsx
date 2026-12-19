@@ -62,6 +62,13 @@ const STANZ_CLASS: Record<KoalitionsStanz, string> = {
   abgelehnt: styles.stanzAbgelehnt,
 };
 
+/** #456: Farbe der Bundesrats-Stellungnahme (erster Durchgang) */
+const STELLUNGNAHME_CLASS: Record<'wohlwollend' | 'kritisch' | 'ablehnend', string> = {
+  wohlwollend: styles.stellungnahmeWohlwollend,
+  kritisch: styles.stellungnahmeKritisch,
+  ablehnend: styles.stellungnahmeAblehnend,
+};
+
 export function AgendaCard({ law, isRecommended, showKongruenz, recommendationScore, koalitionsStanz }: AgendaCardProps) {
   const { t } = useTranslation(['common', 'game']);
   const { state, content, complexity, ausrichtung } = useGameStore(useShallow((s) => ({ state: s.state, content: s.content, complexity: s.complexity, ausrichtung: s.ausrichtung })));
@@ -265,6 +272,14 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
             {istVerfassungsaendernd(law) && (
               <span className={styles.tag} title={t('game:bundesrat.verfassungsaenderungTooltip')}>
                 {t('game:bundesrat.verfassungsaenderung')}
+              </span>
+            )}
+            {law.brStellungnahme && law.status !== 'beschlossen' && (
+              <span
+                className={`${styles.tag} ${STELLUNGNAHME_CLASS[law.brStellungnahme.tendenz]}`}
+                title={t('game:bundesrat.stellungnahmeTooltip')}
+              >
+                {t(`game:bundesrat.stellungnahme.${law.brStellungnahme.tendenz}`)}
               </span>
             )}
           </div>

@@ -2244,7 +2244,16 @@
     "zustimmungsgesetz": "Zustimmungsgesetz",
     "zustimmungsgesetzTooltip": "Art. 78 GG: Das Gesetz braucht die aktive Zustimmung des Bundesrats (35 von 69 Stimmen, Grundgesetzänderungen 46). Verweigert er sie, können Bundesregierung, Bundestag oder Bundesrat den Vermittlungsausschuss anrufen; danach stimmt der Bundesrat erneut ab. Scheitert auch das, ist das Gesetz gescheitert — im Spiel bleibt der Ebenenwechsel.",
     "verfassungsaenderung": "Grundgesetzänderung (2/3)",
-    "verfassungsaenderungTooltip": "Art. 79 Abs. 2 GG: Änderungen des Grundgesetzes brauchen zwei Drittel der Mitglieder des Bundestages und zwei Drittel der Stimmen des Bundesrates (46 von 69). Ohne Teile der Opposition kaum erreichbar."
+    "verfassungsaenderungTooltip": "Art. 79 Abs. 2 GG: Änderungen des Grundgesetzes brauchen zwei Drittel der Mitglieder des Bundestages und zwei Drittel der Stimmen des Bundesrates (46 von 69). Ohne Teile der Opposition kaum erreichbar.",
+    "logStellungnahmeWohlwollend": "Bundesrat, erster Durchgang: Die Stellungnahme zu {{kurz}} fällt wohlwollend aus. Die Länder signalisieren Zustimmung.",
+    "logStellungnahmeKritisch": "Bundesrat, erster Durchgang: Die Stellungnahme zu {{kurz}} fällt kritisch aus. Die Mehrheit im Bundesrat ist offen.",
+    "logStellungnahmeAblehnend": "Bundesrat, erster Durchgang: Die Stellungnahme zu {{kurz}} fällt ablehnend aus. Ohne Zugeständnisse an die Länder droht die Blockade.",
+    "stellungnahme": {
+      "wohlwollend": "BR-Stellungnahme: wohlwollend",
+      "kritisch": "BR-Stellungnahme: kritisch",
+      "ablehnend": "BR-Stellungnahme: ablehnend"
+    },
+    "stellungnahmeTooltip": "Art. 76 Abs. 2 GG: Im ersten Durchgang nimmt der Bundesrat zu Regierungsvorlagen Stellung. Die Tendenz ist eine grobe Momentaufnahme beim Einbringen, keine sichere Prognose. Bis zur Abstimmung kannst du sie mit Lobbying, Trade-offs und Ländergesprächen noch drehen."
   },
   "endScreen": {
     "won": "Wiedergewählt",

@@ -108,6 +108,8 @@ export interface Law {
   brEinspruchEingelegt?: boolean;
   /** Art. 77 Abs. 4 S. 2 GG: Einspruch mit 2/3 der BR-Stimmen — Zurückweisung braucht 2/3 im BT */
   brEinspruchQualifiziert?: boolean;
+  /** #456: Stellungnahme des Bundesrats im ersten Durchgang (Art. 76 Abs. 2 GG) — Frühwarn-Tendenz */
+  brStellungnahme?: { tendenz: 'wohlwollend' | 'kritisch' | 'ablehnend'; monat: number };
   /** Die Bundesregierung hat den Vermittlungsausschuss für dieses Gesetz bereits angerufen (einmal je Organ) */
   vermittlungDurchRegierung?: boolean;
   /** Ein Vermittlungsverfahren ist abgeschlossen — der Bundesrat ruft für dasselbe Gesetz nicht erneut an */
