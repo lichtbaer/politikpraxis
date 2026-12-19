@@ -49,6 +49,25 @@ Die Sim löst Modals so auf, wie eine umsichtige Spielerin es täte:
 | 1 | `pk_horten`/`nur_sparen` ≤ 10 %, `random` < 50 %, `agenda_fokus` ≥ 70 % und > Zufall + 30 Pp., `musterschueler` ≥ 60 % |
 | 2–4 | `pk_horten` 0 %, `random` ≤ 40 % (#475; Report-Ziel < 30 %), `agenda_fokus`/`musterschueler`/`koalitionsmanager` ≥ 60 % |
 | 3 → 4 | Für koalitionsbewusste Strategien ist Stufe 4 nicht leichter als Stufe 3 (Toleranz 10 Pp., #483) |
+| 3 → 4 | Für partnerignorante Strategien (`immer_einbringen`, `nur_ausgaben`, `speed_runner`) höchstens 30 Pp. Abstand (#483, bekannte Lücke) |
+
+**Bekannte Lücke Stufe 3 → 4 (#483, bewusst hingenommen):** Strategien, die den Partner ignorieren,
+gewinnen auf Stufe 4 um 8–25 Pp. häufiger als auf Stufe 3 (Verlustgrund fast immer „Partner kündigt“).
+Ursache: Stufe 4 hat je Partie rund 5 Events mehr (15,6 statt 10,6), und die Sim wählt dort bei
+angespannter Beziehung partnerfreundliche Optionen. Das bringt netto etwa +3,5 Beziehung je Partie
+(Event-Deltas Stufe 3: +1,9, Stufe 4: +5,5 bei `nur_ausgaben`). Wer so wählt, ignoriert den Partner
+nicht wirklich, deshalb gilt die Lücke als Sim-Artefakt. Geprüft und verworfen: Der
+Koalitionsvertrags-Score als Hebel (blieb in allen Läufen 0, siehe unten), eine kürzere
+Kündigungsfrist auf Stufe 4 (kein Effekt) und ein höherer Gesetzesstau-Malus auf Stufe 4 (trifft vor
+allem `ideologisch_sdp`, 136 → 57 von 200 Siegen).
+
+**Koalitionsvertrags-Score (#483):** `koalitionsvertragScore` ist eine Abweichung (0 = vertragstreu).
+Bis #483 stieg er nur bei Kongruenz < 30. Beschlossen werden aber praktisch nur Gesetze mit Kongruenz
+82–97 zum Vertragsprofil, weil fernere im Bundestag scheitern. Deshalb blieb er immer 0. Jetzt gilt:
+Kongruenz < 84 → +10, < 88 → +5, ≥ 94 → −3, Abbau 1 pro Monat (Stufe 4). Bilanz, Wahl und Auswertung
+lesen die Erfüllung über `koalitionsvertragErfuellung` = Schlüsselthemen-Quote × (1 − Abweichung/100).
+Vorher lasen sie den Score direkt als Erfüllung, sodass jeder Vertrag als „0 % erfüllt“ und jede
+Koalitionsbilanz auf Stufe 2–4 als „kritisch“ galt.
 
 ### Wahlhürde-Bänder (Block G, Wahl als Bonus und Malus)
 

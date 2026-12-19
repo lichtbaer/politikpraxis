@@ -103,6 +103,49 @@ export function getGesetzIdeologie(law: { id: string; ideologie?: Ideologie }): 
   return law.ideologie ?? GESETZ_IDEOLOGIE[law.id] ?? { wirtschaft: 0, gesellschaft: 0, staat: 0 };
 }
 
+/**
+ * #483: `koalitionsvertragScore` misst die Abweichung vom Koalitionsvertrag (0 = vertragstreu,
+ * 100 = offener Bruch). Bisher stieg er nur bei Kongruenz < 30. Die kommt bei realem Content nie
+ * vor: Alle Gesetze liegen bei 55–98, und tatsächlich beschlossen werden praktisch nur Gesetze ab
+ * ca. 82, weil ideologisch fernere im Bundestag scheitern. Der Score blieb deshalb immer 0.
+ * Die Stufen unten sind auf die Spannweite beschlossener Gesetze kalibriert.
+ */
+export const KV_ABWEICHUNG_STUFEN: ReadonlyArray<{ unter: number; delta: number }> = [
+  { unter: 84, delta: 10 },
+  { unter: 88, delta: 5 },
+];
+/** Ab dieser Kongruenz zahlt ein Gesetz auf die Vertragstreue ein (Abweichung sinkt). */
+export const KV_KONGRUENZ_TREU = 94;
+export const KV_TREUE_DELTA = -3;
+/** Monatlicher Abbau der Abweichung (Stufe 4) */
+export const KV_ABWEICHUNG_ABBAU_MONAT = 1;
+
+/** Änderung der KV-Abweichung durch ein beschlossenes Gesetz mit dieser Kongruenz zum Vertragsprofil. */
+export function kvAbweichungDelta(kongruenz: number): number {
+  for (const stufe of KV_ABWEICHUNG_STUFEN) {
+    if (kongruenz < stufe.unter) return stufe.delta;
+  }
+  return kongruenz >= KV_KONGRUENZ_TREU ? KV_TREUE_DELTA : 0;
+}
+
+/**
+ * Koalitionsvertrag-Erfüllung 0–1 für Bilanz, Wahl und Auswertung (#483):
+ * Anteil erfüllter Schlüsselthemen des Partners (Stufe 2+) × (1 − Abweichung/100, nur Stufe 4).
+ * Ohne Koalitionspartner gilt der Vertrag als erfüllt. Bis #483 wurde der Abweichungs-Score hier
+ * direkt als Erfüllung gelesen — dadurch galt jeder Vertrag als zu 0 % erfüllt.
+ */
+export function koalitionsvertragErfuellung(
+  state: Pick<GameState, 'koalitionspartner' | 'spielerPartei'>,
+): number {
+  const kp = state.koalitionspartner;
+  if (!kp) return 1;
+  const themen = getKoalitionspartner(undefined, state).schluesselthemen ?? [];
+  const erfuellt = (kp.schluesselthemenErfuellt ?? []).filter((t) => themen.includes(t)).length;
+  const quote = themen.length > 0 ? erfuellt / themen.length : 1;
+  const treue = 1 - (kp.koalitionsvertragScore ?? 0) / 100;
+  return Math.max(0, Math.min(1, quote * treue));
+}
+
 /** Koalitionsvertrag-Score nach Gesetzesbeschluss aktualisieren (Stufe 4) */
 export function updateKoalitionsvertragScore(
   state: GameState,
@@ -145,11 +188,10 @@ export function updateKoalitionsvertragScore(
     const law = state.gesetze.find(g => g.id === gesetzId);
     if (law) {
       const gesetzIdeologie = getGesetzIdeologie(law);
-      const score = berechneKongruenz(state.koalitionsvertragProfil, gesetzIdeologie);
-      if (score < 30) {
-        kp = { ...kp, koalitionsvertragScore: Math.min(100, kp.koalitionsvertragScore + 5) };
-      } else if (score > 70) {
-        kp = { ...kp, koalitionsvertragScore: Math.max(0, kp.koalitionsvertragScore - 5) };
+      const kongruenz = berechneKongruenz(state.koalitionsvertragProfil, gesetzIdeologie);
+      const delta = kvAbweichungDelta(kongruenz);
+      if (delta !== 0) {
+        kp = { ...kp, koalitionsvertragScore: Math.max(0, Math.min(100, kp.koalitionsvertragScore + delta)) };
       }
     }
   }
@@ -191,11 +233,11 @@ export function tickKoalitionspartner(
   const partner = getKoalitionspartner(content, state);
   let next: GameState = { ...state, koalitionspartner: { ...kp } };
 
-  // Score regeneriert -2/Monat (Stufe 4)
+  // Abweichung baut sich langsam ab (Stufe 4)
   if (featureActive(complexity, 'koalitionsvertrag_score')) {
     next.koalitionspartner!.koalitionsvertragScore = Math.max(
       0,
-      next.koalitionspartner!.koalitionsvertragScore - 2,
+      next.koalitionspartner!.koalitionsvertragScore - KV_ABWEICHUNG_ABBAU_MONAT,
     );
   }
 

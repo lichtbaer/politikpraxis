@@ -6,6 +6,9 @@ import {
   tickKoalitionspartner,
   checkKoalitionsbruch,
   updateKoalitionsvertragScore,
+  kvAbweichungDelta,
+  koalitionsvertragErfuellung,
+  KV_ABWEICHUNG_ABBAU_MONAT,
   SCHLUESSELTHEMEN_MALUS_MAX,
   koalitionsZugestaendnis,
   ZUGESTAENDNIS_PK,
@@ -104,7 +107,7 @@ describe('berechneKoalitionsvertragProfil', () => {
 });
 
 describe('tickKoalitionspartner', () => {
-  it('KV-Score -2/Monat passiv (Stufe 4)', () => {
+  it('KV-Abweichung baut sich um KV_ABWEICHUNG_ABBAU_MONAT pro Monat ab (Stufe 4)', () => {
     const state = createMockState({
       koalitionspartner: {
         id: 'gp',
@@ -114,7 +117,7 @@ describe('tickKoalitionspartner', () => {
       },
     });
     const result = tickKoalitionspartner(state, { koalitionspartner: GRUENE }, 4);
-    expect(result.koalitionspartner?.koalitionsvertragScore).toBe(68);
+    expect(result.koalitionspartner?.koalitionsvertragScore).toBe(70 - KV_ABWEICHUNG_ABBAU_MONAT);
   });
 });
 
@@ -263,5 +266,31 @@ describe('koalitionsZugestaendnis', () => {
       koalitionspartner: { id: 'gp', beziehung: 50, koalitionsvertragScore: 60, schluesselthemenErfuellt: [], schluesselthemenMalus: 6 },
     });
     expect(koalitionsZugestaendnis(s, forderungId, content, 4).koalitionspartner?.schluesselthemenMalus).toBe(6);
+  });
+});
+
+describe('Koalitionsvertrag-Abweichung und -Erfüllung (#483)', () => {
+  it('kvAbweichungDelta: nur Gesetze mit spürbarer Abweichung treiben die Abweichung hoch', () => {
+    expect(kvAbweichungDelta(82)).toBe(10);
+    expect(kvAbweichungDelta(86)).toBe(5);
+    expect(kvAbweichungDelta(90)).toBe(0);
+    expect(kvAbweichungDelta(95)).toBe(-3);
+  });
+
+  it('Erfüllung = Schlüsselthemen-Quote × (1 − Abweichung/100); hoher Score heißt NICHT erfüllt', () => {
+    const mit = (koalitionsvertragScore: number, schluesselthemenErfuellt: string[]) =>
+      koalitionsvertragErfuellung({
+        koalitionspartner: { id: 'gp', beziehung: 50, koalitionsvertragScore, schluesselthemenErfuellt },
+      });
+    const themen = GRUENE.schluesselthemen;
+    expect(mit(0, themen)).toBe(1);
+    expect(mit(40, themen)).toBeCloseTo(0.6);
+    expect(mit(0, [themen[0]])).toBeCloseTo(0.5);
+    expect(mit(0, [])).toBe(0);
+    expect(mit(100, themen)).toBe(0);
+  });
+
+  it('ohne Koalitionspartner gilt der Vertrag als erfüllt', () => {
+    expect(koalitionsvertragErfuellung({})).toBe(1);
   });
 });

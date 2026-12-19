@@ -534,13 +534,24 @@ describe('Echter Content (DB-Snapshot)', () => {
 
     // #483: Für dieselbe Strategie darf Stufe 4 nicht leichter sein als Stufe 3. Geprüft für
     // Strategien, die die Koalition pflegen; Strategien, die den Partner ignorieren
-    // (immer_einbringen, speed_runner, nur_ausgaben), liegen auf Stufe 4 noch ~15 Pp. höher —
-    // siehe Analyse in #483.
+    // (immer_einbringen, speed_runner, nur_ausgaben), liegen auf Stufe 4 bis ~25 Pp. höher —
+    // bewusst hingenommen, siehe docs/entwicklung/balance-simulation.md und den Test unten.
     it('Stufe 3 → 4: Stufe 4 ist für koalitionsbewusstes Spiel nicht leichter (Toleranz 10 Pp.)', () => {
       for (const name of ['agenda_fokus', 'musterschueler', 'koalitionsmanager', 'allrounder', 'bundesrat_profi', 'stapler']) {
         const r3 = rate(name, 3, 60);
         const r4 = rate(name, 4, 60);
         if (r4 > r3 + 0.1) throw new Error(`${name}: Stufe 3 ${pct(r3)} vs. Stufe 4 ${pct(r4)}`);
+      }
+    }, 400_000);
+
+    // #483 (Entscheidung: hinnehmen): Stufe 4 hat je Partie ~5 Events mehr, deren partnerfreundliche
+    // Optionen die Sim auch bei sonst partnerignorantem Spiel wählt (netto ~+3,5 Beziehung). Die
+    // Lücke (Report N=200: 8–25 Pp.) ist dokumentiert; dieser Test fängt nur ein weiteres Aufgehen.
+    it('Stufe 3 → 4: Lücke für partnerignorantes Spiel bleibt begrenzt (Toleranz 30 Pp.)', () => {
+      for (const name of ['immer_einbringen', 'nur_ausgaben', 'speed_runner']) {
+        const r3 = rate(name, 3, 100);
+        const r4 = rate(name, 4, 100);
+        if (r4 > r3 + 0.3) throw new Error(`${name}: Stufe 3 ${pct(r3)} vs. Stufe 4 ${pct(r4)}`);
       }
     }, 400_000);
   });

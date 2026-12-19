@@ -8,7 +8,7 @@ import type {
 import { addLog } from '../../engine';
 import { withPause, getAutoPauseLevel } from '../../eventPause';
 import { featureActive } from '../features';
-import { getKoalitionspartner } from '../koalition';
+import { getKoalitionspartner, koalitionsvertragErfuellung } from '../koalition';
 import { berechneWahlprognose } from '../medien/wahlprognose';
 import { berechneKongruenz } from '../../ideologie';
 import { verbrauchePK } from '../../pk';
@@ -31,11 +31,9 @@ function berechneOppositionStaerke(state: GameState): number {
   return Math.round((opposition / total) * 100);
 }
 
-/** Koalitionsvertrag-Erfüllung 0–1 (aus koalitionsvertragScore) */
+/** Koalitionsvertrag-Erfüllung 0–1 (#483: aus der Abweichung, siehe koalitionsvertragErfuellung) */
 function berechneKVErfuellung(state: GameState): number {
-  const kp = state.koalitionspartner;
-  if (!kp) return 1;
-  return Math.max(0, Math.min(1, kp.koalitionsvertragScore / 100));
+  return koalitionsvertragErfuellung(state);
 }
 
 function mean(nums: number[]): number {
@@ -105,7 +103,7 @@ export function berechneKoalitionsBilanzQualitativ(
 
   const leg = state.koalitionsbeziehungLegislatur;
   const avgRel = leg && leg.months > 0 ? leg.sum / leg.months : kp.beziehung;
-  const kv = kp.koalitionsvertragScore;
+  const kv = koalitionsvertragErfuellung(state) * 100;
 
   if (state.koalitionsbruchSeitMonat != null) return 'kritisch';
   if (avgRel < 32 || kv < 35) return 'kritisch';
@@ -764,7 +762,7 @@ export function berechneWahlergebnis(state: GameState): number {
   }
 
   const kp = state.koalitionspartner;
-  if (kp && kp.koalitionsvertragScore >= 80) ergebnis += 2;
+  if (kp && koalitionsvertragErfuellung(state) >= 0.8) ergebnis += 2;
 
   const medienKlima = state.medienKlima ?? 50;
   if (medienKlima > 65) ergebnis += 2;

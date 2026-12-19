@@ -11,6 +11,7 @@ import type { GameState } from '../../types';
 import type { KoalitionspartnerParteiId } from '../../types/politics';
 import { ALLE_PARTEIEN } from '../../../data/defaults/koalitionspartner';
 import { berechneKongruenz } from '../../ideologie';
+import { koalitionsvertragErfuellung } from '../koalition';
 
 export const WAHLNACHT_SPERRKLAUSEL_PROZENT = 5;
 
@@ -78,7 +79,7 @@ export function berechneWahlnachtParteienErgebnis(
 
   const spielerEntry = ALLE_PARTEIEN.find((p) => p.id === spielerPartei.id);
   const partnerId = state.koalitionspartner?.id;
-  const kvErfuellung = clamp((state.koalitionspartner?.koalitionsvertragScore ?? 50) / 100, 0, 1);
+  const kvErfuellung = koalitionsvertragErfuellung(state);
   const medienKlima = state.medienKlima ?? 50;
 
   const spielerAnteil = clamp(wahlergebnis, 4, 49);
