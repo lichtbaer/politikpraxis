@@ -225,8 +225,24 @@ function triggerOppositionsEvent(state: GameState, thema: string): GameState {
   return addLog(state, `Opposition greift an: Thema ${thema}`, 'r');
 }
 
-/** Monatlicher Medienklima-Tick: Drift, Opposition, Skandal-Check */
+/**
+ * Monatlicher Medienklima-Tick: Drift, Opposition, Skandal-Check, positive Medienereignisse.
+ * #270: Die Engine ruft die vier Schritte einzeln auf, damit die Monatszusammenfassung die
+ * Änderung des Medienklimas nach Ursache zerlegen kann. Reihenfolge und Wirkung sind gleich.
+ */
 export function tickMedienKlima(
+  state: GameState,
+  content: ContentBundle,
+  complexity: number,
+): GameState {
+  let s = medienKlimaDrift(state, content, complexity);
+  s = medienOpposition(s, complexity);
+  s = medienSkandale(s, content, complexity);
+  return medienPositiveEreignisse(s, content, complexity);
+}
+
+/** Schritt 1: Medienakteure fortschreiben und das Klima zur Normallage driften lassen */
+export function medienKlimaDrift(
   state: GameState,
   content: ContentBundle,
   complexity: number,
@@ -268,20 +284,24 @@ export function tickMedienKlima(
     s = { ...s, medienKlima: clamp(mk + drift, 0, 100) };
   }
 
-  if (featureActive(complexity, 'opposition')) {
-    s = tickOpposition(s, complexity);
-  }
-
-  if (featureActive(complexity, 'skandale')) {
-    const letzterSkandal = s.letzterSkandal ?? 0;
-    if (s.month - letzterSkandal >= 4) {
-      s = checkSkandale(s, content, complexity);
-    }
-  }
-
-  s = checkPositiveMedienEvents(s, content, complexity);
-
   return s;
+}
+
+/** Schritt 2: Angriffe der Opposition */
+export function medienOpposition(state: GameState, complexity: number): GameState {
+  return featureActive(complexity, 'opposition') ? tickOpposition(state, complexity) : state;
+}
+
+/** Schritt 3: Skandal-Check (frühestens 4 Monate nach dem letzten Skandal) */
+export function medienSkandale(state: GameState, content: ContentBundle, complexity: number): GameState {
+  if (!featureActive(complexity, 'skandale')) return state;
+  const letzterSkandal = state.letzterSkandal ?? 0;
+  return state.month - letzterSkandal >= 4 ? checkSkandale(state, content, complexity) : state;
+}
+
+/** Schritt 4: positive Medienereignisse */
+export function medienPositiveEreignisse(state: GameState, content: ContentBundle, complexity: number): GameState {
+  return checkPositiveMedienEvents(state, content, complexity);
 }
 
 /** Wendet Medienklima-Delta aus Event-Choice an (resolveEvent) */
