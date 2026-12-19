@@ -12,6 +12,7 @@ import type {
 import type { KPI } from './types/common';
 import type { MedienAkteurTyp } from '../data/defaults/medienAkteure';
 import { berechneMedienSpielerPerspektive } from './medienSpielerPerspektive';
+import type { HighLevelMetrik, MetrikLogEntry } from './ursachenTracking';
 
 export type { MonatsDiff } from './types';
 
@@ -30,6 +31,8 @@ const URSACHE_SCHWELLE = {
   pk: 3,
   /** Haushaltssaldo in Mrd. € */
   saldo: 0.5,
+  /** #270: Anteil einer einzelnen Quelle an Zustimmung/Koalition/Medienklima (Punkte) */
+  quelle: 1,
 } as const;
 
 /** Festes Anzeige-Gewicht narrativer Events (zwischen mittleren Zahl-Ursachen). */
@@ -86,6 +89,7 @@ export function berechneTopUrsachen(
   nach: GameState,
   diff: MonatsDiff,
   content?: ContentBundle,
+  metrikLog?: MetrikLogEntry[],
 ): MonatsUrsache[] {
   const ursachen: MonatsUrsache[] = [];
 
@@ -105,7 +109,9 @@ export function berechneTopUrsachen(
     ursachen.push({ kategorie, art: 'zahl', kpi, delta: d, gewicht: Math.abs(d) });
   }
 
-  // 2. High-Level-Metrik-Deltas aus dem Diff.
+  // 2. High-Level-Metrik-Deltas aus dem Diff. #270: Zustimmung, Koalition und Medienklima
+  //    werden nach Quelle aufgeschlüsselt, wenn die Engine sie gemessen hat (metrikLog).
+  const quellenUrsachen = metrikLog ? ursachenNachQuelle(metrikLog) : null;
   const highLevel: Array<{ kategorie: UrsacheKategorie; delta: number; schwelle: number }> = [
     { kategorie: 'zustimmung', delta: diff.wahlprognose_delta, schwelle: URSACHE_SCHWELLE.zustimmung },
     { kategorie: 'medienklima', delta: diff.medienklima_delta, schwelle: URSACHE_SCHWELLE.medienklima },
@@ -114,6 +120,11 @@ export function berechneTopUrsachen(
     { kategorie: 'saldo', delta: diff.saldo_delta, schwelle: URSACHE_SCHWELLE.saldo },
   ];
   for (const { kategorie, delta, schwelle } of highLevel) {
+    const aufgeschluesselt = quellenUrsachen?.get(kategorie as HighLevelMetrik);
+    if (aufgeschluesselt && aufgeschluesselt.length > 0) {
+      ursachen.push(...aufgeschluesselt);
+      continue;
+    }
     if (Math.abs(delta) < schwelle) continue;
     ursachen.push({ kategorie, art: 'zahl', delta, gewicht: Math.abs(delta) });
   }
@@ -139,6 +150,29 @@ export function berechneTopUrsachen(
     return 0;
   });
   return ursachen.slice(0, MAX_URSACHEN);
+}
+
+/**
+ * #270: Fasst das metrikLog je (Metrik, Quelle) zusammen. Nur Quellen ab
+ * `URSACHE_SCHWELLE.quelle` zählen; die übrigen bleiben unerwähnt (Rauschen).
+ */
+function ursachenNachQuelle(metrikLog: MetrikLogEntry[]): Map<HighLevelMetrik, MonatsUrsache[]> {
+  const summen = new Map<string, MetrikLogEntry>();
+  for (const e of metrikLog) {
+    const key = `${e.metrik}|${e.quelle}`;
+    const prev = summen.get(key);
+    if (prev) prev.delta += e.delta;
+    else summen.set(key, { ...e });
+  }
+  const out = new Map<HighLevelMetrik, MonatsUrsache[]>();
+  for (const { metrik, quelle, delta } of summen.values()) {
+    const d = round1(delta);
+    if (Math.abs(d) < URSACHE_SCHWELLE.quelle) continue;
+    const liste = out.get(metrik) ?? [];
+    liste.push({ kategorie: metrik, art: 'zahl', quelle, delta: d, gewicht: Math.abs(d) });
+    out.set(metrik, liste);
+  }
+  return out;
 }
 
 function lawById(gesetze: Law[], id: string): Law | undefined {
@@ -176,6 +210,7 @@ export function berechneMonatsDiff(
   vor: GameState,
   nach: GameState,
   content: ContentBundle,
+  metrikLog?: MetrikLogEntry[],
 ): MonatsDiff {
   const monat = nach.month;
 
@@ -293,6 +328,6 @@ export function berechneMonatsDiff(
     events_ausgeloest,
     topUrsachen: [],
   };
-  diff.topUrsachen = berechneTopUrsachen(nach, diff, content);
+  diff.topUrsachen = berechneTopUrsachen(nach, diff, content, metrikLog);
   return diff;
 }

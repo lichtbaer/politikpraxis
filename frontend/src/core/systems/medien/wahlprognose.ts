@@ -25,6 +25,18 @@ export function berechneWahlprognose(
   content: ContentBundle,
   complexity: number,
 ): number {
+  return Math.round(berechneWahlprognoseRoh(state, content, complexity));
+}
+
+/**
+ * #270: Wie {@link berechneWahlprognose}, aber ungerundet — für die Ursachen-Zerlegung der
+ * Monatszusammenfassung, damit Rundungsrauschen keine Scheinursachen erzeugt.
+ */
+export function berechneWahlprognoseRoh(
+  state: GameState,
+  content: ContentBundle,
+  complexity: number,
+): number {
   const milieus = content.milieus ?? [];
   if (!featureActive(complexity, 'milieus_voll') || milieus.length === 0) {
     return state.zust.g;
@@ -47,5 +59,5 @@ export function berechneWahlprognose(
 
   if (gewichtGesamt <= 0) return state.zust.g;
   const roh = summe / gewichtGesamt - amtsabnutzung(state.month, complexity);
-  return Math.round(Math.max(0, Math.min(100, roh)));
+  return Math.max(0, Math.min(100, roh));
 }

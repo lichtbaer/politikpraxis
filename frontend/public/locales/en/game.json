@@ -2451,6 +2451,26 @@
       "gi": "Inequality",
       "zf": "Satisfaction"
     },
+    "ursacheQuelle": {
+      "gesetzwirkung": "Effects of passed laws",
+      "gesetzgebung": "Legislation & votes",
+      "wirtschaft": "Economy & budget",
+      "gesellschaft": "Policy-field and extremism pressure",
+      "kabinett": "Cabinet",
+      "koalitionspartner": "Coalition partner",
+      "verbaende": "Associations & experts",
+      "eu": "EU",
+      "laender": "Länder & municipalities",
+      "medien": "Return to normal",
+      "opposition": "Opposition attacks",
+      "skandal": "Scandal",
+      "ereignisse": "Events",
+      "wahlkampf": "Election campaign",
+      "amtsabnutzung": "Wear of office",
+      "vormonat": "Your decisions & milieu trends since last month",
+      "verfassungsgericht": "Proceedings in Karlsruhe",
+      "sonstiges": "Rounding & other"
+    },
     "tipp": {
       "gesetzwirkung_negativ": "Review the planned effects of your laws — some have delayed negative impacts. Counter them with suitable reforms.",
       "haushalt_negativ": "Budget and economy are weighing on the situation. Watch for counter-financing and avoid costly double burdens.",

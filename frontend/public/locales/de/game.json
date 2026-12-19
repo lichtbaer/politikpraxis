@@ -2526,6 +2526,26 @@
       "gi": "Ungleichheit",
       "zf": "Zufriedenheit"
     },
+    "ursacheQuelle": {
+      "gesetzwirkung": "Wirkung beschlossener Gesetze",
+      "gesetzgebung": "Gesetzgebung & Abstimmungen",
+      "wirtschaft": "Wirtschaft & Haushalt",
+      "gesellschaft": "Politikfeld- und Extremismus-Druck",
+      "kabinett": "Kabinett",
+      "koalitionspartner": "Koalitionspartner",
+      "verbaende": "Verbände & Sachverständige",
+      "eu": "EU",
+      "laender": "Länder & Kommunen",
+      "medien": "Rückkehr zur Normallage",
+      "opposition": "Angriffe der Opposition",
+      "skandal": "Skandal",
+      "ereignisse": "Ereignisse",
+      "wahlkampf": "Wahlkampf",
+      "amtsabnutzung": "Amtsabnutzung",
+      "vormonat": "Deine Entscheidungen & Milieu-Trends seit dem Vormonat",
+      "verfassungsgericht": "Verfahren in Karlsruhe",
+      "sonstiges": "Rundung & Sonstiges"
+    },
     "tipp": {
       "gesetzwirkung_negativ": "Prüfe die geplanten Auswirkungen deiner Gesetze — manche entfalten erst verzögert negative Effekte. Steuere mit passenden Reformen gegen.",
       "haushalt_negativ": "Haushalt und Konjunktur belasten die Lage. Achte auf Gegenfinanzierung und vermeide teure Doppelbelastungen.",
