@@ -17,6 +17,7 @@ import {
   erreichtBundestagsQuorum,
   istEinspruchsverfahren,
   istVerfassungsaendernd,
+  istZustimmungsgesetz,
 } from '../institutions/gesetzgebungsverfahren';
 import { applyEUKofinanzierung } from '../eu';
 import { applyFraming } from '../medien/framing';
@@ -31,6 +32,7 @@ import { nextRandom } from '../../rng';
 import { checkNormenkontrollKlage } from '../institutions/verfassungsgericht';
 import { getIdeologieMalusFuerBt, pruefePartnerWiderstand } from './ideologiePartner';
 import { registerGesetzEinbringung } from './gesetzesstau';
+import { gibBundesratStellungnahmeAb } from '../institutions/bundesratStellungnahme';
 
 /**
  * Berechnet das Abweichler-Risiko (0–30%) für ein Gesetz.
@@ -314,6 +316,16 @@ export function einbringen(
 
   // SMA-268: Gesetzesstau — Kosten für Einbringen ohne Koalitions-/Kabinettspflege
   newState = registerGesetzEinbringung(newState);
+
+  // #456: Erster Durchgang — Stellungnahme des Bundesrats als Frühwarnung (Zustimmungsgesetze, ab Stufe 3)
+  if (
+    isEinbringenContext(options) &&
+    featureActive(options.complexity, 'bundesrat_full') &&
+    istZustimmungsgesetz(law)
+  ) {
+    const eingebracht = newState.gesetze.find((g) => g.id === lawId);
+    if (eingebracht) newState = gibBundesratStellungnahmeAb(newState, eingebracht);
+  }
 
   const logMsg =
     isEinbringenContext(options) &&

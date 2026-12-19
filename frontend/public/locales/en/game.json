@@ -2218,7 +2218,16 @@
     "zustimmungsgesetz": "Consent law",
     "zustimmungsgesetzTooltip": "Art. 78 GG: The law needs the Bundesrat's active consent (35 of 69 votes, constitutional amendments 46). If it is withheld, the federal government, Bundestag or Bundesrat can call the mediation committee; the Bundesrat then votes again. If that fails too, the law has failed — in the game, a change of level remains.",
     "verfassungsaenderung": "Constitutional amendment (2/3)",
-    "verfassungsaenderungTooltip": "Art. 79(2) GG: Amendments to the Basic Law need two thirds of the members of the Bundestag and two thirds of the Bundesrat's votes (46 of 69). Hardly achievable without parts of the opposition."
+    "verfassungsaenderungTooltip": "Art. 79(2) GG: Amendments to the Basic Law need two thirds of the members of the Bundestag and two thirds of the Bundesrat's votes (46 of 69). Hardly achievable without parts of the opposition.",
+    "logStellungnahmeWohlwollend": "Bundesrat, first reading: the opinion on {{kurz}} is favourable. The Länder signal approval.",
+    "logStellungnahmeKritisch": "Bundesrat, first reading: the opinion on {{kurz}} is critical. The majority in the Bundesrat is open.",
+    "logStellungnahmeAblehnend": "Bundesrat, first reading: the opinion on {{kurz}} is negative. Without concessions to the Länder, a blockade looms.",
+    "stellungnahme": {
+      "wohlwollend": "Bundesrat opinion: favourable",
+      "kritisch": "Bundesrat opinion: critical",
+      "ablehnend": "Bundesrat opinion: negative"
+    },
+    "stellungnahmeTooltip": "Art. 76(2) GG: in the first reading, the Bundesrat comments on government bills. The tendency is a rough snapshot at introduction, not a reliable forecast. Until the vote you can still turn it with lobbying, trade-offs and talks with the Länder."
   },
   "endScreen": {
     "won": "Re-elected",
