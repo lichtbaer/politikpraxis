@@ -72,6 +72,8 @@ Die konkreten Systeme je Phase (Funktionsnamen, Feature-Gates) stehen im `ENGINE
 
 Nach jedem Tick wird über `core/monatszusammenfassung.ts` ein `MonatsDiff` (Ursachen für KPI-/Zustimmungsänderungen) aus dem State vor/nach dem Tick berechnet — Basis für die Monatszusammenfassung in der UI.
 
+Zustimmung, Koalitionsstabilität und Medienklima schlüsselt die Monatszusammenfassung nach Ursache auf (#270). Dafür misst `runSystem` vor und nach jedem System des Ticks diese drei Werte und schreibt die Differenz mit der Quelle des Systems in ein `metrikLog` (`core/ursachenTracking.ts`, Zuordnung in `SYSTEM_QUELLE`). Das ist reine Beobachtung, sie ändert keinen State und zieht keine Zufallszahl. Weil die Engine `zust.g` erst im `zustimmungBlock` neu berechnet, misst `prognoseRoh` bis dahin den Wert, den dieser Block aus dem aktuellen Stand ergäbe. Der Abstand zum Tick-Start teilt sich auf in Amtsabnutzung und „seit dem Vormonat“ (Entscheidungen zwischen den Ticks und Milieu-Trends vom Ende des Vormonats). Die Summe aller Quellen ergibt exakt die Änderung im Monat (Test `ursachenTracking.test.ts`). Neue Engine-Systeme brauchen einen Eintrag in `SYSTEM_QUELLE`, sonst landen ihre Wirkungen unter „Sonstiges“.
+
 ### Datenfluss (vereinfacht)
 
 ```mermaid

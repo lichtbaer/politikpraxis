@@ -1,6 +1,6 @@
 # Balance-Simulation (TypeScript, echte Engine)
 
-Die Balance-Simulation testet 26 Spielstrategien gegen die echte Game-Engine (`frontend/src/core/engine.ts`). Im Gegensatz zur früheren Python-Replik werden hier exakt die gleichen Funktionen (`tick()`, `einbringen()`, etc.) wie im Browser genutzt.
+Die Balance-Simulation testet 28 Spielstrategien gegen die echte Game-Engine (`frontend/src/core/engine.ts`). Im Gegensatz zur früheren Python-Replik werden hier exakt die gleichen Funktionen (`tick()`, `einbringen()`, etc.) wie im Browser genutzt.
 
 ---
 
@@ -9,7 +9,7 @@ Die Balance-Simulation testet 26 Spielstrategien gegen die echte Game-Engine (`f
 | Komponente | Beschreibung |
 |------------|--------------|
 | `frontend/src/core/simulation/balanceSim.ts` | Simulations-Runner, Monte-Carlo-Aggregation |
-| `frontend/src/core/simulation/strategien.ts` | 27 Strategie-Definitionen (random, musterschueler, agenda_fokus, ebenenwechsler, …) |
+| `frontend/src/core/simulation/strategien.ts` | 28 Strategie-Definitionen (random, musterschueler, agenda_fokus, reformer, ebenenwechsler, …) |
 | `frontend/src/core/simulation/content-snapshot.json` | **Echter Content**: Rohantworten der Content-API aus einer frisch migrierten DB |
 | `frontend/src/core/simulation/echterContent.ts` | Baut daraus das ContentBundle — mit derselben Umwandlung wie das Spiel (`contentDatenAusApi`) |
 | `frontend/src/core/simulation/testContent.ts` | Kleines Content-Fixture (19 Gesetze) für Engine-Invarianten-Tests |

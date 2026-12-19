@@ -24,14 +24,15 @@ function blockedLaw(overrides: Partial<Law> = {}): Law {
 const actions = {
   einbringen: vi.fn(), einbringenMitFraming: vi.fn(), lobbying: vi.fn(), abstimmen: vi.fn(),
   setView: vi.fn(), startRoute: vi.fn(), vermittlungsausschuss: vi.fn(), ueberstimmeBReinspruch: vi.fn(),
+  verfassungskompromiss: vi.fn(),
 };
 
-function renderActions(law: Law) {
+function renderActions(law: Law, empfohleneRoute: 'eu' | 'land' | 'kommune' | null = null) {
   return render(
     <AgendaCardActions
       law={law} pk={100} complexity={4} canEinbringen={false} canLobbying={false}
       einbringenTooltip="" lobbyingTooltip="" geschaetztePkKosten={0} hasFraming={false}
-      routeErfolgschancen={{ land: 0.6, eu: 0.55 }} actions={actions}
+      routeErfolgschancen={{ land: 0.6, eu: 0.55 }} empfohleneRoute={empfohleneRoute} actions={actions}
     />,
   );
 }
@@ -66,5 +67,41 @@ describe('AgendaCardActions: Ausweichrouten', () => {
     expect(within(row).getByText('game:agenda.routeGesperrt.keinKommunalBezug')).toBeTruthy();
     // Andere Routen bleiben verfügbar
     expect((within(routeRow('game:routes.land')).getByRole('button') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('#281: markiert genau die vom Berater-Memo empfohlene Route', () => {
+    renderActions(blockedLaw(), 'kommune');
+    expect(within(routeRow('game:routes.kommune')).getByText('game:agenda.routeEmpfohlen')).toBeTruthy();
+    expect(screen.getAllByText('game:agenda.routeEmpfohlen')).toHaveLength(1);
+  });
+
+  it('#281: ohne Empfehlung keine Markierung', () => {
+    renderActions(blockedLaw());
+    expect(screen.queryByText('game:agenda.routeEmpfohlen')).toBeNull();
+  });
+});
+
+describe('AgendaCardActions: Verfassungskompromiss (#528)', () => {
+  afterEach(cleanup);
+
+  it('zeigt bei einer GG-Änderung im Entwurf die drei Kompromisse', () => {
+    renderActions(blockedLaw({ id: 'schuldenbremse_reform', status: 'entwurf', blockiert: null }));
+    const box = screen.getByTestId('verfassungskompromiss');
+    expect(within(box).getByText('game:verfassungskompromiss.hinweis')).toBeTruthy();
+    expect(within(box).getAllByRole('button')).toHaveLength(3);
+  });
+
+  it('zeigt nach der Einigung nur den vereinbarten Kompromiss', () => {
+    renderActions(blockedLaw({
+      id: 'schuldenbremse_reform', status: 'eingebracht', blockiert: null, verfassungsKompromiss: 'laenderanteil',
+    }));
+    const box = screen.getByTestId('verfassungskompromiss');
+    expect(within(box).getByText('game:verfassungskompromiss.vereinbart')).toBeTruthy();
+    expect(within(box).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('kein Kompromiss-Block bei einfachen Gesetzen', () => {
+    renderActions(blockedLaw({ status: 'entwurf', blockiert: null }));
+    expect(screen.queryByTestId('verfassungskompromiss')).toBeNull();
   });
 });

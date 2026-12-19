@@ -26,6 +26,7 @@ const GLOSSAR_KEYS: GlossarEntry[] = [
   { key: 'milieus', category: 'grundlagen' },
   { key: 'kvScore', category: 'koalition' },
   { key: 'vorstufen', category: 'grundlagen' },
+  { key: 'ebenenwechsel', category: 'grundlagen' },
   { key: 'bundesrat', category: 'grundlagen' },
   { key: 'einspruchsgesetz', category: 'grundlagen' },
 ];

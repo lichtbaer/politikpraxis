@@ -1656,6 +1656,8 @@
       "nfEffekt": "National Front reaction",
       "ideologieAbstand": "Ideological distance from the coalition",
       "koalitionsvertragStanz": "Coalition agreement",
+      "oppositionsKompromiss": "Constitutional compromise: opposition votes yes",
+      "ohneOppositionsKompromiss": "Amendment without opposition: capped at coalition seat share",
       "abweichlerRisiko": "Defector risk: up to {{risiko}}% additional vote loss possible"
     },
     "mehrheitBei": "Majority at {{sitze}}",
@@ -2086,7 +2088,9 @@
     "routeGesperrt": {
       "keinKommunalBezug": "Not available: law has no municipal dimension",
       "politikfeldNichtKommunal": "Not available: policy field is outside municipal responsibility"
-    }
+    },
+    "routeEmpfohlen": "Advisers' pick",
+    "routeEmpfohlenTooltip": "Recommendation from the advisers' memo on the first blockade: the cheapest safe start. Other routes have a stronger effect but cost more or can fail."
   },
   "partnerWiderstand": {
     "titleHinweis": "{{partner}} is critical of this bill",
@@ -2451,6 +2455,26 @@
       "gi": "Inequality",
       "zf": "Satisfaction"
     },
+    "ursacheQuelle": {
+      "gesetzwirkung": "Effects of passed laws",
+      "gesetzgebung": "Legislation & votes",
+      "wirtschaft": "Economy & budget",
+      "gesellschaft": "Policy-field and extremism pressure",
+      "kabinett": "Cabinet",
+      "koalitionspartner": "Coalition partner",
+      "verbaende": "Associations & experts",
+      "eu": "EU",
+      "laender": "Länder & municipalities",
+      "medien": "Return to normal",
+      "opposition": "Opposition attacks",
+      "skandal": "Scandal",
+      "ereignisse": "Events",
+      "wahlkampf": "Election campaign",
+      "amtsabnutzung": "Wear of office",
+      "vormonat": "Your decisions & milieu trends since last month",
+      "verfassungsgericht": "Proceedings in Karlsruhe",
+      "sonstiges": "Rounding & other"
+    },
     "tipp": {
       "gesetzwirkung_negativ": "Review the planned effects of your laws — some have delayed negative impacts. Counter them with suitable reforms.",
       "haushalt_negativ": "Budget and economy are weighing on the situation. Watch for counter-financing and avoid costly double burdens.",
@@ -2676,6 +2700,10 @@
         "term": "Pre-stages",
         "explanation": "Municipal or state pilots before introducing a law. Grant bonuses on parliament votes, PK costs and Bundesrat approval."
       },
+      "ebenenwechsel": {
+        "term": "Switching levels",
+        "explanation": "If the Bundesrat blocks a law, the government can advance the idea on another level: city alliance (municipalities), state pilot or EU. The cheaper and safer the route, the smaller its effect. In real federalism this often creates models that are later adopted nationwide."
+      },
       "bundesrat": {
         "term": "Bundesrat (Federal Council)",
         "explanation": "States' chamber (Art. 50 ff. GG): every federal law goes to the Bundesrat after the Bundestag. Consent laws need its approval (35 of 69 votes); for objection laws it can only lodge an objection. Game simplification: the 16 states are grouped into 4 “factions” — in reality there are no factions in the Bundesrat, each state votes as a block."
@@ -2766,9 +2794,9 @@
       "title": "Media climate",
       "text": "The media climate affects public perception. Scandals lower it, good news raises it. From level 3 you can use press releases."
     },
-    "euRouteInfo": {
-      "title": "Alternative routes",
-      "text": "A law was blocked? You can push it through via the EU, state pilots, or municipalities on an alternative path. Each route has its own pros and cons."
+    "ersteBlockadeRoute": {
+      "title": "Memo: blocked doesn't mean failed",
+      "text": "The Bundesrat has stopped {{gesetz}}. Via another level the idea can still move forward. My advice for a start: {{route}} ({{kosten}} PC, {{dauer}} months). The price: this way the law only achieves {{wirkung}} % of its effect. The route is marked on the agenda card; the others are listed next to it."
     },
     "verbaendeIntro": {
       "title": "Associations & interest groups",
@@ -3091,7 +3119,7 @@
     },
     "schuldenbremse": {
       "label": "Debt brake",
-      "text": "Rule anchored in the Basic Law (Art. 109, 115 GG): the federal government may only borrow up to 0.35% of GDP structurally, the states not at all. A cyclical component is added; exceptions apply to natural disasters and extraordinary emergencies. There is no general exception for investment — special rules (e.g. for defence or infrastructure) require a constitutional amendment."
+      "text": "Rule anchored in the Basic Law (Art. 109, 115 GG): the federal government may only borrow up to 0.35% of GDP structurally, and since 2025 the states together may also borrow up to 0.35%. A cyclical component is added; exceptions apply to natural disasters and extraordinary emergencies and, since 2025, to defence spending above 1% of GDP. There is no general exception for investment. Any further loosening is a constitutional amendment and needs 2/3 in Bundestag and Bundesrat, which usually means a compromise with the opposition."
     },
     "haushaltssaldo": {
       "label": "Budget balance",
@@ -3310,6 +3338,35 @@
       "positiv": "positive",
       "gemischt": "mixed",
       "kritisch": "critical"
+    }
+  },
+  "verfassungskompromiss": {
+    "titel": "Constitutional compromise with the opposition",
+    "hinweis": "Constitutional amendment (Art. 79(2) GG): 2/3 in Bundestag and Bundesrat. The coalition does not hold 2/3 of the seats; without a compromise with the opposition the yes share cannot exceed its own seat share. Once per law, before the vote.",
+    "vereinbart": "Constitutional compromise agreed: {{art}}. The opposition votes yes.",
+    "art": {
+      "abstriche": {
+        "label": "Concessions (investment rule)",
+        "desc": "The opposition demands concessions; for the debt brake, extra borrowing is tied to investment. The law has only half its effect."
+      },
+      "laenderanteil": {
+        "label": "Include the states",
+        "desc": "The states get their own share; for the debt brake, their own borrowing room as in 2025. The federation keeps 70% of the effect, and the states are more likely to agree in the Bundesrat."
+      },
+      "gegengeschaeft": {
+        "label": "Opposition project",
+        "desc": "The opposition gets one of its own demands into the package, like the 100 bn for the climate fund in 2025. Full effect, but the coalition partner only reluctantly goes along (coalition −8)."
+      }
+    },
+    "toast": {
+      "abstriche": "Constitutional compromise: opposition agrees in exchange for concessions",
+      "laenderanteil": "Constitutional compromise: states included, opposition agrees",
+      "gegengeschaeft": "Constitutional compromise: opposition project in the package, coalition grumbles"
+    },
+    "log": {
+      "abstriche": "Constitutional compromise on {{kurz}}: opposition agrees, law has half its effect",
+      "laenderanteil": "Constitutional compromise on {{kurz}}: states included, opposition agrees",
+      "gegengeschaeft": "Constitutional compromise on {{kurz}}: opposition project in the package, coalition −8"
     }
   }
 }

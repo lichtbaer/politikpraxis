@@ -37,7 +37,7 @@ function formatUrsacheDelta(delta: number): string {
   return `${sign}${betrag}`;
 }
 
-/** Issue #209: „{Kategorie}: {KPI}" bzw. nur Kategorie / Event-Titel. */
+/** Issue #209: „{Kategorie}: {KPI}", #270: „{Kategorie}: {Quelle}" bzw. nur Kategorie / Event-Titel. */
 function ursacheLabel(t: TFunction, u: MonatsUrsache): string {
   if (u.kategorie === 'event') {
     const titel = u.label ?? t('monatszusammenfassung.ursache.event');
@@ -48,6 +48,9 @@ function ursacheLabel(t: TFunction, u: MonatsUrsache): string {
   const kat = t(`monatszusammenfassung.ursache.${u.kategorie}`);
   if (u.kpi) {
     return `${kat}: ${t(`monatszusammenfassung.ursacheKpi.${u.kpi}`)}`;
+  }
+  if (u.quelle) {
+    return `${kat}: ${t(`monatszusammenfassung.ursacheQuelle.${u.quelle}`)}`;
   }
   return kat;
 }
@@ -140,7 +143,7 @@ export function MonatszusammenfassungModal({
                   const pfeil = u.delta > 0 ? '▲' : u.delta < 0 ? '▼' : '→';
                   const istEvent = u.art === 'narrativ';
                   return (
-                    <div key={`${u.kategorie}-${u.kpi ?? u.refId ?? i}`} className={styles.ursacheRow}>
+                    <div key={`${u.kategorie}-${u.kpi ?? u.quelle ?? u.refId ?? i}`} className={styles.ursacheRow}>
                       <span
                         className={`${styles.ursacheBadge} ${istEvent ? styles.ursacheBadgeEvent : ''}`}
                       >

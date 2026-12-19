@@ -20,6 +20,7 @@ import {
   type BundesratErgebnis,
 } from './gesetzgebungsverfahren';
 import { bundesratRuftVermittlungAn } from '../legislation/vermittlung';
+import { verfassungsKompromissBrBonus } from '../legislation/verfassungskompromiss';
 import { addLog } from '../../engine';
 import { scheduleEffects } from '../economics/economy';
 import { applyMoodChange } from '../kabinett/characters';
@@ -91,8 +92,12 @@ function spielerProfilPartei(state: GameState): string | undefined {
  */
 function brBereitschaftsBonus(state: GameState, gesetzeId: string): number {
   const vorstufe = state.gesetzProjekte?.[gesetzeId]?.boni?.bundesratBonus ?? 0;
-  const vermittlung = state.gesetze.find(g => g.id === gesetzeId)?.brVermittlungsBonus ?? 0;
-  return vorstufe + vermittlung;
+  const law = state.gesetze.find(g => g.id === gesetzeId);
+  const vermittlung = law?.brVermittlungsBonus ?? 0;
+  // #528: Länderanteil im Verfassungskompromiss — im Ländergewichte-Modell wirkt er direkt
+  // auf die Ja-Wahrscheinlichkeit je Land (landJaWahrscheinlichkeit), hier nur im 16-Länder-Modell
+  const kompromiss = bundesratNutztLandgewichte(state) ? 0 : verfassungsKompromissBrBonus(law);
+  return vorstufe + vermittlung + kompromiss;
 }
 
 /** Fraktions-Bereitschaft 0–100 (gleiche Logik wie bisher, für Länder-Gewichtung) */
@@ -139,7 +144,9 @@ function landJaWahrscheinlichkeit(
   const lobbyTilt = Math.max(-0.12, Math.min(0.12, (fraktionBereitschaft - 50) / 150));
   // Einigung im Vermittlungsausschuss: der Kompromiss ist auf die Länder zugeschnitten
   const vermittlungTilt = (law.brVermittlungsBonus ?? 0) / 100;
-  return Math.min(0.98, Math.max(0.02, basis + themenBonus + parteiBonus + lobbyTilt + vermittlungTilt));
+  // #528: Verfassungskompromiss mit Länderanteil — die Länder profitieren selbst
+  const kompromissTilt = verfassungsKompromissBrBonus(law) / 100;
+  return Math.min(0.98, Math.max(0.02, basis + themenBonus + parteiBonus + lobbyTilt + vermittlungTilt + kompromissTilt));
 }
 
 /** Grenzband um 50%, in dem eine gemischte Landeskoalition als uneinig gilt */

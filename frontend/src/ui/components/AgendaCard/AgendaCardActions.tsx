@@ -6,6 +6,13 @@ import {
   istEinspruchsverfahren,
   kannEinspruchZurueckweisen,
 } from '../../../core/systems/institutions/gesetzgebungsverfahren';
+import {
+  PK_VERFASSUNGSKOMPROMISS,
+  VERFASSUNGS_KOMPROMISS_ARTEN,
+  verfassungskompromissAktiv,
+  type VerfassungsKompromissArt,
+} from '../../../core/systems/legislation/verfassungskompromiss';
+import { istVerfassungsaendernd } from '../../../core/systems/institutions/gesetzgebungsverfahren';
 import { VorbereitungModal } from '../VorbereitungModal/VorbereitungModal';
 import { FramingModal } from '../FramingModal/FramingModal';
 import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
@@ -24,6 +31,8 @@ interface AgendaCardActionsProps {
   hasFraming: boolean;
   /** Erfolgschancen der Ausweichrouten (0–1), Kommune ist sicher */
   routeErfolgschancen?: { eu?: number; land?: number };
+  /** #281: vom Berater-Memo empfohlene Route (nur bis zur ersten genutzten Route) */
+  empfohleneRoute?: RouteType | null;
   actions: {
     einbringen: (lawId: string) => void;
     einbringenMitFraming: (lawId: string, framingKey: string | null) => void;
@@ -33,13 +42,14 @@ interface AgendaCardActionsProps {
     startRoute: (lawId: string, route: RouteType) => void;
     vermittlungsausschuss: (lawId: string) => void;
     ueberstimmeBReinspruch: (lawId: string) => void;
+    verfassungskompromiss: (lawId: string, art: VerfassungsKompromissArt) => void;
   };
 }
 
 export function AgendaCardActions({
   law, pk, complexity, canEinbringen, canLobbying,
   einbringenTooltip, lobbyingTooltip, geschaetztePkKosten,
-  hasFraming, routeErfolgschancen, actions,
+  hasFraming, routeErfolgschancen, empfohleneRoute, actions,
 }: AgendaCardActionsProps) {
   const { t } = useTranslation(['common', 'game']);
   const [showVorbereitungModal, setShowVorbereitungModal] = useState(false);
@@ -106,6 +116,42 @@ export function AgendaCardActions({
           >
             {t('game:agenda.lobbying')} (12 PK)
           </button>
+        )}
+        {verfassungskompromissAktiv(complexity) && istVerfassungsaendernd(law)
+          && (law.status === 'entwurf' || law.status === 'aktiv' || law.status === 'eingebracht') && (
+          // #528 / Art. 79 Abs. 2 GG: 2/3 im Bundestag gibt es nur mit der Opposition
+          <div className={styles.einspruchActions} data-testid="verfassungskompromiss">
+            {law.verfassungsKompromiss ? (
+              <p className={styles.einspruchHint}>
+                {t('game:verfassungskompromiss.vereinbart', {
+                  art: t(`game:verfassungskompromiss.art.${law.verfassungsKompromiss}.label`),
+                })}
+              </p>
+            ) : (
+              <>
+                <p className={styles.einspruchHint}>{t('game:verfassungskompromiss.hinweis')}</p>
+                {VERFASSUNGS_KOMPROMISS_ARTEN.map((art) => (
+                  <button
+                    key={art}
+                    type="button"
+                    className={styles.btn}
+                    disabled={pk < PK_VERFASSUNGSKOMPROMISS}
+                    title={t(`game:verfassungskompromiss.art.${art}.desc`)}
+                    onClick={() => {
+                      setPendingAction({
+                        title: t('game:verfassungskompromiss.titel'),
+                        message: t(`game:verfassungskompromiss.art.${art}.desc`),
+                        cost: PK_VERFASSUNGSKOMPROMISS,
+                        action: () => actions.verfassungskompromiss(law.id, art),
+                      });
+                    }}
+                  >
+                    {t(`game:verfassungskompromiss.art.${art}.label`)} ({PK_VERFASSUNGSKOMPROMISS} PK)
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
         )}
         {law.status === 'aktiv' && (
           <button
@@ -185,6 +231,11 @@ export function AgendaCardActions({
                   <tr key={route}>
                     <td>
                       {t(`game:routes.${route}`)}
+                      {route === empfohleneRoute && (
+                        <span className={styles.routeEmpfohlen} title={t('game:agenda.routeEmpfohlenTooltip')}>
+                          {t('game:agenda.routeEmpfohlen')}
+                        </span>
+                      )}
                       {sperrgrund && (
                         <span className={styles.routeSperrgrund}>
                           {t(`game:agenda.routeGesperrt.${sperrgrund}`)}

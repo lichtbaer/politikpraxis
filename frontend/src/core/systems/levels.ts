@@ -90,6 +90,30 @@ export function routeSperrgrund(
   return route === 'kommune' ? kommunalRouteSperrgrund(law) : null;
 }
 
+/** Kosten und Dauer einer Route für ein Gesetz (inkl. Content-Overrides) */
+export function routeKostenUndDauer(law: Pick<Law, 'route_overrides'>, route: RouteType): { cost: number; dur: number } {
+  const o = law.route_overrides?.[route];
+  return { cost: o?.cost ?? ROUTE_INFO[route].cost, dur: o?.dur ?? ROUTE_INFO[route].dur };
+}
+
+/**
+ * #281: Route, die das Berater-Memo nach der ersten Bundesrats-Blockade empfiehlt. Bewusst eine
+ * Einstiegs-Empfehlung, keine Optimierung: die günstigste, sichere Route zuerst (Städtebündnis),
+ * dann Länder-Pilot, dann EU — jeweils nur, wenn nicht gesperrt und mit dem vorhandenen PK
+ * bezahlbar. Reicht das PK für keine, wird die günstigste nicht gesperrte genannt (der Spieler
+ * muss dann sparen). Ändert nichts an der Mechanik.
+ */
+export function empfohleneAusweichroute(
+  law: Pick<Law, 'tags' | 'politikfeldId' | 'route_overrides'>,
+  pk: number,
+): RouteType | null {
+  const reihenfolge: RouteType[] = ['kommune', 'land', 'eu'];
+  const offen = reihenfolge.filter((r) => !routeSperrgrund(law, r));
+  if (offen.length === 0) return null;
+  return offen.find((r) => pk >= routeKostenUndDauer(law, r).cost)
+    ?? [...offen].sort((a, b) => routeKostenUndDauer(law, a).cost - routeKostenUndDauer(law, b).cost)[0];
+}
+
 /** Minimale Erfolgschance des Länder-Pilots (keine befreundeten Länder). */
 export const LAENDER_ROUTE_ERFOLG_BASIS = 0.3;
 /** Zuwachs der Erfolgschance bei 100 % befreundeter Bundesratsstimmen. */

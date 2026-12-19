@@ -7,7 +7,8 @@ import type { GameState, ContentBundle, Ideologie, Law, RouteType } from '../typ
 import { getGesetzIdeologie } from '../systems/koalition';
 import { ALLE_PARTEIEN } from '../../data/defaults/koalitionspartner';
 import { kannGesetzEingebracht } from '../gesetz';
-import { isVerfassungsgerichtBlockiert } from '../systems/parliament/parliament';
+import { isVerfassungsgerichtBlockiert, berechneJaBreakdown } from '../systems/parliament/parliament';
+import { calcBundesratMehrheit, bundesratNutztLandgewichte } from '../systems/institutions/bundesrat';
 import { featureActive } from '../systems/features';
 import { brauchtGegenfinanzierung, berechneOptionen } from '../systems/economics/gegenfinanzierung';
 import { buildAgendaSidebarRows } from '../agendaTracking';
@@ -15,9 +16,18 @@ import { dientAktivemZiel, haushaltsWirkung } from '../urteil';
 import { berechneKongruenz, milieuGesetzKongruenz } from '../ideologie';
 import { MILIEU_SCORE_SCHWELLEN, EINSPRUCH_UEBERSTIMMUNG_PK, LEGISLATUR_MONATE } from '../constants';
 import { kannVermitteln } from '../systems/legislation/vermittlung';
-import { kannEinspruchZurueckweisen } from '../systems/institutions/gesetzgebungsverfahren';
 import { ROUTE_INFO, ROUTE_EFFEKT_ANTEIL, routeSperrgrund, laenderRouteErfolgschance } from '../systems/levels';
 import { bewerteEURoute } from '../systems/eu';
+import {
+  kannEinspruchZurueckweisen,
+  BR_QUOREN_LAENDER,
+  BR_QUOREN_STIMMEN,
+} from '../systems/institutions/gesetzgebungsverfahren';
+import {
+  kannVerfassungskompromissVerhandeln,
+  verfassungskompromissAktiv,
+  type VerfassungsKompromissArt,
+} from '../systems/legislation/verfassungskompromiss';
 
 /** Ein Bundesrats-Einspruch, den der Bundestag jetzt zurückweisen kann (Quorum + PK) */
 function zurueckweisbarerEinspruch(state: GameState): Law | undefined {
@@ -48,7 +58,9 @@ export type StrategyAction =
   /** Art. 77 Abs. 4 GG: Bundestag weist einen Bundesrats-Einspruch zurück (15 PK) */
   | { typ: 'einspruchZurueckweisen'; gesetzId: string }
   /** Ebenenwechsel nach Bundesrats-Blockade (Städtebündnis, Länder-Pilot, EU) */
-  | { typ: 'ausweichroute'; gesetzId: string; route: RouteType };
+  | { typ: 'ausweichroute'; gesetzId: string; route: RouteType }
+  /** #528 / Art. 79 Abs. 2 GG: Verfassungskompromiss mit der Opposition (20 PK) */
+  | { typ: 'verfassungskompromiss'; gesetzId: string; art: VerfassungsKompromissArt };
 
 /**
  * Eine Strategie liefert pro Monat entweder eine einzelne Aktion oder — um das
@@ -938,6 +950,71 @@ export function strategieEbenenwechsler(
   return strategieMusterschueler(state, content, complexity);
 }
 
+const SCHULDENBREMSE_REFORM_ID = 'schuldenbremse_reform';
+/** Reformer lobbyiert im Bundestag bis zu dieser Ja-Quote (Puffer gegen Abweichler über 2/3) */
+const REFORMER_ZIEL_JA = 72;
+
+/**
+ * Reformer (#528): spielt wie der Allrounder, setzt aber zuerst die Reform der Schuldenbremse
+ * durch — Verfassungskompromiss mit der Opposition (Länderanteil, weil der Bundesrat mit 2/3
+ * die engere Hürde ist), Lobbying bis über 2/3, Fraktionssitzung gegen Abweichler,
+ * Bundesrats-Lobbying und notfalls Vermittlungsausschuss. Misst, ob die GG-Änderung für einen
+ * Spieler, der es darauf anlegt, erreichbar ist.
+ */
+export function strategieReformer(
+  state: GameState,
+  content: ContentBundle,
+  complexity: number,
+): StrategyAction | StrategyAction[] {
+  const reform = state.gesetze.find(g => g.id === SCHULDENBREMSE_REFORM_ID);
+  const sichtbar = reform && (reform.min_complexity ?? 1) <= complexity;
+  if (!reform || !sichtbar) return strategieAllrounder(state, content, complexity);
+  const id = reform.id;
+
+  const offen = reform.status === 'entwurf' || reform.status === 'aktiv' || reform.status === 'eingebracht';
+  if (offen && kannVerfassungskompromissVerhandeln(state, id, complexity)) {
+    return { typ: 'verfassungskompromiss', gesetzId: id, art: 'laenderanteil' };
+  }
+  if (offen && verfassungskompromissAktiv(complexity) && !reform.verfassungsKompromiss) {
+    // Erst verhandeln — ohne Opposition ist die 2/3-Mehrheit nicht zu haben, PK sparen
+    return { typ: 'nichts' };
+  }
+  const lobbyKosten = reform.lobby_pk_kosten ?? 12;
+  // Effektive Ja-Quote inkl. Oppositionszusage und Ideologie-Malus — wie die Anzeige im Spiel
+  const { effectiveJa } = berechneJaBreakdown(state, reform, id, complexity, {
+    milieus: content.milieus ?? [],
+    complexity,
+    gesetzRelationen: content.gesetzRelationen,
+    content,
+  });
+  if (reform.status === 'entwurf') {
+    if (effectiveJa < REFORMER_ZIEL_JA && state.pk >= lobbyKosten) return { typ: 'lobbying', gesetzId: id };
+    if (effectiveJa >= REFORMER_ZIEL_JA && verfuegbareGesetze(state, content, complexity).some(g => g.id === id)) {
+      return state.pk >= 15 ? { typ: 'einbringen', gesetzId: id } : { typ: 'nichts' };
+    }
+    return { typ: 'nichts' };
+  }
+  if (reform.status === 'eingebracht') {
+    const eg = (state.eingebrachteGesetze ?? []).find(e => e.gesetzId === id);
+    if (eg && !eg.fraktionssitzungGehalten && state.letzteFraktionssitzungMonat !== state.month && state.pk >= 8) {
+      return { typ: 'fraktionssitzung', gesetzId: id };
+    }
+    if (effectiveJa < REFORMER_ZIEL_JA && state.pk >= lobbyKosten) return { typ: 'lobbying', gesetzId: id };
+  }
+  // Bundesrat: nur lobbyieren, solange die 2/3 (46/69 bzw. 11/16) noch nicht stehen
+  if (reform.status === 'bt_passed' && state.pk >= 15 && state.bundesratFraktionen?.length) {
+    const quoren = bundesratNutztLandgewichte(state) ? BR_QUOREN_STIMMEN : BR_QUOREN_LAENDER;
+    if (calcBundesratMehrheit(state, id).ja < quoren.zweiDrittel) {
+      const f = state.bundesratFraktionen.find(fr => !reform.lobbyFraktionen?.[fr.id]?.pkInvestiert);
+      if (f) return { typ: 'lobbyFraktion', fraktionId: f.id, gesetzId: id };
+    }
+  }
+  if (reform.status === 'blockiert' && reform.blockiert === 'bundesrat' && !reform.vermittlungDurchRegierung) {
+    return state.pk >= 20 ? { typ: 'vermittlungsausschuss', gesetzId: id } : { typ: 'nichts' };
+  }
+  return strategieAllrounder(state, content, complexity);
+}
+
 export function alleStrategien(): Record<string, Strategy> {
   return {
     random: strategieRandom,
@@ -970,5 +1047,7 @@ export function alleStrategien(): Record<string, Strategy> {
     burst_spieler: strategieBurstSpieler,
     // Ebenenwechsel nach Bundesrats-Blockade (Ausweichrouten, #466)
     ebenenwechsler: strategieEbenenwechsler,
+    // #528: GG-Änderung mit Verfassungskompromiss (Schuldenbremse)
+    reformer: strategieReformer,
   };
 }

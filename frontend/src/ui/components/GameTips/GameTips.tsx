@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../../../store/gameStore';
 import { useUIStore } from '../../../store/uiStore';
 import type { GameState } from '../../../core/types';
+import type { TFunction } from 'i18next';
+import { empfohleneAusweichroute, routeKostenUndDauer, ROUTE_EFFEKT_ANTEIL } from '../../../core/systems/levels';
 import { Lightbulb } from '../../icons';
 import styles from './GameTips.module.css';
 
@@ -22,6 +24,13 @@ interface Tip {
   viewHint?: string;
   /** #281: Verweis auf einen Glossar-Eintrag (Key aus Glossar.tsx GLOSSAR_KEYS) — öffnet das Glossar direkt dort */
   glossarKey?: string;
+  /** #281: Platzhalter für den Tipp-Text, aus dem aktuellen Spielstand */
+  params?: (state: GameState, t: TFunction) => Record<string, string | number> | null;
+}
+
+/** #281: erstes vom Bundesrat blockiertes Gesetz (dort erscheinen die Ausweichrouten) */
+function bundesratBlockade(s: GameState) {
+  return s.gesetze.find((g) => g.status === 'blockiert' && g.blockiert === 'bundesrat');
 }
 
 const TIPS: Tip[] = [
@@ -106,11 +115,30 @@ const TIPS: Tip[] = [
     glossarKey: 'bundesrat',
   },
   {
-    id: 'eu_route_info',
-    i18nKey: 'euRouteInfo',
-    triggerMonth: 10,
+    // #281: geführte Mini-Blockade — bei der ersten echten Bundesrats-Blockade empfiehlt ein
+    // Berater-Memo genau eine Ausweichroute (Stufe 1 hat keinen Bundesrat). Ersetzt den
+    // früheren allgemeinen Routen-Tipp.
+    id: 'erste_blockade_route',
+    i18nKey: 'ersteBlockadeRoute',
+    triggerMonth: 1,
     minComplexity: 2,
-    condition: (s) => s.gesetze.some(g => g.status === 'blockiert'),
+    condition: (s) => bundesratBlockade(s) != null,
+    viewHint: 'agenda',
+    glossarKey: 'ebenenwechsel',
+    params: (s, t) => {
+      const law = bundesratBlockade(s);
+      if (!law) return null;
+      const route = empfohleneAusweichroute(law, s.pk);
+      if (!route) return null;
+      const { cost, dur } = routeKostenUndDauer(law, route);
+      return {
+        gesetz: law.kurz,
+        route: t(`routes.${route}`),
+        kosten: cost,
+        dauer: dur,
+        wirkung: Math.round(ROUTE_EFFEKT_ANTEIL[route] * 100),
+      };
+    },
   },
   // === Stufe 3: Verbände & Fortgeschritten ===
   {
@@ -180,10 +208,11 @@ export function GameTips() {
       if (tip.minComplexity && complexity < tip.minComplexity) continue;
       if (tip.maxComplexity && complexity > tip.maxComplexity) continue;
       if (tip.condition && !tip.condition(state)) continue;
+      if (tip.params && !tip.params(state, t)) continue;
       return tip;
     }
     return null;
-  }, [state, phase, dismissed, complexity, hintsEnabled, introTourActive]);
+  }, [state, phase, dismissed, complexity, hintsEnabled, introTourActive, t]);
 
   if (!activeTip) return null;
 
@@ -193,7 +222,7 @@ export function GameTips() {
   };
 
   const tipTitle = t(`tips.${activeTip.i18nKey}.title`);
-  const tipText = t(`tips.${activeTip.i18nKey}.text`);
+  const tipText = t(`tips.${activeTip.i18nKey}.text`, activeTip.params?.(state, t) ?? undefined);
 
   return (
     <div className={styles.tip}>
