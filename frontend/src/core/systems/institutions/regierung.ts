@@ -7,10 +7,11 @@
  *   - Medienklima ≤ 30: -5% Zustimmung (Fehlschlag)
  *   - Cooldown: 12 Monate
  *
- * Vertrauensfrage (Art. 68 GG): 40 PK, Alles-oder-Nichts.
- *   - Koalitionsstabilität ≥ 40: Erfolg → Koalitionspartner-Beziehung +25, Chars +1 Mood
- *   - Koalitionsstabilität < 40: Scheitern → Game Over
- *   - 1× pro Legislatur
+ * Vertrauensfrage (Art. 68 GG): 40 PK, 1× pro Legislatur.
+ *   - Erfolg, wenn Koalitionsstabilität + Zufall(0–20) > 45 (`wuerfleVertrauensfrage`, #459) —
+ *     dieselbe Regel wie die Vertrauensfrage als Antwort auf ein Misstrauensvotum.
+ *   - Erfolg → Koalitionspartner-Beziehung +25, Chars +1 Mood
+ *   - Scheitern → Bundestag aufgelöst, vorgezogene Neuwahl mit regulärer Auswertung
  */
 import type { GameState } from '../../types';
 import { addLog } from '../../engine';
@@ -19,11 +20,42 @@ import { featureActive } from '../features';
 import { adjustMedienKlimaGlobal } from '../medien/medienAkteure';
 import { applyMoodChange } from '../kabinett/characters';
 import { recalcApproval } from '../economics/economy';
+import { nextRandom } from '../../rng';
 
 const PK_REGIERUNGSERKLAERUNG = 30;
 const PK_VERTRAUENSFRAGE = 40;
 const REGIERUNGSERKLAERUNG_COOLDOWN = 12;
-const VERTRAUENSFRAGE_SCHWELLE = 40;
+
+/**
+ * #459: Gemeinsame Erfolgsregel für beide Wege zur Vertrauensfrage (aktiv gestellt oder als
+ * Antwort auf ein Misstrauensvotum): Erfolg, wenn Koalitionsstabilität + Zufall(0–ZUFALL) über
+ * der Schwelle liegt. Ab Stabilität 45 sicher, bis 25 aussichtslos, dazwischen linear.
+ */
+export const VERTRAUENSFRAGE_SCHWELLE = 45;
+export const VERTRAUENSFRAGE_ZUFALL = 20;
+
+/** Erfolgswahrscheinlichkeit 0–1 der Vertrauensfrage (für Anzeige und Tests). */
+export function vertrauensfrageErfolgschance(coalition: number): number {
+  return Math.max(0, Math.min(1, (coalition + VERTRAUENSFRAGE_ZUFALL - VERTRAUENSFRAGE_SCHWELLE) / VERTRAUENSFRAGE_ZUFALL));
+}
+
+/** Würfelt die Vertrauensfrage (ein `nextRandom`-Wurf). */
+export function wuerfleVertrauensfrage(state: GameState): boolean {
+  return state.coalition + nextRandom() * VERTRAUENSFRAGE_ZUFALL > VERTRAUENSFRAGE_SCHWELLE;
+}
+
+/**
+ * Gescheiterte Vertrauensfrage: Der Bundespräsident löst auf Vorschlag des Kanzlers den Bundestag
+ * auf (Art. 68 Abs. 1 GG), es folgt eine vorgezogene Neuwahl. Die Wahl selbst und die Auswertung
+ * führt `checkGameEnd` durch (braucht den Content), siehe `fuehreWahlDurch`.
+ */
+export function vertrauensfrageGescheitert(state: GameState): GameState {
+  return addLog(
+    { ...state, vertrauensfrageGestellt: true, vorgezogeneNeuwahl: true, activeEvent: null, speed: 0 },
+    'Vertrauensfrage gescheitert — der Bundespräsident löst den Bundestag auf, vorgezogene Neuwahl',
+    'danger',
+  );
+}
 
 // --- Regierungserklärung ---
 
@@ -104,9 +136,7 @@ export function vertrauensfrage(state: GameState, complexity: number): GameState
   const next = verbrauchePK(state, PK_VERTRAUENSFRAGE);
   if (!next) return state;
 
-  const stabilität = next.coalition;
-
-  if (stabilität >= VERTRAUENSFRAGE_SCHWELLE) {
+  if (wuerfleVertrauensfrage(next)) {
     // Erfolg: Koalition gefestigt
     const kp = next.koalitionspartner!;
     const newBeziehung = Math.min(100, kp.beziehung + 25);
@@ -134,19 +164,7 @@ export function vertrauensfrage(state: GameState, complexity: number): GameState
       'Vertrauensfrage gewonnen! Koalition gefestigt — Beziehung +25, Kabinett-Stimmung steigt',
       'g',
     );
-  } else {
-    // Scheitern: Koalition zerbricht → Game Over
-    return addLog(
-      {
-        ...next,
-        vertrauensfrageGestellt: true,
-        gameOver: true,
-        won: false,
-        speed: 0,
-        spielendeGrund: 'vertrauensfrage',
-      },
-      'Vertrauensfrage gescheitert — Koalition zerbrochen, Regierung gestürzt',
-      'danger',
-    );
   }
+  // Scheitern: Auflösung des Bundestags und vorgezogene Neuwahl (#459)
+  return vertrauensfrageGescheitert(next);
 }

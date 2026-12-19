@@ -257,6 +257,8 @@ export interface SpielzielErgebnis extends SpielzielSnapshot {
  * - `misstrauensvotum`: konstruktives Misstrauensvotum (Art. 67 GG) erfolgreich
  * - `vertrauensfrage`: Vertrauensfrage (Art. 68 GG) verloren
  * - `ruecktritt`: Rücktritt angesichts eines Misstrauensvotums
+ * - `vorgezogene_neuwahl`: Vertrauensfrage gescheitert, Bundestag aufgelöst (Art. 68 GG) —
+ *   wie `legislatur` ein Ende mit Wahl und regulärer Auswertung, nur vorzeitig (#459)
  */
 export type SpielendeGrund =
   | 'legislatur'
@@ -264,7 +266,8 @@ export type SpielendeGrund =
   | 'partner_kuendigt'
   | 'misstrauensvotum'
   | 'vertrauensfrage'
-  | 'ruecktritt';
+  | 'ruecktritt'
+  | 'vorgezogene_neuwahl';
 
 export interface GameState {
   month: number;
@@ -337,7 +340,8 @@ export interface GameState {
   won: boolean;
   /**
    * #482: Warum das Spiel endete — wird an jeder Stelle gesetzt, die `gameOver` setzt.
-   * `'legislatur'` = reguläres Ende mit Wahl (Monat 48); alle anderen Werte = Regierung
+   * `'legislatur'` = reguläres Ende mit Wahl (Monat 48), `'vorgezogene_neuwahl'` = vorzeitige
+   * Wahl nach gescheiterter Vertrauensfrage (#459); alle anderen Werte = Regierung
    * vorzeitig gestürzt (keine Wahl). Fehlt bei laufenden Spielen und älteren Spielständen.
    */
   spielendeGrund?: SpielendeGrund;
@@ -489,6 +493,11 @@ export interface GameState {
   vermittlungAnrufer?: Record<string, string>;
   letzteRegierungserklaerungMonat?: number;
   vertrauensfrageGestellt?: boolean;
+  /**
+   * #459: Vertrauensfrage gescheitert, der Bundespräsident hat den Bundestag aufgelöst.
+   * Der nächste `checkGameEnd` mit Content führt die vorgezogene Wahl durch.
+   */
+  vorgezogeneNeuwahl?: boolean;
   sachverstaendigenrat?: {
     naechstesGutachtenMonat: number;
     letztesErgebnis?: 'A' | 'B' | 'C' | 'D' | 'F';

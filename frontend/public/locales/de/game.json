@@ -2257,6 +2257,7 @@
     "lostKoalitionsbruch": "Koalitionsbruch! Die Koalitionsstabilität ist zu tief gefallen — die Koalition ist zerbrochen.",
     "lostPartnerKuendigt": "Der Koalitionspartner hat die Koalition aufgekündigt — die Beziehung lag drei Monate lang unter 15. Ohne Mehrheit ist deine Regierung am Ende.",
     "lostVertrauensfrage": "Vertrauensfrage verloren (Art. 68 GG)! Der Bundestag hat dir das Vertrauen entzogen — deine Regierung ist gestürzt.",
+    "vorgezogeneNeuwahl": "Vorgezogene Neuwahl in Monat {{month}} von 48: Die Vertrauensfrage ist gescheitert, der Bundespräsident hat den Bundestag aufgelöst (Art. 68 GG). Gewertet wird die Bilanz bis zu diesem Zeitpunkt.",
     "lostRuecktritt": "Rücktritt! Angesichts des drohenden Misstrauensvotums bist du zurückgetreten und hast die Regierung einem Nachfolger überlassen.",
     "beschlosseneGesetze": "Beschlossene Gesetze",
     "finaleKPIs": "Finale KPIs",

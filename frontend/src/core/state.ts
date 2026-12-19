@@ -488,6 +488,7 @@ const SPIELENDE_GRUENDE: Record<SpielendeGrund, true> = {
   misstrauensvotum: true,
   vertrauensfrage: true,
   ruecktritt: true,
+  vorgezogene_neuwahl: true,
 };
 const VALID_SPIELENDE_GRUENDE = new Set<string>(Object.keys(SPIELENDE_GRUENDE));
 
@@ -721,7 +722,7 @@ export function validateGameState(raw: unknown): GameState {
     'verfassungsgerichtAktiv', 'verfassungsgerichtVerfahrenBisMonat', 'verfassungsgerichtPolitikfeldIds', 'verfassungsgerichtPausiert',
     'sachverstaendigenrat', 'halbzeitBilanz',
     // Einmal-Flags und Cooldowns: ohne Persistenz per Neuladen zurücksetzbar
-    'vertrauensfrageGestellt', 'misstrauensvotumAbgewendet', 'letzteRegierungserklaerungMonat', 'letzteFraktionssitzungMonat',
+    'vertrauensfrageGestellt', 'vorgezogeneNeuwahl', 'misstrauensvotumAbgewendet', 'letzteRegierungserklaerungMonat', 'letzteFraktionssitzungMonat',
     'extremismusWarnung', 'bverfgVorwarnung',
     'charGespraechCooldowns', 'eventCooldowns', 'steuerquoteAktionJahr',
     // Haushalt: Konjunktur-Lag beschlossener Gesetze und Gegenfinanzierungs-Kopplungen

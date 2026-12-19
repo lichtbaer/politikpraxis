@@ -95,14 +95,24 @@ Grundzustimmung liefern. Kalibriert mit dem [Balance-Report](../entwicklung/bala
 | Koalitionsbruch | `coalition < 15` (Stabilitätswert) | `koalitionsbruch` |
 | Partner kündigt | Beziehung zum Koalitionspartner 3 Monate lang < 15 | `partner_kuendigt` |
 | Misstrauensvotum (Art. 67 GG) | 6 Monate mit realer Mehrheitsbasis der Opposition (Sitzanteil ≥ 45 % + Koalitionsstabilität < 35 %; Zustimmung < 20 % nur sekundär) (ab Monat 7); interaktives Event bei 4 Monaten (Stufe ≥ 2) | `misstrauensvotum` |
-| Vertrauensfrage (Art. 68 GG) | Vertrauensfrage gescheitert (Zufallscheck auf Koalitionsstabilität) | `vertrauensfrage` |
+| Vorgezogene Neuwahl (Art. 68 GG) | Vertrauensfrage gescheitert (siehe unten): kein Sturz, sondern Wahl mit regulärer Auswertung zum aktuellen Monat (#459) | `vorgezogene_neuwahl` |
 | Rücktritt | Spieler wählt Rücktritt im Misstrauensvotum-Event | `ruecktritt` |
 
 Jeder Spielende-Pfad speichert seinen Grund in `state.spielendeGrund` (#482). Bei einem
-vorzeitigen Ende (alles außer `legislatur`) zeigt der End-Screen keine Wahlnacht-Hochrechnung
+vorzeitigen Sturz (alles außer `legislatur` und `vorgezogene_neuwahl`) zeigt der End-Screen keine Wahlnacht-Hochrechnung
 und kein Wahlergebnis, sondern „Regierung gestürzt" mit der Begründung. Der Misserfolgsgrund
 einer regulär beendeten Legislatur kommt aus `legislaturMisserfolgGrund()` in
 `core/spielziel.ts` (`kein_gesetz` → `agenda` → `punkte`).
+
+**Vertrauensfrage (Art. 68 GG, #459):** Beide Wege, die aktive Vertrauensfrage (ab Stufe 3,
+40 PK, einmal je Legislatur) und die Vertrauensfrage als Antwort auf das Misstrauensvotum-Event,
+nutzen dieselbe Regel (`wuerfleVertrauensfrage` in `core/systems/institutions/regierung.ts`):
+Erfolg, wenn Koalitionsstabilität + Zufall(0–20) > 45. Ab Stabilität 45 gelingt sie sicher, bis 25
+nie, dazwischen steigt die Chance linear. Scheitert sie, löst der Bundespräsident den Bundestag
+auf: Es folgt sofort die Wahl mit der normalen Auswertung (Bilanz, Spielziel, Wahlbonus) zum
+aktuellen Stand (`fuehreWahlDurch`, Grund `vorgezogene_neuwahl`). Das Wahlergebnis ist die aktuelle
+Wahlprognose, ohne Wahlkampfphase. Wer früh in die Neuwahl geht, hat weniger Gesetze und
+Wirkungszeit in der Wertung.
 
 **Begriffe:**
 

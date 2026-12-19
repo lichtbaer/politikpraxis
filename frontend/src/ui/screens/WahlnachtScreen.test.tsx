@@ -54,7 +54,7 @@ beforeEach(() => {
 });
 
 describe('WahlnachtScreen — vorzeitiges Spielende (#482)', () => {
-  const faelle: [Exclude<SpielendeGrund, 'legislatur'>, string][] = [
+  const faelle: [Exclude<SpielendeGrund, 'legislatur' | 'vorgezogene_neuwahl'>, string][] = [
     ['koalitionsbruch', 'game:endScreen.lostKoalitionsbruch'],
     ['partner_kuendigt', 'game:endScreen.lostPartnerKuendigt'],
     ['misstrauensvotum', 'game:endScreen.lostMisstrauen'],
@@ -121,5 +121,15 @@ describe('WahlnachtScreen — reguläres Legislaturende', () => {
     setupStore({ gameOver: false });
     const { container } = render(<WahlnachtScreen />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('WahlnachtScreen — vorgezogene Neuwahl (#459)', () => {
+  it('zeigt eine Wahl mit Hochrechnung, keinen Sturz', () => {
+    setupStore({ month: 30, spielendeGrund: 'vorgezogene_neuwahl', wahlergebnis: 38 });
+    render(<WahlnachtScreen />);
+
+    expect(screen.getByText('game:wahlnacht.hochrechnung')).toBeInTheDocument();
+    expect(screen.queryByText('game:endScreen.gestuerzt')).not.toBeInTheDocument();
   });
 });
