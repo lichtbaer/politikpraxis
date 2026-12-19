@@ -13,7 +13,9 @@ import {
   resolveTVDuell,
   triggerWahlnacht,
   BILANZ_OHNE_GESETZE_MAX,
+  BILANZ_RAMPE_GESETZE,
 } from './wahlkampf';
+import type { GameState } from '../../types';
 
 describe('wahlkampf', () => {
   const content = DEFAULT_CONTENT;
@@ -78,6 +80,53 @@ describe('wahlkampf', () => {
     const scored = berechneBilanzNote(bilanz, state);
     expect(scored.bilanzPunkte).toBeLessThanOrEqual(BILANZ_OHNE_GESETZE_MAX);
     expect(scored.bilanzNote).toBe('F');
+  });
+
+  describe('#526: Haushaltspunkte nach selbst verursachter Belastung', () => {
+    /** State mit `anzahl` beschlossenen Gesetzen (volle Rampe), je `kosten` Mrd./Jahr laufend, Saldo kumuliert `kum`. */
+    function stateMit(c: number, kosten: number, kum: number, gegenfinanzierung?: string): GameState {
+      const base = createInitialState(content, c);
+      const gesetze = Array.from({ length: BILANZ_RAMPE_GESETZE }, (_, i) => ({
+        id: `test_gesetz_${i}`,
+        status: 'beschlossen',
+        politikfeldId: 'test',
+        kosten_laufend: kosten,
+        kosten_einmalig: 0,
+        einnahmeeffekt: 0,
+        pflichtausgaben_delta: 0,
+      })) as unknown as GameState['gesetze'];
+      return {
+        ...base,
+        complexity: c,
+        gesetze,
+        haushalt: base.haushalt ? { ...base.haushalt, saldoKumulativ: kum } : base.haushalt,
+        gegenfinanzierungWahl: gegenfinanzierung
+          ? Object.fromEntries(gesetze.map((g) => [g.id, gegenfinanzierung]))
+          : undefined,
+      } as GameState;
+    }
+    const haushaltPunkte = (s: GameState) =>
+      berechneBilanzNote(berechneLegislaturBilanz(s, content), s).bilanzPunkteDetail.haushalt;
+
+    it('ignoriert Konjunktur-Drift: ohne eigene Belastung volle Punkte trotz −80 Mrd. kumuliert', () => {
+      expect(haushaltPunkte(stateMit(4, 0, -80))).toBe(15);
+    });
+
+    it('ungedeckte Belastung senkt die Punkte linear bis 0', () => {
+      // 5 Gesetze × 1 Mrd. = 5 Mrd./Jahr → halbe Punkte; 5 × 2 = 10 → 0
+      expect(haushaltPunkte(stateMit(4, 1, 0))).toBe(8);
+      expect(haushaltPunkte(stateMit(4, 2, 0))).toBe(0);
+    });
+
+    it('solide gegenfinanzierte Belastung zählt nicht, schuldenfinanzierte schon', () => {
+      expect(haushaltPunkte(stateMit(4, 2, 0, 'kuerzung'))).toBe(15);
+      expect(haushaltPunkte(stateMit(4, 2, 0, 'schulden'))).toBe(0);
+    });
+
+    it('Stufe 1 (ohne Gegenfinanzierung) bleibt beim bisherigen Saldo-Score, Gesetzeskosten zählen nicht', () => {
+      expect(haushaltPunkte(stateMit(1, 2, 0))).toBe(12);
+      expect(haushaltPunkte(stateMit(1, 0, 0))).toBe(12);
+    });
   });
 
   it('finalisiereLegislaturBilanzAmSpielende setzt bilanzPunkte und bilanzNote', () => {

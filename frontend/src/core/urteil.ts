@@ -260,12 +260,25 @@ function solideGedeckt(state: GameState, law: Law): boolean {
 export function berechneFinanzierung(state: GameState, beschlossen: Law[]): number {
   const complexity = state.complexity ?? 4;
   if (!featureActive(complexity, 'gegenfinanzierung')) return SOLIDITAET_FINANZIERUNG_MAX;
+  const netto = nettoHaushaltswirkung(state, beschlossen);
+  return clamp(1 + netto / FINANZIERUNG_BELASTUNG_SPANNE, 0, 1) * SOLIDITAET_FINANZIERUNG_MAX;
+}
+
+/**
+ * #526: Netto-Haushaltswirkung der beschlossenen Gesetze in Mrd./Jahr (negativ = Belastung).
+ * Entlastungen gleichen Belastungen aus; solide gegenfinanzierte Belastungen zählen als gedeckt,
+ * schuldenfinanzierte nicht. Misst nur, was die Regierung selbst beschlossen hat — Konjunktur
+ * und strukturelles Startdefizit bleiben außen vor. Ohne `beschlossen` alle beschlossenen
+ * Gesetze des States.
+ */
+export function nettoHaushaltswirkung(state: GameState, beschlossen?: Law[]): number {
+  const liste = beschlossen ?? state.gesetze.filter((g) => g.status === 'beschlossen');
   let netto = 0;
-  for (const g of beschlossen) {
+  for (const g of liste) {
     const w = haushaltsWirkung(g);
     netto += w < 0 && solideGedeckt(state, g) ? 0 : w;
   }
-  return clamp(1 + netto / FINANZIERUNG_BELASTUNG_SPANNE, 0, 1) * SOLIDITAET_FINANZIERUNG_MAX;
+  return netto;
 }
 
 /** Schuldenbremse 0–SOLIDITAET_SCHULDENBREMSE_MAX: verbleibender Spielraum (ohne Haushalt: voll) */

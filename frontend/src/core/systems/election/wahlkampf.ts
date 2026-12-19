@@ -20,6 +20,7 @@ import {
   PK_WAHLKAMPF_MEDIENOFFENSIVE,
 } from '../../constants';
 import { berechneSpielzielErgebnis, berechneWahlbonus, istLegislaturErfolg } from '../../spielziel';
+import { nettoHaushaltswirkung } from '../../urteil';
 
 /** Opposition-Stärke aus Bundesrat (Anteil Opposition-Stimmen in %) */
 function berechneOppositionStaerke(state: GameState): number {
@@ -165,6 +166,27 @@ function scoreHaushaltSaldo(saldoKumulativ: number): number {
   return 0;
 }
 
+/**
+ * #526: Ungedeckte jährliche Netto-Belastung (Mrd.), ab der die Haushaltspunkte der Bilanz 0 sind.
+ * Linear von voller Punktzahl (keine Belastung) bis 0 — dieselbe Kennzahl wie die Finanzierung im
+ * historischen Urteil.
+ */
+export const BILANZ_HAUSHALT_BELASTUNG_SPANNE = 10;
+
+/**
+ * #526: Haushaltspunkte der Bilanz (0–15). Mit Gegenfinanzierungs-Mechanik (ab Stufe 2) zählt die
+ * selbst verursachte, ungedeckte Belastung durch beschlossene Gesetze: Der kumulierte Saldo lag
+ * durch Konjunktur und Startdefizit bei jeder Strategie unter −35 Mrd., die Säule gab allen 0 und
+ * trennte nichts. Ohne Haushaltsmechanik (Stufe 1) weiter der kumulierte Saldo.
+ */
+function scoreHaushalt(bilanz: LegislaturBilanz, state: GameState): number {
+  if (!featureActive(state.complexity ?? 4, 'gegenfinanzierung')) {
+    return scoreHaushaltSaldo(bilanz.haushaltsaldo);
+  }
+  const netto = nettoHaushaltswirkung(state);
+  return Math.round(15 * Math.min(1, Math.max(0, 1 + netto / BILANZ_HAUSHALT_BELASTUNG_SPANNE)));
+}
+
 function noteFromPunkte(punkte: number): LegislaturBilanzNote {
   if (punkte >= 80) return 'A';
   if (punkte >= 60) return 'B';
@@ -208,7 +230,7 @@ export function berechneBilanzNote(
   const gesetze = Math.min(25, bilanz.gesetzeBeschlossen * 3);
   const politikfelder = Math.min(16, bilanz.politikfelderAbgedeckt * 2);
   const rampe = Math.min(1, bilanz.gesetzeBeschlossen / BILANZ_RAMPE_GESETZE);
-  const haushalt = Math.round(scoreHaushaltSaldo(bilanz.haushaltsaldo) * rampe);
+  const haushalt = Math.round(scoreHaushalt(bilanz, state) * rampe);
   const stabilitaet = Math.round(scoreStabilitaet(bilanz.stabilitaet) * rampe);
   const koalition = Math.round(
     scoreKoalitionsBilanz(bilanz.koalitionsBilanz ?? 'angespannt') * rampe,
