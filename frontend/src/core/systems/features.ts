@@ -59,6 +59,8 @@ const FEATURES: Record<string, { minLevel: number }> = {
   koalitionsvertrag_tracker: { minLevel: 2 },
   /** Vermittlungsausschuss bei Bundesrat-Blockade ab Stufe 2 */
   vermittlungsausschuss: { minLevel: 2 },
+  /** #528: GG-Änderungen brauchen einen Kompromiss mit der Opposition (Art. 79 Abs. 2 GG) */
+  verfassungskompromiss: { minLevel: 2 },
   /** Regierungserklärung & Vertrauensfrage ab Stufe 2 */
   regierungserklaerung: { minLevel: 2 },
   vertrauensfrage: { minLevel: 3 },

@@ -25,6 +25,7 @@ import { lobbyFraktion, ueberstimmeBReinspruch } from '../systems/institutions/b
 import { startKommunalPilot } from '../systems/legislation/gesetzLebenszyklus';
 import { laenderGipfel } from '../systems/ebeneActions';
 import { vermittlungsausschuss } from '../systems/legislation/vermittlung';
+import { verhandleVerfassungskompromiss } from '../systems/legislation/verfassungskompromiss';
 import { resolveEvent } from '../systems/events/events';
 import type { GameState, ContentBundle, SpielendeGrund, UrteilDetail, UrteilTeilpunkte } from '../types';
 import { legislaturMisserfolgGrund, type LegislaturMisserfolgGrund } from '../spielziel';
@@ -295,6 +296,8 @@ function applyAction(
       return prioritaetsgespraech(state, action.gesetzId, complexity);
     case 'vermittlungsausschuss':
       return vermittlungsausschuss(state, action.gesetzId, complexity);
+    case 'verfassungskompromiss':
+      return verhandleVerfassungskompromiss(state, action.gesetzId, action.art, complexity);
     case 'einspruchZurueckweisen':
       // Wie gameStore.doUeberstimmeBReinspruch: Beschluss mit Milieu-/Medien-Kontext
       return ueberstimmeBReinspruch(state, action.gesetzId, {

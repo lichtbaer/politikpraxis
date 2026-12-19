@@ -116,6 +116,8 @@ export interface Law {
   vermittlungAbgeschlossen?: boolean;
   /** Bereitschafts-Bonus der BR-Abstimmung nach einer Einigung im Vermittlungsausschuss */
   brVermittlungsBonus?: number;
+  /** #528: Mit der Opposition ausgehandelter Verfassungskompromiss (nur GG-Änderungen) */
+  verfassungsKompromiss?: 'abstriche' | 'laenderanteil' | 'gegengeschaeft';
   /**
    * @deprecated Mehrperspektiven-Urteil: fließt nicht mehr ins historische Urteil ein
    * (siehe `core/urteil.ts`); nur noch aus Abwärtskompatibilität im Content.

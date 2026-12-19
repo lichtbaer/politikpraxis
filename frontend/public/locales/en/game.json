@@ -1656,6 +1656,8 @@
       "nfEffekt": "National Front reaction",
       "ideologieAbstand": "Ideological distance from the coalition",
       "koalitionsvertragStanz": "Coalition agreement",
+      "oppositionsKompromiss": "Constitutional compromise: opposition votes yes",
+      "ohneOppositionsKompromiss": "Amendment without opposition: capped at coalition seat share",
       "abweichlerRisiko": "Defector risk: up to {{risiko}}% additional vote loss possible"
     },
     "mehrheitBei": "Majority at {{sitze}}",
@@ -3117,7 +3119,7 @@
     },
     "schuldenbremse": {
       "label": "Debt brake",
-      "text": "Rule anchored in the Basic Law (Art. 109, 115 GG): the federal government may only borrow up to 0.35% of GDP structurally, the states not at all. A cyclical component is added; exceptions apply to natural disasters and extraordinary emergencies. There is no general exception for investment — special rules (e.g. for defence or infrastructure) require a constitutional amendment."
+      "text": "Rule anchored in the Basic Law (Art. 109, 115 GG): the federal government may only borrow up to 0.35% of GDP structurally, and since 2025 the states together may also borrow up to 0.35%. A cyclical component is added; exceptions apply to natural disasters and extraordinary emergencies and, since 2025, to defence spending above 1% of GDP. There is no general exception for investment. Any further loosening is a constitutional amendment and needs 2/3 in Bundestag and Bundesrat, which usually means a compromise with the opposition."
     },
     "haushaltssaldo": {
       "label": "Budget balance",
@@ -3336,6 +3338,35 @@
       "positiv": "positive",
       "gemischt": "mixed",
       "kritisch": "critical"
+    }
+  },
+  "verfassungskompromiss": {
+    "titel": "Constitutional compromise with the opposition",
+    "hinweis": "Constitutional amendment (Art. 79(2) GG): 2/3 in Bundestag and Bundesrat. The coalition does not hold 2/3 of the seats; without a compromise with the opposition the yes share cannot exceed its own seat share. Once per law, before the vote.",
+    "vereinbart": "Constitutional compromise agreed: {{art}}. The opposition votes yes.",
+    "art": {
+      "abstriche": {
+        "label": "Concessions (investment rule)",
+        "desc": "The opposition demands concessions; for the debt brake, extra borrowing is tied to investment. The law has only half its effect."
+      },
+      "laenderanteil": {
+        "label": "Include the states",
+        "desc": "The states get their own share; for the debt brake, their own borrowing room as in 2025. The federation keeps 70% of the effect, and the states are more likely to agree in the Bundesrat."
+      },
+      "gegengeschaeft": {
+        "label": "Opposition project",
+        "desc": "The opposition gets one of its own demands into the package, like the 100 bn for the climate fund in 2025. Full effect, but the coalition partner only reluctantly goes along (coalition −8)."
+      }
+    },
+    "toast": {
+      "abstriche": "Constitutional compromise: opposition agrees in exchange for concessions",
+      "laenderanteil": "Constitutional compromise: states included, opposition agrees",
+      "gegengeschaeft": "Constitutional compromise: opposition project in the package, coalition grumbles"
+    },
+    "log": {
+      "abstriche": "Constitutional compromise on {{kurz}}: opposition agrees, law has half its effect",
+      "laenderanteil": "Constitutional compromise on {{kurz}}: states included, opposition agrees",
+      "gegengeschaeft": "Constitutional compromise on {{kurz}}: opposition project in the package, coalition −8"
     }
   }
 }

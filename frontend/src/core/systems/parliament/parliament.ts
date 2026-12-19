@@ -33,6 +33,7 @@ import { checkNormenkontrollKlage } from '../institutions/verfassungsgericht';
 import { getIdeologieMalusFuerBt, pruefePartnerWiderstand } from './ideologiePartner';
 import { registerGesetzEinbringung } from './gesetzesstau';
 import { gibBundesratStellungnahmeAb } from '../institutions/bundesratStellungnahme';
+import { verfassungsKompromissBtModifikator } from '../legislation/verfassungskompromiss';
 
 /**
  * Berechnet das Abweichler-Risiko (0–30%) für ein Gesetz.
@@ -380,7 +381,9 @@ export interface JaModifikator {
     | 'vorstufenBoni'
     | 'nfEffekt'
     | 'ideologieAbstand'
-    | 'koalitionsvertragStanz';
+    | 'koalitionsvertragStanz'
+    | 'oppositionsKompromiss'
+    | 'ohneOppositionsKompromiss';
   delta: number;
 }
 
@@ -448,8 +451,13 @@ function berechneJaModifikatoren(
   if (ideologieMalus !== 0) modifikatoren.push({ key: 'ideologieAbstand', delta: ideologieMalus });
   if (koalitionStanzMalus !== 0) modifikatoren.push({ key: 'koalitionsvertragStanz', delta: koalitionStanzMalus });
 
-  const rohSumme =
+  const rohOhneKompromiss =
     law.ja + partnerBonus + btBonus + vorstufenBtBonus + nfBtMod + ideologieMalus + koalitionStanzMalus;
+  // #528 / Art. 79 Abs. 2 GG: GG-Änderungen brauchen Stimmen der Opposition
+  const kompromissMod = verfassungsKompromissBtModifikator(law, rohOhneKompromiss, complexity);
+  if (kompromissMod > 0) modifikatoren.push({ key: 'oppositionsKompromiss', delta: kompromissMod });
+  if (kompromissMod < 0) modifikatoren.push({ key: 'ohneOppositionsKompromiss', delta: kompromissMod });
+  const rohSumme = rohOhneKompromiss + kompromissMod;
 
   return { basis: law.ja, modifikatoren, rohSumme, ideologieMalus };
 }
