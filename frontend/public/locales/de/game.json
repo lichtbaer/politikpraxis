@@ -2112,7 +2112,9 @@
     "routeGesperrt": {
       "keinKommunalBezug": "Nicht verfügbar: Gesetz hat keinen kommunalen Bezug",
       "politikfeldNichtKommunal": "Nicht verfügbar: Politikfeld liegt nicht in kommunaler Zuständigkeit"
-    }
+    },
+    "routeEmpfohlen": "Rat der Berater",
+    "routeEmpfohlenTooltip": "Empfehlung aus dem Berater-Memo zur ersten Blockade: der günstigste sichere Einstieg. Andere Routen wirken stärker, kosten aber mehr oder können scheitern."
   },
   "partnerWiderstand": {
     "titleHinweis": "{{partner}} sieht dieses Gesetz kritisch",
@@ -2451,6 +2453,10 @@
         "term": "Vorstufen",
         "explanation": "Kommunal- oder Länderpiloten vor dem Einbringen eines Gesetzes. Geben Boni auf BT-Stimmen, PK-Kosten und Bundesrat-Zustimmung."
       },
+      "ebenenwechsel": {
+        "term": "Ebenenwechsel",
+        "explanation": "Blockiert der Bundesrat ein Gesetz, kann die Regierung die Idee auf einer anderen Ebene voranbringen: Städtebündnis (Kommunen), Länder-Pilot oder EU. Je günstiger und sicherer die Route, desto kleiner ihre Wirkung. Im echten Föderalismus entstehen so oft Vorbilder, die später bundesweit übernommen werden."
+      },
       "bundesrat": {
         "term": "Bundesrat",
         "explanation": "Länderkammer (Art. 50 ff. GG): Jedes Bundesgesetz geht nach dem Bundestag in den Bundesrat. Zustimmungsgesetze brauchen seine Zustimmung (35 von 69 Stimmen), bei Einspruchsgesetzen kann er nur Einspruch einlegen. Spielvereinfachung: Die 16 Länder sind zu 4 „Fraktionen“ gebündelt — real gibt es im Bundesrat keine Fraktionen, jedes Land stimmt einheitlich."
@@ -2764,9 +2770,9 @@
       "title": "Das Medienklima",
       "text": "Das Medienklima beeinflusst die öffentliche Wahrnehmung. Skandale senken es, gute Nachrichten heben es. Ab Stufe 3 kannst du Pressemitteilungen nutzen."
     },
-    "euRouteInfo": {
-      "title": "Alternative Routen",
-      "text": "Ein Gesetz wurde blockiert? Du kannst es über die EU, Länderpiloten oder Kommunen auf einem anderen Weg durchsetzen. Jede Route hat eigene Vor- und Nachteile."
+    "ersteBlockadeRoute": {
+      "title": "Memo: Blockiert heißt nicht gescheitert",
+      "text": "Der Bundesrat hat {{gesetz}} gestoppt. Über eine andere Ebene kommt die Idee trotzdem voran. Mein Rat für den Anfang: {{route}} ({{kosten}} PK, {{dauer}} Monate). Der Preis: Auf diesem Weg entfaltet das Gesetz nur {{wirkung}} % seiner Wirkung. Die Route ist auf der Agenda-Karte markiert, die anderen stehen daneben zur Wahl."
     },
     "verbaendeIntro": {
       "title": "Verbände & Interessengruppen",

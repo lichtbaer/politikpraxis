@@ -137,6 +137,7 @@ Alle Routen laufen als Fortschrittsbalken sichtbar auf den Ebenen-Panels. Mehrer
 
 - **Befreundete Länder:** Land-Beziehung ≥ 50 (falls modelliert), sonst Koalitions-Alignment oder MP-Stimmung ≥ 3. Scheitert der Pilot, fällt das Gesetz in die Bundesrats-Blockade zurück (PK verloren, neue Route möglich).
 - **Städtebündnis nur mit kommunalem Bezug:** Tag `kommunen`/`kommune` und Politikfeld mit kommunaler Zuständigkeit (Soziales, Bildung, Infrastruktur/Verkehr, Gesundheit/Pflege, Umwelt/Energie); Tag `kommune` gilt unabhängig vom Politikfeld. Sonst ist der Button deaktiviert und der Grund wird angezeigt.
+- **Geführter Einstieg (#281):** Bei der ersten Bundesrats-Blockade (ab Stufe 2; Stufe 1 hat keinen Bundesrat) erscheint einmalig ein Berater-Memo (GameTip `erste_blockade_route`). Es empfiehlt genau eine Route samt Kosten, Dauer und Wirkungsanteil (`empfohleneAusweichroute`): Städtebündnis, falls offen und bezahlbar, sonst Länder-Pilot, sonst EU. Bis der Spieler zum ersten Mal eine Route nimmt, markiert die Agenda-Karte diese Route mit „Rat der Berater“. Die Blockade selbst ist nicht geskriptet, sie entsteht aus der normalen Mehrheitsrechnung; die Mechanik bleibt unverändert. Glossar-Eintrag „Ebenenwechsel“.
 
 ---
 
