@@ -382,3 +382,24 @@ Diese Bereiche sind in der Engine angebunden (`frontend/src/core/engine.ts` und 
 - **Wahlkampf:** Aktionen ab späten Monaten, TV-Duell, Bilanz-Kommunikation, Wahlnacht-Analyse (stufenweise)
 - **Verbände & Politikfelder:** Lobbying, Trade-offs, Druck auf Politikfelder
 - **Szenario & Speicherstand:** Start aus Content-Bundle; Spielstände lokal und optional serverseitig (API)
+
+### 3.9.1 Normenkontrolle (Art. 93 Abs. 1 Nr. 2 GG)
+
+Ab Stufe 3 kann die Opposition (mit mindestens einem Viertel der Sitze) oder eine zerstrittene Landesregierung ein beschlossenes Gesetz in Karlsruhe prüfen lassen. Die Klagewahrscheinlichkeit liegt bei 5–40 % (`berechneKlageWahrscheinlichkeit`), das Urteil fällt nach 4–8 Monaten.
+
+**Urteil (#461):** Der Ausgang hängt vom Verfassungsrisiko `r` des Gesetzes ab, nicht mehr von einem festen 40/40/20-Raster (`frontend/src/core/systems/institutions/verfassungsgericht.ts`).
+
+- `r` = stärkste ideologische Achse des Gesetzes, |Wert| / 100 (0–1). Bei einer Grundgesetzänderung wird `r` mit 0,3 multipliziert, weil sie nur an der Ewigkeitsklausel (Art. 79 Abs. 3 GG) gemessen wird.
+- P(verfassungswidrig) = 0,05 + 0,35 · r²
+- P(teilweise verfassungswidrig) = 0,20 + 0,35 · r
+- P(verfassungskonform) = Rest
+
+| Risiko r | konform | teilweise | widrig |
+|---|---|---|---|
+| 0 (neutral) | 75 % | 20 % | 5 % |
+| 0,4 | 55 % | 34 % | 11 % |
+| 0,6 | 41 % | 41 % | 18 % |
+| 0,8 | 25 % | 48 % | 27 % |
+| 1,0 | 5 % | 55 % | 40 % |
+
+Der Widrig-Anteil wächst quadratisch: Erst wirklich extreme Gesetze werden häufig ganz gekippt, Auflagen („teilweise“) sind schon bei mittlerem Risiko verbreitet. Das Ergebnis fließt in die Solidität des Historischen Urteils ein (`normenkontrollUrteile`).
