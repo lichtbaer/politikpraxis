@@ -21694,7 +21694,7 @@
   },
   {
    "bt_stimmen_ja": 50,
-   "desc": "Flexibilisierung der Schuldenbremse. Löst Lehmann-Ultimatum aus. Spielraum-Effekt +20 Mrd.",
+   "desc": "Flexibilisierung der Schuldenbremse: +20 Mrd. Kreditspielraum. Grundgesetzänderung, braucht 2/3 in Bundestag und Bundesrat und damit einen Kompromiss mit der Opposition. Löst Lehmann-Ultimatum aus.",
    "effekt_lag": 4,
    "effekte": {
     "al": -0.3,
@@ -21702,7 +21702,7 @@
     "hh": -0.2,
     "zf": 3.0
    },
-   "einnahmeeffekt": 20.0,
+   "einnahmeeffekt": 0.0,
    "eu_initiative_moeglich": true,
    "foederalismus_freundlich": false,
    "framing_optionen": [],

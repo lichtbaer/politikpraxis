@@ -1661,6 +1661,8 @@
       "nfEffekt": "Reaktion der Nationalen Front",
       "ideologieAbstand": "Ideologischer Abstand zur Koalition",
       "koalitionsvertragStanz": "Koalitionsvertrag",
+      "oppositionsKompromiss": "Verfassungskompromiss: Opposition stimmt zu",
+      "ohneOppositionsKompromiss": "GG-Änderung ohne Opposition: höchstens Sitzanteil der Koalition",
       "abweichlerRisiko": "Abweichler-Risiko: bis zu {{risiko}}% zusätzlicher Stimmenverlust möglich"
     },
     "mehrheitBei": "Mehrheit ab {{sitze}}",
@@ -3089,7 +3091,7 @@
     },
     "schuldenbremse": {
       "label": "Schuldenbremse",
-      "text": "Im Grundgesetz verankerte Regel (Art. 109, 115 GG): Der Bund darf strukturell nur neue Schulden bis 0,35 % des BIP machen, die Länder gar keine. Dazu kommt eine Konjunkturkomponente; Ausnahmen gelten bei Naturkatastrophen und außergewöhnlichen Notlagen. Eine allgemeine Ausnahme für Investitionen gibt es nicht — Sonderregeln (z. B. für Verteidigung oder Infrastruktur) erfordern eine Grundgesetzänderung."
+      "text": "Im Grundgesetz verankerte Regel (Art. 109, 115 GG): Der Bund darf strukturell nur neue Schulden bis 0,35 % des BIP machen, die Länder seit 2025 zusammen ebenfalls bis 0,35 %. Dazu kommt eine Konjunkturkomponente; Ausnahmen gelten bei Naturkatastrophen und außergewöhnlichen Notlagen sowie seit 2025 für Verteidigungsausgaben über 1 % des BIP. Eine allgemeine Ausnahme für Investitionen gibt es nicht. Jede weitere Lockerung ist eine Grundgesetzänderung und braucht 2/3 in Bundestag und Bundesrat, also in der Regel einen Kompromiss mit der Opposition."
     },
     "haushaltssaldo": {
       "label": "Haushaltssaldo",
@@ -3308,6 +3310,35 @@
       "positiv": "positiv",
       "gemischt": "gemischt",
       "kritisch": "kritisch"
+    }
+  },
+  "verfassungskompromiss": {
+    "titel": "Verfassungskompromiss mit der Opposition",
+    "hinweis": "Grundgesetzänderung (Art. 79 Abs. 2 GG): 2/3 im Bundestag und im Bundesrat. Die Koalition hat keine 2/3 der Sitze, ohne Kompromiss mit der Opposition reicht die Ja-Quote höchstens bis zum eigenen Sitzanteil. Einmal je Gesetz, vor der Abstimmung.",
+    "vereinbart": "Verfassungskompromiss vereinbart: {{art}}. Die Opposition stimmt mit.",
+    "art": {
+      "abstriche": {
+        "label": "Abstriche (Investitionsbindung)",
+        "desc": "Die Opposition verlangt Abstriche, bei der Schuldenbremse eine Bindung zusätzlicher Kredite an Investitionen. Das Gesetz wirkt nur zur Hälfte."
+      },
+      "laenderanteil": {
+        "label": "Länder beteiligen",
+        "desc": "Die Länder bekommen einen eigenen Anteil, bei der Schuldenbremse eigenen Verschuldungsspielraum wie 2025. Dem Bund bleiben 70 % der Wirkung, dafür stimmen die Länder im Bundesrat eher zu."
+      },
+      "gegengeschaeft": {
+        "label": "Projekt der Opposition",
+        "desc": "Die Opposition bekommt ein eigenes Anliegen ins Paket, wie 2025 die 100 Mrd. für den Klimafonds. Volle Wirkung, aber der Koalitionspartner trägt es nur widerwillig mit (Koalition −8)."
+      }
+    },
+    "toast": {
+      "abstriche": "Verfassungskompromiss: Opposition stimmt gegen Abstriche zu",
+      "laenderanteil": "Verfassungskompromiss: Länder werden beteiligt, Opposition stimmt zu",
+      "gegengeschaeft": "Verfassungskompromiss: Projekt der Opposition im Paket, Koalition murrt"
+    },
+    "log": {
+      "abstriche": "Verfassungskompromiss zu {{kurz}}: Opposition stimmt zu, Gesetz wirkt nur zur Hälfte",
+      "laenderanteil": "Verfassungskompromiss zu {{kurz}}: Länder werden beteiligt, Opposition stimmt zu",
+      "gegengeschaeft": "Verfassungskompromiss zu {{kurz}}: Projekt der Opposition im Paket, Koalition −8"
     }
   }
 }

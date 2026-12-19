@@ -12,6 +12,7 @@ import { scheduleSektorEffekteFromGesetz } from './wirtschaft';
 import { withPause, getAutoPauseLevel } from '../../eventPause';
 import { applyMedienHaushaltKrise } from '../medien/medienEvents';
 import { nextRandom } from '../../rng';
+import { schuldenbremseSpielraumDurchGesetz } from '../legislation/verfassungskompromiss';
 
 /** Erstellt initiales Haushalt-Objekt */
 export function createInitialHaushalt(state: GameState): Haushalt {
@@ -72,8 +73,16 @@ export function applyGesetzKosten(state: GameState, gesetzId: string): GameState
   const gesetzBeschlossenMonat = { ...(state.gesetzBeschlossenMonat ?? {}), [gesetzId]: state.month };
   newState = { ...newState, gesetzBeschlossenMonat };
 
+  // #528: Reform der Schuldenbremse schafft Kreditspielraum (keine Einnahmen)
+  const spielraumDelta = schuldenbremseSpielraumDurchGesetz(gesetz);
+  const neuerSchuldenbremseSpielraum =
+    spielraumDelta !== 0
+      ? (haushalt.schuldenbremseSpielraum ?? SCHULDENBREMSE_SPIELRAUM_BASIS) + spielraumDelta
+      : haushalt.schuldenbremseSpielraum;
+
   const neuerHaushalt: Haushalt = {
     ...haushalt,
+    schuldenbremseSpielraum: neuerSchuldenbremseSpielraum,
     pflichtausgaben: neuePflichtausgaben,
     saldoKumulativ: haushalt.saldoKumulativ - kostenEinmalig,
     laufendeAusgaben: neueLaufendeAusgaben,
