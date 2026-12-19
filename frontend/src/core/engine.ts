@@ -48,7 +48,12 @@ import {
   tickWahlkampfPrognose,
   triggerWahlnacht,
 } from './systems/election/wahlkampf';
-import { tickMedienKlima } from './systems/medien/medienEvents';
+import {
+  medienKlimaDrift,
+  medienOpposition,
+  medienPositiveEreignisse,
+  medienSkandale,
+} from './systems/medien/medienEvents';
 import { berechneMedianklima, roundMedienKlimaIndex } from './systems/medien/medienAkteure';
 import { tickVermittlungsausschuss } from './systems/legislation/vermittlung';
 import { featureActive } from './systems/features';
@@ -57,6 +62,7 @@ import { tickExtremismusDruck } from './ideologie';
 import { checkSachverstaendigenrat } from './systems/sachverstaendigenrat';
 import { tickNormenkontrolle } from './systems/institutions/verfassungsgericht';
 import { SPRECHER_ERSATZ, LANDTAGSWAHL_TRANSITIONS } from '../data/defaults/bundesratEvents';
+import { messeSystem, messeTickStart, type MetrikLogEntry } from './ursachenTracking';
 import { berechneMonatsDiff } from './monatszusammenfassung';
 import { logger } from '../utils/logger';
 import { seedRng } from './rng';
@@ -116,6 +122,10 @@ interface TickContext {
   failedSystems?: { name: string; phase: string }[];
   /** Name der aktuell laufenden Phase — von tick() vor jeder Phase gesetzt. */
   phase: string;
+  /** #270: Änderungen von Zustimmung/Koalition/Medienklima je System (nur Beobachtung) */
+  metrikLog?: MetrikLogEntry[];
+  /** #270: true, solange zust.g in diesem Tick noch nicht neu berechnet wurde */
+  zustimmungOffen?: boolean;
 }
 
 /** Ein einzelnes Engine-System: eine benannte, abgegrenzte Operation im Tick-Durchlauf. */
@@ -160,6 +170,16 @@ function safeSystem(ctx: TickContext, fn: (current: GameState) => GameState, nam
 /** Führt ein EngineSystem aus: prüft Feature-Gate, then safe oder direkt. */
 function runSystem(ctx: TickContext, system: EngineSystem): void {
   if (system.feature && !featureActive(ctx.complexity, system.feature)) return;
+  const vorher = ctx.s;
+  runSystemInner(ctx, system);
+  if (ctx.metrikLog) {
+    ctx.zustimmungOffen = messeSystem(
+      ctx.metrikLog, system.id, vorher, ctx.s, ctx.content, ctx.complexity, ctx.zustimmungOffen ?? true,
+    );
+  }
+}
+
+function runSystemInner(ctx: TickContext, system: EngineSystem): void {
   if (system.safe) {
     try {
       system.run(ctx);
@@ -452,9 +472,26 @@ const ENGINE_PIPELINE: EnginePhase[] = [
     id: 'phasePublicAndMedia',
     systems: [
       {
+        // #270: tickMedienKlima in seinen vier Schritten, damit die Monatszusammenfassung
+        // die Medienklima-Änderung nach Ursache zerlegen kann (Reihenfolge unverändert).
         id: 'tickMedienKlima',
         safe: true,
-        run(ctx) { ctx.s = tickMedienKlima(ctx.s, ctx.content, ctx.complexity); },
+        run(ctx) { ctx.s = medienKlimaDrift(ctx.s, ctx.content, ctx.complexity); },
+      },
+      {
+        id: 'medienOpposition',
+        safe: true,
+        run(ctx) { ctx.s = medienOpposition(ctx.s, ctx.complexity); },
+      },
+      {
+        id: 'medienSkandale',
+        safe: true,
+        run(ctx) { ctx.s = medienSkandale(ctx.s, ctx.content, ctx.complexity); },
+      },
+      {
+        id: 'medienPositiveEreignisse',
+        safe: true,
+        run(ctx) { ctx.s = medienPositiveEreignisse(ctx.s, ctx.content, ctx.complexity); },
       },
       {
         id: 'berechneMedianklima',
@@ -716,7 +753,7 @@ const ENGINE_PIPELINE: EnginePhase[] = [
         id: 'berechneMonatsDiffFn',
         safe: false,
         run(ctx) {
-          ctx.s = { ...ctx.s, letzterMonatsDiff: berechneMonatsDiff(ctx.originalState, ctx.s, ctx.content) };
+          ctx.s = { ...ctx.s, letzterMonatsDiff: berechneMonatsDiff(ctx.originalState, ctx.s, ctx.content, ctx.metrikLog) };
         },
       },
       {
@@ -835,7 +872,10 @@ export function tick(
     tickLog: [],
     failedSystems: undefined,
     phase: ENGINE_PIPELINE[0].id,
+    metrikLog: [],
+    zustimmungOffen: true,
   };
+  messeTickStart(ctx.metrikLog!, state, ctx.s, content, complexity);
 
   for (const phase of ENGINE_PIPELINE) {
     ctx.phase = phase.id;

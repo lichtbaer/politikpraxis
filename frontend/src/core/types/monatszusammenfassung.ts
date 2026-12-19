@@ -24,6 +24,30 @@ export type UrsacheKategorie =
   | 'event';
 
 /**
+ * #270: Herkunft einer Änderung von Zustimmung, Koalitionsstabilität oder Medienklima
+ * (Engine-System, siehe `core/ursachenTracking.ts`).
+ */
+export type UrsacheQuelle =
+  | 'gesetzwirkung'
+  | 'gesetzgebung'
+  | 'wirtschaft'
+  | 'gesellschaft'
+  | 'kabinett'
+  | 'koalitionspartner'
+  | 'verbaende'
+  | 'eu'
+  | 'laender'
+  | 'medien'
+  | 'opposition'
+  | 'skandal'
+  | 'ereignisse'
+  | 'wahlkampf'
+  | 'amtsabnutzung'
+  | 'vormonat'
+  | 'verfassungsgericht'
+  | 'sonstiges';
+
+/**
  * Issue #209: Eine priorisierte Ursache eines Monats — erklärt verständlich,
  * warum sich Werte verändert haben. Keine neue Spielmechanik, nur Aufbereitung
  * bestehender Simulationsdaten (tickLog + MonatsDiff-Deltas + Events).
@@ -33,6 +57,8 @@ export interface MonatsUrsache {
   art: UrsacheArt;
   /** betroffener KPI bei tickLog-Ursachen (al|hh|gi|zf), sonst undefined */
   kpi?: keyof KPI;
+  /** #270: Herkunft bei Zustimmung/Koalition/Medienklima; fehlt → aggregiertes Monats-Delta */
+  quelle?: UrsacheQuelle;
   /** gerichtete Stärke; bei narrativen Events 0 → über `gewicht` einsortiert */
   delta: number;
   /** Sortier-/Anzeige-Gewicht = |delta| (Events erhalten festes Mindestgewicht) */
