@@ -56,6 +56,7 @@ export function useGameActions() {
     partnerWiderstandKoalitionsverhandlung: store.doPartnerWiderstandKoalitionsverhandlung,
     partnerWiderstandAnpassen: store.doPartnerWiderstandAnpassen,
     vermittlungsausschuss: store.doVermittlungsausschuss,
+    verfassungskompromiss: store.doVerfassungskompromiss,
     ueberstimmeBReinspruch: store.doUeberstimmeBReinspruch,
   };
 }

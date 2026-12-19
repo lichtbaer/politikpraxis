@@ -72,6 +72,10 @@ import {
 import { kabinettsgespraech } from '../core/systems/kabinett/characters';
 import { entlasseMinister } from '../core/systems/kabinett/kabinett';
 import { vermittlungsausschuss } from '../core/systems/legislation/vermittlung';
+import {
+  verhandleVerfassungskompromiss,
+  type VerfassungsKompromissArt,
+} from '../core/systems/legislation/verfassungskompromiss';
 import { regierungserklaerung, vertrauensfrage } from '../core/systems/institutions/regierung';
 import { loeseVorgezogeneNeuwahlAus } from '../core/systems/election/election';
 import { checkAchievements } from '../core/systems/achievements';
@@ -188,6 +192,8 @@ interface GameStore {
   doKabinettsgespraech: (charId: string) => void;
   doEntlasseMinister: (charId: string) => void;
   doVermittlungsausschuss: (lawId: string) => void;
+  /** #528 / Art. 79 Abs. 2 GG: Verfassungskompromiss mit der Opposition aushandeln */
+  doVerfassungskompromiss: (lawId: string, art: VerfassungsKompromissArt) => void;
   /** Art. 77 GG: Bundestag überstimmt BR-Einspruch (nur bei Einspruchsgesetzen) */
   doUeberstimmeBReinspruch: (lawId: string) => void;
   doRegierungserklaerung: () => void;
@@ -753,6 +759,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
         toast('Vermittlungsausschuss einberufen — Ausgang offen, Ergebnis in 2 Monaten', 'info');
       }
       return next !== prev.state ? { state: next } : {};
+    }),
+
+  doVerfassungskompromiss: (lawId, art) =>
+    set(prev => {
+      const next = verhandleVerfassungskompromiss(prev.state, lawId, art, prev.complexity);
+      if (next === prev.state) return {};
+      toast(i18n.t(`game:verfassungskompromiss.toast.${art}`), 'info');
+      return { state: next };
     }),
 
   doUeberstimmeBReinspruch: (lawId) =>
