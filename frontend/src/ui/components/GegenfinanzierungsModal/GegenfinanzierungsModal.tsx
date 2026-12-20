@@ -201,12 +201,15 @@ export function GegenfinanzierungsModal({
                               <span className={styles.einsparung}>+{einsparung} {mrdUnit}</span>
                             )}
                             {moodMalus != null && moodMalus < 0 && (
-                              <span className={styles.moodMalus}>Mood {moodMalus < 0 ? '' : '+'}{moodMalus}</span>
+                              <span className={styles.moodMalus}>
+                                {t('game:gegenfinanzierung.ministerStimmung', { delta: moodMalus, defaultValue: `Ministerstimmung ${moodMalus}` })}
+                              </span>
                             )}
                             {milieuReaktionen && Object.keys(milieuReaktionen).length > 0 && (
                               <span className={styles.milieuEffekte}>
+                                {t('game:gegenfinanzierung.milieus', 'Milieus')}:{' '}
                                 {Object.entries(milieuReaktionen)
-                                  .map(([m, d]) => `${m} ${d >= 0 ? '+' : ''}${d}`)
+                                  .map(([m, d]) => `${t(`game:milieu.${m}`, { defaultValue: m })} ${d >= 0 ? '+' : '−'}${Math.abs(d)}`)
                                   .join(', ')}
                               </span>
                             )}

@@ -24,8 +24,42 @@
   font-family: var(--serif);
   font-size: 18px;
   font-weight: 600;
-  margin: 0 0 16px;
+  margin: 0 0 8px;
   color: var(--text);
+}
+
+.intro {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text2);
+}
+
+.intro strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.kosten {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg3);
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.kostenRest {
+  color: var(--text2);
+}
+
+.option:focus-visible,
+.keinFraming:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .options {
@@ -145,4 +179,10 @@
   filter: brightness(1.1);
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
+}
+
+.keinFramingSelected {
+  border-style: solid;
+  border-color: var(--gold);
+  color: var(--text);
 }

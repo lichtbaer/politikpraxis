@@ -7,7 +7,13 @@
 }
 
 .wrapperInline {
-  border-bottom: 1px dotted var(--border2);
+  border-bottom: 1px dotted currentColor;
+}
+
+.wrapper:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .wrapperIcon {
@@ -30,7 +36,8 @@
   border: 1px solid var(--border2);
 }
 
-.wrapperIcon:hover .icon {
+.wrapperIcon:hover .icon,
+.wrapperIcon:focus-visible .icon {
   color: var(--gold);
   border-color: var(--gold);
 }
@@ -51,6 +58,13 @@
   font-size: 12px;
   line-height: 1.45;
   color: var(--text);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: left;
+  white-space: normal;
   pointer-events: none;
   animation: erklaerungFadeIn 0.15s ease-out;
 }

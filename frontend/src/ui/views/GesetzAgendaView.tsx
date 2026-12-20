@@ -21,52 +21,62 @@ import { Erklaerung } from '../components/Erklaerung/Erklaerung';
 import { KPI_TO_BEGRIFF } from '../../constants/begriffe';
 import styles from './GesetzAgendaView.module.css';
 
-type StatusFilterKey = 'alle' | LawStatus;
+type StatusFilterKey = 'alle' | 'entwurf' | 'verfahren' | 'blockiert' | 'beschlossen';
 type SortMode = 'standard' | 'empfohlen' | 'koalition';
 
+/**
+ * Statusfilter fassen die Verfahrensstände so zusammen, wie Spielende sie suchen:
+ * „Im Verfahren“ umfasst alles zwischen Einbringen und Beschluss (Bundestag, Bundesrat,
+ * Umweg, Bundespräsident), „Blockiert“ auch den Einspruch des Bundesrats.
+ */
 const STATUS_FILTERS: Array<{
   key: StatusFilterKey;
   labelKey: string;
   tooltipKey: string;
   fallback: string;
+  statuses: LawStatus[] | null;
 }> = [
   {
     key: 'alle',
     labelKey: 'game:gesetzAgenda.filterAlle',
     tooltipKey: 'game:gesetzAgenda.filterAlleTooltip',
     fallback: 'Alle',
+    statuses: null,
   },
   {
     key: 'entwurf',
     labelKey: 'game:gesetzAgenda.filterEntwurf',
     tooltipKey: 'game:gesetzAgenda.filterEntwurfTooltip',
     fallback: 'Entwurf',
+    statuses: ['entwurf'],
   },
   {
-    key: 'eingebracht',
-    labelKey: 'game:gesetzAgenda.filterEingebracht',
-    tooltipKey: 'game:gesetzAgenda.filterEingebrachtTooltip',
-    fallback: 'Eingebracht',
-  },
-  {
-    key: 'aktiv',
-    labelKey: 'game:gesetzAgenda.filterAktiv',
-    tooltipKey: 'game:gesetzAgenda.filterAktivTooltip',
-    fallback: 'Aktiv',
+    key: 'verfahren',
+    labelKey: 'game:gesetzAgenda.filterVerfahren',
+    tooltipKey: 'game:gesetzAgenda.filterVerfahrenTooltip',
+    fallback: 'Im Verfahren',
+    statuses: ['eingebracht', 'aktiv', 'bt_passed', 'ausweich', 'ausfertigung'],
   },
   {
     key: 'blockiert',
     labelKey: 'game:gesetzAgenda.filterBlockiert',
     tooltipKey: 'game:gesetzAgenda.filterBlockiertTooltip',
     fallback: 'Blockiert',
+    statuses: ['blockiert', 'br_einspruch'],
   },
   {
     key: 'beschlossen',
     labelKey: 'game:gesetzAgenda.filterBeschlossen',
     tooltipKey: 'game:gesetzAgenda.filterBeschlossenTooltip',
     fallback: 'Beschlossen',
+    statuses: ['beschlossen'],
   },
 ];
+
+function passtZuFilter(status: LawStatus, filter: StatusFilterKey): boolean {
+  const def = STATUS_FILTERS.find((f) => f.key === filter);
+  return !def?.statuses || def.statuses.includes(status);
+}
 
 const KPI_ABBREV: Record<string, string> = {
   al: 'AL',
@@ -164,6 +174,14 @@ export function GesetzAgendaView() {
     .map(Number)
     .sort((a, b) => a - b);
 
+  const statusCounts = useMemo(() => {
+    const counts = {} as Record<StatusFilterKey, number>;
+    for (const f of STATUS_FILTERS) {
+      counts[f.key] = visibleGesetze.filter((g) => passtZuFilter(g.status, f.key)).length;
+    }
+    return counts;
+  }, [visibleGesetze]);
+
   const searchLower = searchText.trim().toLowerCase();
   const isFiltering = statusFilter !== 'alle' || searchLower.length > 0;
 
@@ -175,7 +193,7 @@ export function GesetzAgendaView() {
           feldId,
           avgKongruenz,
           gesetze: gesetze.filter((law) => {
-            if (statusFilter !== 'alle' && law.status !== statusFilter) return false;
+            if (!passtZuFilter(law.status, statusFilter)) return false;
             if (searchLower.length > 0) {
               const titel = (law.titel ?? t(`game:laws.${law.id}.titel`, '')).toLowerCase();
               const kurz = (law.kurz ?? t(`game:laws.${law.id}.kurz`, '')).toLowerCase();
@@ -221,53 +239,74 @@ export function GesetzAgendaView() {
       </h1>
 
       <div className={styles.filterBar}>
-        <div className={styles.filterChips}>
-          {STATUS_FILTERS.map(({ key, labelKey, tooltipKey, fallback }) => (
-            <button
-              key={key}
-              className={`${styles.filterChip} ${statusFilter === key ? styles.filterChipActive : ''}`}
-              onClick={() => setStatusFilter(key)}
-              type="button"
-              title={t(tooltipKey)}
-            >
-              {t(labelKey, fallback)}
-            </button>
-          ))}
+        <div className={styles.filterGroup} role="group" aria-labelledby="agenda-filter-status">
+          <span id="agenda-filter-status" className={styles.filterGroupLabel}>
+            {t('game:gesetzAgenda.filterGruppeStatus', 'Status')}
+          </span>
+          <div className={styles.filterChips}>
+            {STATUS_FILTERS.map(({ key, labelKey, tooltipKey, fallback }) => {
+              const anzahl = statusCounts[key];
+              return (
+                <button
+                  key={key}
+                  className={`${styles.filterChip} ${statusFilter === key ? styles.filterChipActive : ''} ${anzahl === 0 ? styles.filterChipLeer : ''}`}
+                  onClick={() => setStatusFilter(key)}
+                  type="button"
+                  title={t(tooltipKey)}
+                  aria-pressed={statusFilter === key}
+                >
+                  <span>{t(labelKey, fallback)}</span>
+                  <span className={styles.chipCount} aria-label={t('game:gesetzAgenda.gesetzeCount', { count: anzahl })}>
+                    {anzahl}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className={styles.sortToggle}>
-          <button
-            type="button"
-            className={`${styles.filterChip} ${sortMode === 'standard' ? styles.filterChipActive : ''}`}
-            onClick={() => setSortMode('standard')}
-            title={t('game:gesetzAgenda.sortStandardTooltip')}
-          >
-            {t('game:gesetzAgenda.sortStandard', 'Standard')}
-          </button>
-          <button
-            type="button"
-            className={`${styles.filterChip} ${sortMode === 'empfohlen' ? styles.filterChipActive : ''}`}
-            onClick={() => setSortMode('empfohlen')}
-            title={t('game:gesetzAgenda.sortEmpfohlenTooltip')}
-          >
-            {t('game:gesetzAgenda.sortEmpfohlen', 'Empfohlen')}
-          </button>
-          {koalitionsvertragProfil && (
+        <div className={styles.filterGroup} role="group" aria-labelledby="agenda-filter-sort">
+          <span id="agenda-filter-sort" className={styles.filterGroupLabel}>
+            {t('game:gesetzAgenda.filterGruppeSortierung', 'Reihenfolge')}
+          </span>
+          <div className={styles.sortToggle}>
             <button
               type="button"
-              className={`${styles.filterChip} ${sortMode === 'koalition' ? styles.filterChipActive : ''}`}
-              onClick={() => setSortMode('koalition')}
-              title={t('game:gesetzAgenda.sortKoalitionTooltip', 'Gesetze nach Koalitionsvertrag gruppieren')}
+              className={`${styles.sortOption} ${sortMode === 'standard' ? styles.sortOptionActive : ''}`}
+              onClick={() => setSortMode('standard')}
+              title={t('game:gesetzAgenda.sortStandardTooltip')}
+              aria-pressed={sortMode === 'standard'}
             >
-              {t('game:gesetzAgenda.sortKoalition', 'Koalition')}
+              {t('game:gesetzAgenda.sortStandard', 'Standard')}
             </button>
-          )}
+            <button
+              type="button"
+              className={`${styles.sortOption} ${sortMode === 'empfohlen' ? styles.sortOptionActive : ''}`}
+              onClick={() => setSortMode('empfohlen')}
+              title={t('game:gesetzAgenda.sortEmpfohlenTooltip')}
+              aria-pressed={sortMode === 'empfohlen'}
+            >
+              {t('game:gesetzAgenda.sortEmpfohlen', 'Empfohlen')}
+            </button>
+            {koalitionsvertragProfil && (
+              <button
+                type="button"
+                className={`${styles.sortOption} ${sortMode === 'koalition' ? styles.sortOptionActive : ''}`}
+                onClick={() => setSortMode('koalition')}
+                title={t('game:gesetzAgenda.sortKoalitionTooltip', 'Gesetze nach Koalitionsvertrag gruppieren')}
+                aria-pressed={sortMode === 'koalition'}
+              >
+                {t('game:gesetzAgenda.sortKoalition', 'Koalition')}
+              </button>
+            )}
+          </div>
         </div>
         <input
           className={styles.searchInput}
-          type="text"
+          type="search"
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           placeholder={t('game:gesetzAgenda.searchPlaceholder', 'Gesetz suchen\u2026')}
+          aria-label={t('game:gesetzAgenda.searchPlaceholder', 'Gesetz suchen\u2026')}
         />
       </div>
 
@@ -302,19 +341,14 @@ export function GesetzAgendaView() {
                 <div key={month} className={styles.pendingMonthGroup}>
                   <div className={styles.pendingMonthLabel}>{formatMonth(month)}</div>
                   {pendingByMonth[month].map((eff, i) => {
-                    const remaining = eff.month - state.month;
-                    const total = Math.max(remaining, 1);
-                    const progress = Math.max(0, Math.min(100, ((total - remaining) / total) * 100 || 100));
+                    const remaining = Math.max(0, eff.month - state.month);
                     const positive = isPositiveEffect(eff.key, eff.delta);
                     const deltaStr = `${eff.delta > 0 ? '+' : ''}${eff.delta}`;
                     return (
                       <div key={`${eff.key}-${eff.month}-${i}`} className={styles.pendingRow}>
-                        <div className={styles.pendingBar}>
-                          <div
-                            className={styles.pendingBarFill}
-                            style={{ width: `${progress}%` }}
-                          />
-                        </div>
+                        <span className={styles.pendingWann}>
+                          {t('game:gesetzAgenda.pendingIn', { count: remaining, defaultValue: `in ${remaining} Mo.` })}
+                        </span>
                         <span className={styles.pendingLabel}>{eff.label}</span>
                         <span
                           className={positive ? styles.deltaPositive : styles.deltaNegative}
@@ -406,15 +440,22 @@ export function GesetzAgendaView() {
                     ({t('game:gesetzAgenda.gesetzeCount', { count: gesetze.length })})
                   </span>
                   {showDruck && (
-                    <div className={styles.druckBar}>
-                      <div
-                        className={`${styles.druckFill} ${druck > 70 ? styles.kritisch : druck > 40 ? styles.warn : styles.ok}`}
-                        style={{ width: `${Math.min(100, druck)}%` }}
-                      />
-                    </div>
+                    <span
+                      className={styles.druck}
+                      title={t('game:gesetzAgenda.druckTooltip', { wert: Math.round(druck), defaultValue: `Politikfeld-Druck: ${Math.round(druck)}/100` })}
+                    >
+                      <span className={styles.druckLabel}>{t('game:gesetzAgenda.druckLabel', 'Druck')}</span>
+                      <span className={styles.druckBar}>
+                        <span
+                          className={`${styles.druckFill} ${druck > 70 ? styles.kritisch : druck > 40 ? styles.warn : styles.ok}`}
+                          style={{ width: `${Math.min(100, druck)}%` }}
+                        />
+                      </span>
+                      <span className={styles.druckWert}>{Math.round(druck)}</span>
+                    </span>
                   )}
                   {showCollapsible && (
-                    <span className={styles.toggle}>{isCollapsed ? '▶' : '▼'}</span>
+                    <span className={styles.toggle} aria-hidden>{isCollapsed ? '▶' : '▼'}</span>
                   )}
                 </header>
                 {!isCollapsed && (

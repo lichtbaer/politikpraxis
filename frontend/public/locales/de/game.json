@@ -2035,7 +2035,10 @@
     "steuergesetz": "Steuergesetz",
     "wartetAuf": "Wartet auf: {{gesetz}}",
     "erwarteteWirkung": "Erwartete Wirkung",
-    "wirkungNach": "nach {{months}} Mo."
+    "wirkungNach": "nach {{months}} Mo.",
+    "wirkungLegende": "▲▼ = Richtung · grün = gut für dich, rot = ungünstig",
+    "wirkungGut": "gut für dich",
+    "wirkungSchlecht": "ungünstig"
   },
   "gesetzAgenda": {
     "title": "Gesetz-Agenda",
@@ -2060,7 +2063,7 @@
     "filterAktiv": "Aktiv",
     "filterAktivTooltip": "Nur Gesetze mit laufendem Verfahren (z. B. Ausschuss, Abstimmung).",
     "filterBlockiert": "Blockiert",
-    "filterBlockiertTooltip": "Nur Gesetze, die derzeit blockiert sind.",
+    "filterBlockiertTooltip": "Gesetze, die im Bundestag oder Bundesrat gescheitert sind, und Einsprüche des Bundesrats, über die du entscheiden musst.",
     "filterBeschlossen": "Beschlossen",
     "filterBeschlossenTooltip": "Nur bereits verabschiedete Gesetze.",
     "sortStandard": "Standard",
@@ -2072,7 +2075,32 @@
     "searchPlaceholder": "Gesetz suchen…",
     "keineErgebnisse": "Keine Gesetze gefunden.",
     "gesetzeCount_one": "{{count}} Gesetz",
-    "gesetzeCount_other": "{{count}} Gesetze"
+    "gesetzeCount_other": "{{count}} Gesetze",
+    "empfohlenTooltip": "Gehört zu den fünf Gesetzen mit dem höchsten Empfehlungswert (Eignung) — passend zu Lage und Ausrichtung.",
+    "scoreLabel": "Eignung",
+    "kopf": {
+      "einbringenKosten": "Einbringen: {{pk}} PK",
+      "abstimmungIn_one": "Abstimmung im Bundestag in {{count}} Monat",
+      "abstimmungIn_other": "Abstimmung im Bundestag in {{count}} Monaten",
+      "jaQuote": "Ja-Quote {{ja}} %",
+      "wirkungNach_one": "Wirkung {{count}} Monat nach Beschluss",
+      "wirkungNach_other": "Wirkung {{count}} Monate nach Beschluss",
+      "bundesratIn_one": "Bundesrat entscheidet in {{count}} Monat",
+      "bundesratIn_other": "Bundesrat entscheidet in {{count}} Monaten",
+      "entscheidungNoetig": "Entscheidung nötig — Karte öffnen",
+      "ausweichMoeglich": "Ausweichroute möglich",
+      "wirktIn_one": "Wirkung in {{count}} Monat",
+      "wirktIn_other": "Wirkung in {{count}} Monaten",
+      "inKraft": "In Kraft"
+    },
+    "filterVerfahren": "Im Verfahren",
+    "filterVerfahrenTooltip": "Eingebrachte Gesetze, die noch laufen: Bundestag, Bundesrat, Ausweichroute oder beim Bundespräsidenten.",
+    "filterGruppeStatus": "Status",
+    "filterGruppeSortierung": "Reihenfolge",
+    "druckLabel": "Druck",
+    "druckTooltip": "Politikfeld-Druck: {{wert}}/100. Steigt, wenn ein Feld lange unbearbeitet bleibt — Verbände und Milieus werden ungeduldig.",
+    "pendingIn_one": "in {{count}} Monat",
+    "pendingIn_other": "in {{count}} Monaten"
   },
   "gegenfinanzierung": {
     "title": "Gegenfinanzierung erforderlich",
@@ -2081,9 +2109,9 @@
     "ressortWaehlen": "Ressort auswählen",
     "steuergesetzWaehlen": "Steuergesetz auswählen",
     "ressortDesc": "Kürzungen in einem Ressort decken die Kosten.",
-    "schuldenSpielraum": "Schuldenbremse-Spielraum: {{spielraum}} Mrd. verbleibend",
+    "schuldenSpielraum": "Schuldenbremse-Spielraum: {{spielraum}} verbleibend",
     "steuergesetzDesc": "Das Gesetz tritt erst in Kraft, wenn das Steuergesetz beschlossen ist.",
-    "ueberschussSpielraum": "Aktueller Überschuss: {{saldo}} Mrd.",
+    "ueberschussSpielraum": "Aktueller Saldo: {{saldo}}",
     "lehmannWarnung": "Robert Lehmann wird negativ reagieren",
     "bestaetigenEinbringen": "Bestätigen & Einbringen ({{pk}} PK)",
     "ressort": {
@@ -2093,7 +2121,9 @@
       "umwelt": "Umwelt",
       "wirtschaft": "Wirtschaft",
       "digital": "Digital"
-    }
+    },
+    "ministerStimmung": "Ministerstimmung {{delta}}",
+    "milieus": "Milieus"
   },
   "agenda": {
     "title": "Gesetzliche Agenda",
@@ -2486,7 +2516,10 @@
   "framing": {
     "title": "Wie kommunizierst du dieses Gesetz?",
     "keinFraming": "Kein Framing",
-    "abbrechen": "Abbrechen"
+    "abbrechen": "Abbrechen",
+    "intro": "Das Framing bestimmt, welche Milieus du mit dem Gesetz ansprichst. Ohne Framing gibt es keine zusätzlichen Effekte.",
+    "kosten": "Einbringen kostet {{pk}} PK",
+    "verbleibend": "danach {{pk}} PK übrig"
   },
   "pressemitteilung": {
     "title": "Pressemitteilung",
@@ -2970,7 +3003,15 @@
   },
   "gesetzStepper": {
     "blockiert": "Blockiert",
-    "ausweichroute": "Ausweichroute"
+    "ausweichroute": "Ausweichroute",
+    "ariaLabel": "Gesetzgebungsverfahren",
+    "aktuell": "aktuell",
+    "schritt": {
+      "entwurf": "Entwurf",
+      "bundestag": "Bundestag",
+      "bundesrat": "Bundesrat",
+      "beschlossen": "Beschlossen"
+    }
   },
   "kpiVerlauf": {
     "noData": "Noch keine Verlaufsdaten",
@@ -3424,5 +3465,9 @@
       "druckErfolg": "Bundespräsident unterschreibt {{gesetz}} unter Protest",
       "druckMisserfolg": "Bundespräsident bleibt hart — {{gesetz}} gescheitert, Entwurf muss neu eingebracht werden"
     }
+  },
+  "confirm": {
+    "einbringenMessage": "„{{name}}“ in den Bundestag einbringen?",
+    "lobbyingMessage": "Lobbying für „{{name}}“ betreiben? Das verbessert die Ja-Quote im Bundestag."
   }
 }

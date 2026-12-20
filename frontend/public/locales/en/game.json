@@ -1551,7 +1551,10 @@
     "steuergesetz": "Tax law",
     "wartetAuf": "Waiting for: {{gesetz}}",
     "erwarteteWirkung": "Expected effect",
-    "wirkungNach": "after {{months}} mo."
+    "wirkungNach": "after {{months}} mo.",
+    "wirkungLegende": "▲▼ = direction · green = good for you, red = unfavourable",
+    "wirkungGut": "good for you",
+    "wirkungSchlecht": "unfavourable"
   },
   "gesetzAgenda": {
     "title": "Law Agenda",
@@ -1576,7 +1579,7 @@
     "filterAktiv": "Active",
     "filterAktivTooltip": "Only laws with an ongoing process (e.g. committee, vote).",
     "filterBlockiert": "Blocked",
-    "filterBlockiertTooltip": "Only laws that are currently blocked.",
+    "filterBlockiertTooltip": "Laws that failed in the Bundestag or Bundesrat, and Bundesrat objections you need to decide on.",
     "filterBeschlossen": "Passed",
     "filterBeschlossenTooltip": "Only laws that have already been passed.",
     "sortStandard": "Standard",
@@ -1588,7 +1591,32 @@
     "searchPlaceholder": "Search law…",
     "keineErgebnisse": "No laws found.",
     "gesetzeCount_one": "{{count}} law",
-    "gesetzeCount_other": "{{count}} laws"
+    "gesetzeCount_other": "{{count}} laws",
+    "empfohlenTooltip": "One of the five laws with the highest recommendation score (fit) for the current situation and your stance.",
+    "scoreLabel": "Fit",
+    "kopf": {
+      "einbringenKosten": "Introduce: {{pk}} PK",
+      "abstimmungIn_one": "Bundestag vote in {{count}} month",
+      "abstimmungIn_other": "Bundestag vote in {{count}} months",
+      "jaQuote": "Yes share {{ja}}%",
+      "wirkungNach_one": "Takes effect {{count}} month after passage",
+      "wirkungNach_other": "Takes effect {{count}} months after passage",
+      "bundesratIn_one": "Bundesrat decides in {{count}} month",
+      "bundesratIn_other": "Bundesrat decides in {{count}} months",
+      "entscheidungNoetig": "Decision needed — open card",
+      "ausweichMoeglich": "Alternative route possible",
+      "wirktIn_one": "Takes effect in {{count}} month",
+      "wirktIn_other": "Takes effect in {{count}} months",
+      "inKraft": "In force"
+    },
+    "filterVerfahren": "In progress",
+    "filterVerfahrenTooltip": "Introduced laws still under way: Bundestag, Bundesrat, alternative route or with the Federal President.",
+    "filterGruppeStatus": "Status",
+    "filterGruppeSortierung": "Order",
+    "druckLabel": "Pressure",
+    "druckTooltip": "Policy-field pressure: {{wert}}/100. Rises when a field is neglected for long — associations and milieus grow impatient.",
+    "pendingIn_one": "in {{count}} month",
+    "pendingIn_other": "in {{count}} months"
   },
   "routes": {
     "eu": "EU level",
@@ -2055,9 +2083,9 @@
     "ressortWaehlen": "Select ministry",
     "steuergesetzWaehlen": "Select tax law",
     "ressortDesc": "Cuts in one ministry cover the costs.",
-    "schuldenSpielraum": "Debt brake headroom: {{spielraum}} bn remaining",
+    "schuldenSpielraum": "Debt brake headroom: {{spielraum}} remaining",
     "steuergesetzDesc": "The law only takes effect once the tax law is passed.",
-    "ueberschussSpielraum": "Current surplus: {{saldo}} bn",
+    "ueberschussSpielraum": "Current balance: {{saldo}}",
     "lehmannWarnung": "Robert Lehmann will react negatively",
     "bestaetigenEinbringen": "Confirm & introduce ({{pk}} PK)",
     "ressort": {
@@ -2067,7 +2095,9 @@
       "umwelt": "Environment",
       "wirtschaft": "Economy",
       "digital": "Digital"
-    }
+    },
+    "ministerStimmung": "Minister mood {{delta}}",
+    "milieus": "Milieus"
   },
   "agenda": {
     "title": "Legislative agenda",
@@ -2407,7 +2437,10 @@
   "framing": {
     "title": "How do you communicate this law?",
     "keinFraming": "No framing",
-    "abbrechen": "Cancel"
+    "abbrechen": "Cancel",
+    "intro": "Framing decides which milieus you address with this law. Without framing there are no extra effects.",
+    "kosten": "Introducing costs {{pk}} PK",
+    "verbleibend": "{{pk}} PK left afterwards"
   },
   "pressemitteilung": {
     "title": "Press release",
@@ -2972,7 +3005,15 @@
   },
   "gesetzStepper": {
     "blockiert": "Blocked",
-    "ausweichroute": "Detour"
+    "ausweichroute": "Detour",
+    "ariaLabel": "Legislative process",
+    "aktuell": "current",
+    "schritt": {
+      "entwurf": "Draft",
+      "bundestag": "Bundestag",
+      "bundesrat": "Bundesrat",
+      "beschlossen": "Passed"
+    }
   },
   "kpiVerlauf": {
     "noData": "No trend data yet",
@@ -3426,5 +3467,9 @@
       "druckErfolg": "Federal President signs {{gesetz}} under protest",
       "druckMisserfolg": "Federal President stands firm — {{gesetz}} fails and must be reintroduced"
     }
+  },
+  "confirm": {
+    "einbringenMessage": "Introduce “{{name}}” in the Bundestag?",
+    "lobbyingMessage": "Lobby for “{{name}}”? This improves the yes share in the Bundestag."
   }
 }

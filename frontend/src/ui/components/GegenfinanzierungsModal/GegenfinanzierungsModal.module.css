@@ -141,19 +141,21 @@
 .suboptionMinister {
   font-size: 12px;
   color: var(--text2);
-  margin-left: 4px;
 }
 
 .moodMalus {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--warn);
-  margin-left: 6px;
 }
 
 .milieuEffekte {
-  font-size: 11px;
-  color: var(--text3);
-  margin-left: 4px;
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.suboption:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 /* Legacy: option (für Kompatibilität) */
@@ -198,7 +200,7 @@
 }
 
 .suboptions {
-  margin-bottom: 16px;
+  padding: 4px 12px 12px;
 }
 
 .suboptionsLabel {
@@ -211,11 +213,17 @@
 
 .suboptionsList {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .suboption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  width: 100%;
+  text-align: left;
   padding: 8px 14px;
   background: var(--bg3);
   border: 2px solid var(--border);
@@ -235,7 +243,7 @@
 }
 
 .einsparung {
-  margin-left: 6px;
+  font-family: var(--mono);
   font-size: 12px;
   color: var(--green);
 }
