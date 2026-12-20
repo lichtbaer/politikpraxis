@@ -563,6 +563,34 @@
   color: var(--text2);
 }
 
+/* #462: Wahl der Rechtsform bei der EU-Route */
+.euRechtsform {
+  display: inline-flex;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.euRechtsform button {
+  padding: 2px 8px;
+  font-size: 11px;
+  background: transparent;
+  color: var(--text2);
+  border: none;
+  cursor: pointer;
+}
+
+.euRechtsform button + button {
+  border-left: 1px solid var(--border);
+}
+
+.euRechtsform .euRechtsformAktiv {
+  background: var(--bg4);
+  color: var(--text);
+  font-weight: 600;
+}
+
 /* Effect preview for draft laws */
 .effectPreview {
   margin-top: 10px;

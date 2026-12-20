@@ -24,6 +24,9 @@ import type { MedienAkteurContent } from '../../data/defaults/medienAkteure';
 import type { MonatsDiff } from './monatszusammenfassung';
 import type { WirtschaftsState } from './wirtschaft';
 
+/** #462: Rechtsform einer EU-Route — Richtlinie (mit Umsetzungsfrist) oder Verordnung (unmittelbar) */
+export type EURechtsform = 'richtlinie' | 'verordnung';
+
 /** EU-Substate (SMA-269): Klima, Ratsvorsitz, Ausweichroute, Umsetzungsfristen */
 export interface EUState {
   klima: Record<string, number>;
@@ -45,6 +48,8 @@ export interface EUState {
     dauer: number;
     erfolgschance: number;
     verwässert: boolean;
+    /** Fehlt in Spielständen vor #462 → Richtlinie */
+    rechtsform?: EURechtsform;
   } | null;
 }
 

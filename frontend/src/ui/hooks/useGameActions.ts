@@ -1,5 +1,5 @@
 import { useGameStore } from '../../store/gameStore';
-import type { GameEvent, EventChoice, RouteType } from '../../core/types';
+import type { GameEvent, EventChoice, RouteType, EURechtsform } from '../../core/types';
 import type { MilieuKey } from '../../core/systems/medien/media';
 
 /**
@@ -26,7 +26,8 @@ export function useGameActions() {
     doWahlkampfMedienoffensive: store.doWahlkampfMedienoffensive,
     lobbying: store.doLobbying,
     abstimmen: store.doAbstimmen,
-    startRoute: (lawId: string, route: RouteType) => store.doStartRoute(lawId, route),
+    startRoute: (lawId: string, route: RouteType, rechtsform?: EURechtsform) =>
+      store.doStartRoute(lawId, route, rechtsform),
     resolveEvent: (event: GameEvent, choice: EventChoice) => store.doResolveEvent(event, choice),
     medienkampagne: (milieu: MilieuKey) => store.doMedienkampagne(milieu),
     lobbyLand: store.doLobbyLand,

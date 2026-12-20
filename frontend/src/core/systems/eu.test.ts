@@ -2,6 +2,9 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   bewerteEURoute,
   resolveEURoute,
+  startEURoute,
+  advanceEURoute,
+  EU_RECHTSFORM_PARAMETER,
   tickEUKlima,
   checkEUEreignisse,
   getRatsvorsitzModifikator,
@@ -9,7 +12,7 @@ import {
 } from './eu';
 import { seedRng, nextRandom } from '../rng';
 import { ROUTE_EFFEKT_ANTEIL, EU_ROUTE_EFFEKT_VERWAESSERT } from './levels';
-import type { GameState, Law, ContentBundle, Verband, EUEventContent } from '../types';
+import type { GameState, Law, ContentBundle, Verband, EUEventContent, EURechtsform } from '../types';
 
 function createMockState(overrides: Partial<GameState> = {}): GameState {
   const gesetz: Law = {
@@ -88,10 +91,10 @@ describe('bewerteEURoute', () => {
     expect(result.erfolgschance).toBe(0.5);
   });
 
-  it('Erfolgschance steigt mit Klima (0.4 + klima/100 * 0.35)', () => {
+  it('Erfolgschance steigt mit Klima (0.4 + klima/100 * 0.35, Richtlinie +0.05)', () => {
     const state = createMockState({ eu: { ...createMockState().eu!, klima: { umwelt_energie: 100 } } });
     const result = bewerteEURoute(state, 'ee', verbaende, 3);
-    expect(result.erfolgschance).toBeCloseTo(0.75, 2);
+    expect(result.erfolgschance).toBeCloseTo(0.8, 2);
   });
 });
 
@@ -357,5 +360,96 @@ describe('checkEUEreignisse mit geladenen EU-Events', () => {
     const result = checkEUEreignisse(createMockState({ month: 12 }), baseContent, 4);
     expect(result.activeEvent).toBeNull();
     expect(result.firedEvents).toContain('europawahl');
+  });
+});
+
+describe('EU-Rechtsform: Richtlinie vs. Verordnung (#462)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const content = { verbaende: [] } as unknown as ContentBundle;
+
+  function blockierterEntwurf(): GameState {
+    return createMockState({
+      month: 10,
+      gesetze: [{ ...createMockState().gesetze[0], status: 'entwurf', effekte: { zf: 2 }, lag: 2 }],
+    });
+  }
+
+  /** Startet die Route mit der Rechtsform und lässt den Rat sicher zustimmen */
+  function beschliesse(rechtsform: EURechtsform): GameState {
+    const gestartet = startEURoute(blockierterEntwurf(), 'ee', 'direkt', content, 3, rechtsform);
+    // erfolgschance 1 → nextRandom() < 1 gilt immer
+    const route = { ...gestartet.eu!.aktiveRoute!, erfolgschance: 1 };
+    return advanceEURoute(
+      { ...gestartet, month: route.startMonat + route.dauer, eu: { ...gestartet.eu!, aktiveRoute: route } },
+      content,
+      3,
+    );
+  }
+
+  it('Verordnung ist im Rat schwerer durchzusetzen als die Richtlinie', () => {
+    const state = createMockState();
+    const rl = bewerteEURoute(state, 'ee', verbaende, 3, 'richtlinie');
+    const vo = bewerteEURoute(state, 'ee', verbaende, 3, 'verordnung');
+    expect(vo.erfolgschance).toBeLessThan(rl.erfolgschance);
+    expect(rl.erfolgschance - vo.erfolgschance).toBeCloseTo(
+      EU_RECHTSFORM_PARAMETER.richtlinie.erfolgschanceMod - EU_RECHTSFORM_PARAMETER.verordnung.erfolgschanceMod,
+    );
+  });
+
+  it('nur die Richtlinie braucht nationale Umsetzung', () => {
+    const state = createMockState();
+    expect(bewerteEURoute(state, 'ee', verbaende, 3, 'richtlinie').umsetzungsMonate).toBeGreaterThan(0);
+    expect(bewerteEURoute(state, 'ee', verbaende, 3, 'verordnung').umsetzungsMonate).toBe(0);
+  });
+
+  it('Erfolgschance bleibt in den Grenzen 0,05–0,85', () => {
+    const hoch = createMockState({ eu: { ...createMockState().eu!, klima: { umwelt_energie: 100 } } });
+    const tief = createMockState({ eu: { ...createMockState().eu!, klima: { umwelt_energie: 0 } } });
+    expect(bewerteEURoute(hoch, 'ee', verbaende, 3, 'richtlinie').erfolgschance).toBeLessThanOrEqual(0.85);
+    expect(bewerteEURoute(tief, 'ee', verbaende, 3, 'verordnung').erfolgschance).toBeGreaterThanOrEqual(0.05);
+  });
+
+  it('startEURoute merkt sich die gewählte Rechtsform, Standard ist die Richtlinie', () => {
+    const vo = startEURoute(blockierterEntwurf(), 'ee', 'direkt', content, 3, 'verordnung');
+    expect(vo.eu?.aktiveRoute?.rechtsform).toBe('verordnung');
+    expect(vo.eu?.aktiveRoute?.erfolgschance).toBeCloseTo(bewerteEURoute(blockierterEntwurf(), 'ee', [], 3, 'verordnung').erfolgschance);
+    const standard = startEURoute(blockierterEntwurf(), 'ee', 'direkt', content, 3);
+    expect(standard.eu?.aktiveRoute?.rechtsform).toBe('richtlinie');
+  });
+
+  it('Richtlinie: Umsetzungsfrist entsteht, Wirkung erst nach der Umsetzung', () => {
+    const s = beschliesse('richtlinie');
+    const umsetzung = EU_RECHTSFORM_PARAMETER.richtlinie.umsetzungsMonate;
+    expect(s.gesetze[0].status).toBe('beschlossen');
+    expect(s.eu?.umsetzungsfristen).toEqual([
+      { gesetzId: 'ee', feldId: 'umwelt_energie', fristMonat: s.month + umsetzung, umgesetzt: false },
+    ]);
+    const wirkung = s.pending.filter(p => p.key === 'zf');
+    expect(wirkung).toHaveLength(1);
+    expect(wirkung[0].month).toBe(s.month + 2 + umsetzung);
+    expect(s.log.some(l => l.msg.includes('EU-Richtlinie beschlossen'))).toBe(true);
+  });
+
+  it('Verordnung: keine Umsetzungsfrist, Wirkung nach dem normalen Lag', () => {
+    const s = beschliesse('verordnung');
+    expect(s.gesetze[0].status).toBe('beschlossen');
+    expect(s.eu?.umsetzungsfristen).toEqual([]);
+    const wirkung = s.pending.filter(p => p.key === 'zf');
+    expect(wirkung).toHaveLength(1);
+    expect(wirkung[0].month).toBe(s.month + 2);
+    expect(s.log.some(l => l.msg.includes('EU-Verordnung beschlossen'))).toBe(true);
+  });
+
+  it('Spielstand ohne Rechtsform (vor #462) wird als Richtlinie aufgelöst', () => {
+    const state = createMockState({
+      eu: {
+        ...createMockState().eu!,
+        aktiveRoute: { gesetzId: 'ee', phase: 2, startMonat: 1, dauer: 8, erfolgschance: 1, verwässert: false },
+      },
+      gesetze: [{ ...createMockState().gesetze[0], status: 'ausweich', route: 'eu', effekte: { zf: 1 } }],
+    });
+    const s = resolveEURoute(state);
+    expect(s.eu?.umsetzungsfristen).toHaveLength(1);
   });
 });

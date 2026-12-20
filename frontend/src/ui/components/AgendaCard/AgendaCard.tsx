@@ -89,6 +89,12 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
       eu: bewerteEURoute(state, law.id, [], complexity).erfolgschance,
     }
     : undefined;
+  const euBewertungen = routeErfolgschancen && featureActive(complexity, 'eu_route')
+    ? {
+      richtlinie: bewerteEURoute(state, law.id, [], complexity, 'richtlinie'),
+      verordnung: bewerteEURoute(state, law.id, [], complexity, 'verordnung'),
+    }
+    : undefined;
   // #281: Solange der Spieler noch nie eine Ausweichroute genommen hat, markiert die Karte die
   // Route, die das Berater-Memo empfiehlt (geführter Einstieg, keine Mechanik).
   const empfohleneRoute = routeErfolgschancen && !state.gesetze.some((g) => g.route != null)
@@ -314,6 +320,7 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
             geschaetztePkKosten={geschaetztePkKosten}
             hasFraming={hasFraming}
             routeErfolgschancen={routeErfolgschancen}
+          euBewertungen={euBewertungen}
             empfohleneRoute={empfohleneRoute}
             actions={actions}
           />

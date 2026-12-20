@@ -3367,6 +3367,15 @@
       "gegengeschaeft": "Verfassungskompromiss zu {{kurz}}: Projekt der Opposition im Paket, Koalition −8"
     }
   },
+  "euRechtsform": {
+    "label": "Rechtsform",
+    "richtlinie": "Richtlinie",
+    "verordnung": "Verordnung",
+    "richtlinieTooltip": "EU-Richtlinie: gibt das Ziel vor, die Mitgliedstaaten setzen es selbst in nationales Recht um. Im Rat leichter durchzusetzen (+5 % Erfolgschance), wirkt aber erst nach der Umsetzungsfrist. Wird die Frist versäumt, droht ein Vertragsverletzungsverfahren.",
+    "verordnungTooltip": "EU-Verordnung: gilt unmittelbar und einheitlich in allen Mitgliedstaaten, ohne nationale Umsetzung und ohne Frist. Weil sie keinen Spielraum lässt, findet sie im Rat schwerer eine Mehrheit (−15 % Erfolgschance).",
+    "umsetzungTooltip": "Monate bis zum Ratsbeschluss + {{monate}} Monate nationale Umsetzung, bis die Richtlinie wirkt",
+    "aktiv": "Rechtsform: {{rechtsform}}"
+  },
   "bundespraesident": {
     "typeLabel": "Bundespräsident",
     "title": "Bundespräsident verweigert Unterschrift unter {{gesetz}}",
