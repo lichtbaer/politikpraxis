@@ -29,15 +29,15 @@
 
 .tipTitle {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
   margin-bottom: 4px;
 }
 
 .tipText {
-  font-size: 12px;
-  color: var(--text2);
+  font-size: 13px;
+  color: var(--text);
   line-height: 1.5;
   margin: 0;
 }
@@ -45,9 +45,10 @@
 .tipDismiss {
   flex-shrink: 0;
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  background: var(--gold2, rgba(255, 193, 7, 0.2));
+  /* vorher var(--gold2) als Fläche: Gold auf Dunkelgold ≈ 2:1, kaum lesbar */
+  background: color-mix(in srgb, var(--gold) 12%, var(--bg2));
   border: 1px solid var(--gold);
   border-radius: 6px;
   color: var(--gold);
@@ -62,21 +63,29 @@
 }
 
 .tipViewHint {
-  display: inline-block;
-  margin-top: 6px;
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  margin-right: 12px;
+  padding: 3px 10px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--gold);
-  opacity: 0.8;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tipViewHint:hover {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
 }
 
 .tipGlossarLink {
-  display: block;
-  margin-top: 6px;
+  display: inline-block;
+  margin-top: 8px;
   padding: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--gold);
   background: none;
@@ -87,7 +96,7 @@
 }
 
 .tipGlossarLink:hover {
-  opacity: 0.8;
+  color: var(--text);
 }
 
 @keyframes slideUp {

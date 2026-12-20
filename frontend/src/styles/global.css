@@ -33,6 +33,19 @@ body {
   min-height: 100vh;
   min-height: 100dvh; /* dvh: Mobile-Adressleiste ändert die Viewport-Höhe */
   overflow-x: hidden;
+  /* Checkboxen, Radios und Range-Regler im Markenton statt Browser-Blau. */
+  accent-color: var(--gold);
+}
+
+/* Formular-Elemente erben die Schrift. Ohne diese Regel fallen alle Buttons ohne
+ * eigenes `font-family` auf die Browser-Vorgabe zurück (Arial 13,3 px) — sichtbar
+ * als Fremdschrift in Filterleisten, Event-Optionen und Dialog-Buttons. Die
+ * Schriftgröße bleibt bewusst unberührt, damit kein Layout springt. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 /* Der App-Root ist eine Flex-Spalte. Banner (Offline/Speicher-Hinweis), Header und
@@ -47,8 +60,16 @@ body {
   min-height: 100dvh;
 }
 
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+/* 8 px statt 4 px: der Daumen war mit der Maus kaum zu greifen. */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border2);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--text3); }
 
 /* Firefox scrollbar */
 * {
@@ -245,9 +266,15 @@ select:focus-visible {
 /* ─── Reduced Motion ─────────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

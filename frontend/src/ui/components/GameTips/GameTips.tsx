@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../../../store/gameStore';
 import { useUIStore } from '../../../store/uiStore';
-import type { GameState } from '../../../core/types';
+import type { GameState, ViewName } from '../../../core/types';
+import { TABS } from '../EbenenTabBar/tabs';
 import type { TFunction } from 'i18next';
 import { empfohleneAusweichroute, routeKostenUndDauer, ROUTE_EFFEKT_ANTEIL } from '../../../core/systems/levels';
 import { Lightbulb } from '../../icons';
@@ -171,6 +172,11 @@ const TIPS: Tip[] = [
 
 const STORAGE_KEY = 'politikpraxis_dismissed_tips';
 
+/** i18n-Key des Tab-Namens zu einem viewHint (Wahlkampf ist kein fester Tab). */
+function viewLabelKey(view: string): string {
+  return TABS.find((tab) => tab.id === view)?.labelKey ?? `game:tabBar.${view}`;
+}
+
 function getDismissedTips(): Set<string> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -194,6 +200,7 @@ export function GameTips() {
   const hintsEnabled = useUIStore((s) => s.playerSettings.hintsEnabled);
   const introTourActive = useUIStore((s) => s.introTourActive);
   const requestOpenGlossar = useUIStore((s) => s.requestOpenGlossar);
+  const setView = useGameStore((s) => s.setView);
   const [dismissed, setDismissed] = useState<Set<string>>(getDismissedTips);
   const activeTip = useMemo(() => {
     // Während der Einführungstour still bleiben: zwei gleichzeitige Overlays
@@ -225,13 +232,21 @@ export function GameTips() {
   const tipText = t(`tips.${activeTip.i18nKey}.text`, activeTip.params?.(state, t) ?? undefined);
 
   return (
-    <div className={styles.tip}>
+    <aside className={styles.tip} aria-labelledby="game-tip-title" aria-live="polite" data-game-tip>
       <div className={styles.tipIcon}><Lightbulb size={18} /></div>
       <div className={styles.tipContent}>
-        <strong className={styles.tipTitle}>{tipTitle}</strong>
+        <strong id="game-tip-title" className={styles.tipTitle}>{tipTitle}</strong>
         <p className={styles.tipText}>{tipText}</p>
+        {/* Früher stand hier die rohe View-ID („→ agenda“). Jetzt der übersetzte
+            Tab-Name als Sprungmarke — der Tipp führt direkt dorthin, wo man handelt. */}
         {activeTip.viewHint && (
-          <span className={styles.tipViewHint}>→ {activeTip.viewHint}</span>
+          <button
+            type="button"
+            className={styles.tipViewHint}
+            onClick={() => setView(activeTip.viewHint as ViewName)}
+          >
+            {t('tips.goToView', { view: t(viewLabelKey(activeTip.viewHint)) })}
+          </button>
         )}
         {activeTip.glossarKey && (
           <button
@@ -246,6 +261,6 @@ export function GameTips() {
       <button type="button" className={styles.tipDismiss} onClick={handleDismiss}>
         {t('tips.understood')}
       </button>
-    </div>
+    </aside>
   );
 }

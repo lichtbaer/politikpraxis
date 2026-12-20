@@ -6,7 +6,7 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   padding: 16px;
 }
 
@@ -16,13 +16,20 @@
   gap: 8px;
 }
 
+/* Trennlinie zwischen den Kennzahl-Blöcken: die Leiste las sich als eine lange,
+ * gleichförmige Liste, in der Überschriften und Werte ineinanderliefen. */
+.section + .section {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
 .sectionTitle {
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text3);
+  letter-spacing: 0.06em;
+  color: var(--text2);
   margin: 0;
 }
 
@@ -45,22 +52,37 @@
 }
 
 .progressBar {
-  height: 8px;
-  background: var(--bg3);
-  border-radius: 4px;
-  overflow: hidden;
+  position: relative;
+  height: 10px;
+  /* bg4 + Rand statt bg3: auf der bg3-Karte war die leere Spur unsichtbar,
+   * der Balken las sich wie ein frei schwebender Strich ohne Maßstab. */
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+}
+
+/* Wahlhürde — schmaler heller Strich über die Balkenhöhe hinaus */
+.thresholdMarker {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px var(--bg3);
 }
 
 .progressFill {
   height: 100%;
   background: var(--gold);
-  border-radius: 4px;
+  border-radius: 4px 0 0 4px;
   transition: width 0.2s ease;
 }
 
 .target {
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text2);
 }
 

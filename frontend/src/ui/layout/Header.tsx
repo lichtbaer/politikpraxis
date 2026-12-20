@@ -17,6 +17,7 @@ import { LoginModal } from '../components/LoginModal/LoginModal';
 import { UserTestFeedbackModal } from '../components/UserTestFeedbackModal/UserTestFeedbackModal';
 import type { SpeedLevel } from '../../core/types';
 import { Megaphone, Bug, Save, Keyboard } from '../icons';
+import { Pause, FastForward, History } from 'lucide-react';
 import styles from './Header.module.css';
 
 export function Header() {
@@ -99,7 +100,7 @@ export function Header() {
   /** Tooltips aus common.json (game.speed.*) — game.speed.* in game.json existiert nicht */
   const pauseTooltip = t('game.speed.pauseTitle');
   const speeds: { level: SpeedLevel; label: string; title: string; shortcut: string }[] = [
-    { level: 0, label: '⏸', title: pauseTooltip, shortcut: '␣' },
+    { level: 0, label: t('game.speed.pause'), title: pauseTooltip, shortcut: '␣' },
     { level: 1, label: t('game.speed.slow'), title: t('game.speed.slowTitle'), shortcut: '1' },
     { level: 2, label: t('game.speed.fast'), title: t('game.speed.fastTitle'), shortcut: '2' },
   ];
@@ -137,18 +138,12 @@ export function Header() {
         <div className={styles.title}>{t('app.title')}</div>
         <span className={styles.betaBadge} title={t('beta.notice')}>{t('beta.inGame')}</span>
       </div>
-      <div className={styles.meta}>
-        {PLAYTEST_CONFIG.playtest_modus && (
-          <button
-            type="button"
-            className={styles.playtestFeedbackBtn}
-            onClick={() => setShowFeedbackModal(true)}
-          >
-            <Bug size={14} aria-hidden /> {t('header.playtestFeedback')}
-          </button>
-        )}
+
+      {/* Spielstatus: Zeit, Zeitsteuerung, Ressource — die drei Dinge, die man während
+          des Spielens ständig im Blick braucht, stehen als Gruppe in der Mitte. */}
+      <div className={styles.status}>
         <div className={styles.monthRow}>
-          <span>{t('header.monthFormat', { month, year })}</span>
+          <span className={styles.monthLabel}>{t('header.monthFormat', { month, year })}</span>
           {letzterMonatsDiff && (
             <button
               type="button"
@@ -156,11 +151,12 @@ export function Header() {
               onClick={() => setOpenMonatszusammenfassung(true)}
               title={tGame('monatszusammenfassung.topBarTitle', { monat: letzterMonatsDiff.monat })}
             >
-              {tGame('monatszusammenfassung.topBarButton')}
+              <History size={14} aria-hidden />
+              <span className={styles.collapsibleLabel}>{tGame('monatszusammenfassung.topBarButton')}</span>
             </button>
           )}
         </div>
-        <div className={styles.speedRow}>
+        <div className={styles.speedRow} role="group" aria-label={t('header.timeControls')}>
           {speed === 0 && (
             <span className={styles.pauseBadge}>{t('header.paused')}</span>
           )}
@@ -172,9 +168,10 @@ export function Header() {
               onClick={() => setSpeed(s.level)}
               title={s.title}
               aria-label={s.level === 0 ? pauseTooltip : undefined}
+              aria-pressed={speed === s.level}
             >
-              {s.label}
-              <kbd className={styles.kbd}>{s.shortcut}</kbd>
+              {s.level === 0 ? <Pause size={14} aria-hidden /> : s.label}
+              <kbd className={styles.kbd} aria-hidden>{s.shortcut}</kbd>
             </button>
           ))}
           <button
@@ -182,54 +179,79 @@ export function Header() {
             className={`${styles.spd} ${fastForwardActive ? styles.on : ''}`}
             onClick={toggleFastForward}
             title={fastForwardActive ? t('game.speed.forwardTitleActive') : t('game.speed.forwardTitle')}
+            aria-label={fastForwardActive ? t('game.speed.forwardTitleActive') : t('game.speed.forwardTitle')}
+            aria-pressed={fastForwardActive}
           >
-            {t('game.speed.forward')}
-            <kbd className={styles.kbd}>F</kbd>
+            <FastForward size={14} aria-hidden />
+            <kbd className={styles.kbd} aria-hidden>F</kbd>
           </button>
         </div>
         <div className={styles.pk} title={pkRegenTooltip}>
-          <Erklaerung begriff="pk" kinder="PK" inline /> <span>{pk}</span>
-          <div className={styles.pkBar}>
+          <Erklaerung begriff="pk" kinder="PK" inline /> <span className={styles.pkValue}>{pk}</span>
+          <div className={styles.pkBar} aria-hidden>
             <div className={styles.pkBarFill} style={{ width: `${Math.min(100, (pk / 150) * 100)}%` }} />
           </div>
           <span className={styles.pkRegen}>{t('game:headerUI.pkRegen', { regen: pkRegen })}</span>
         </div>
+      </div>
+
+      {/* Werkzeuge: Rückmeldung, Konto, Hilfe — bewusst rechts und leiser als der Spielstatus. */}
+      <div className={styles.actions}>
+        {canPressemitteilung && (
+          <button
+            type="button"
+            className={styles.pressemitteilungBtn}
+            onClick={() => setShowPressemitteilungModal(true)}
+            title={t('game:pressemitteilung.button')}
+          >
+            <Megaphone size={14} aria-hidden />
+            <span className={styles.collapsibleLabelLate}>{t('game:pressemitteilung.button')}</span>
+          </button>
+        )}
+        {PLAYTEST_CONFIG.playtest_modus && (
+          <button
+            type="button"
+            className={styles.playtestFeedbackBtn}
+            onClick={() => setShowFeedbackModal(true)}
+            title={t('header.playtestFeedback')}
+          >
+            <Bug size={14} aria-hidden />
+            <span className={styles.collapsibleLabel}>{t('header.playtestFeedback')}</span>
+          </button>
+        )}
         <div className={styles.authSlot}>
           {!isLoggedIn ? (
             <button type="button" className={styles.authBtn} onClick={() => setShowLoginModal(true)}>
               {t('auth.signIn')}
             </button>
           ) : (
-            <div className={styles.userMenu}>
-              <span className={styles.userEmail} title={email ?? ''}>
-                {email && email.length > 28 ? `${email.slice(0, 26)}…` : email}
-              </span>
-              <button type="button" className={styles.authBtnSecondary} onClick={() => void logout()}>
-                {t('auth.signOut')}
-              </button>
-              <button
-                type="button"
-                className={styles.authBtnDanger}
-                onClick={() => {
-                  if (window.confirm(t('auth.deleteConfirm'))) {
-                    void deleteAccount();
-                  }
-                }}
-              >
-                {t('auth.deleteAccount')}
-              </button>
-            </div>
+            // Abmelden und Konto löschen lagen offen in der Kopfzeile — eine destruktive
+            // Aktion neben der Zeitsteuerung. Jetzt hinter einem Konto-Menü.
+            <details className={styles.userMenu}>
+              <summary className={styles.userMenuSummary} title={email ?? ''}>
+                <span className={styles.userEmail}>
+                  {email && email.length > 28 ? `${email.slice(0, 26)}…` : (email ?? t('header.accountMenu'))}
+                </span>
+              </summary>
+              <div className={styles.userMenuPanel}>
+                <button type="button" className={styles.authBtnSecondary} onClick={() => void logout()}>
+                  {t('auth.signOut')}
+                </button>
+                <button
+                  type="button"
+                  className={styles.authBtnDanger}
+                  onClick={() => {
+                    if (window.confirm(t('auth.deleteConfirm'))) {
+                      void deleteAccount();
+                    }
+                  }}
+                >
+                  {t('auth.deleteAccount')}
+                </button>
+              </div>
+            </details>
           )}
         </div>
-        {canPressemitteilung && (
-          <button
-            type="button"
-            className={styles.pressemitteilungBtn}
-            onClick={() => setShowPressemitteilungModal(true)}
-          >
-            <Megaphone size={14} /> {t('game:pressemitteilung.button')}
-          </button>
-        )}
         {isLoggedIn && accessToken && (
           <div className={styles.cloudSave}>
             <select
@@ -247,6 +269,7 @@ export function Header() {
               className={styles.saveCloudBtn}
               onClick={manualSave}
               title={t('game.manualSaveTooltip')}
+              aria-label={t('game.manualSaveTooltip')}
             >
               <Save size={15} aria-hidden />
             </button>
@@ -257,6 +280,7 @@ export function Header() {
           className={styles.glossarBtn}
           onClick={() => setManualGlossarOpen(true)}
           title={t('game:headerUI.glossarTitle')}
+          aria-label={t('game:headerUI.glossarTitle')}
         >
           ?
         </button>

@@ -15,12 +15,13 @@ export function Toast() {
   if (toastQueue.length === 0) return null;
 
   return (
-    <div className={styles.container} aria-live="polite">
-      {toastQueue.map((toast, index) => (
+    // Stapel als Flex-Spalte statt fester bottom-Abstände pro Index: mehrzeilige
+    // Meldungen überlappten sich, und unten mittig deckten sie den Spieltipp zu.
+    <div className={styles.container} role="status" aria-live="polite">
+      {toastQueue.map((toast) => (
         <div
           key={toast.id}
           className={`${styles.root} ${TYPE_CLASS[toast.type] ?? ''} ${toast.major ? styles.major : ''}`}
-          style={{ bottom: `${24 + index * (toast.major ? 60 : 48)}px` }}
         >
           {toast.msg}
         </div>
