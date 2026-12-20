@@ -17,6 +17,7 @@ import { VorbereitungModal } from '../VorbereitungModal/VorbereitungModal';
 import { FramingModal } from '../FramingModal/FramingModal';
 import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
 import type { EURoutenBewertung } from '../../../core/systems/eu';
+import { EU_UMSETZUNGSFRIST_MONATE } from '../../../core/systems/eu';
 import type { EURechtsform, Law, RouteType, ViewName } from '../../../core/types';
 import styles from './AgendaCard.module.css';
 
@@ -271,7 +272,11 @@ export function AgendaCardActions({
                     </td>
                     <td className={pk < cost ? styles.routeCostInsufficient : undefined}>{cost} PK</td>
                     <td>
-                      {euBew && euBew.umsetzungsMonate > 0 ? (
+                      {euBew?.umsetzungManuell ? (
+                        <span title={t('game:euRechtsform.umsetzungManuellTooltip', { monate: EU_UMSETZUNGSFRIST_MONATE })}>
+                          {dur} + {t('game:euRechtsform.umsetzungManuellKurz')}
+                        </span>
+                      ) : euBew && euBew.umsetzungsMonate > 0 ? (
                         <span title={t('game:euRechtsform.umsetzungTooltip', { monate: euBew.umsetzungsMonate })}>
                           {dur} + {euBew.umsetzungsMonate}
                         </span>

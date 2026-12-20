@@ -9,6 +9,11 @@ import {
   checkEUEreignisse,
   getRatsvorsitzModifikator,
   initEUKlima,
+  umsetzenRichtlinie,
+  offeneUmsetzungen,
+  EU_UMSETZUNGSFRIST_MONATE,
+  EU_UMSETZUNG_PK,
+  EU_VERFAHRENSSTUFEN,
 } from './eu';
 import { seedRng, nextRandom } from '../rng';
 import { ROUTE_EFFEKT_ANTEIL, EU_ROUTE_EFFEKT_VERWAESSERT } from './levels';
@@ -167,13 +172,20 @@ describe('resolveEURoute: Effektanteil (Ebenenwechsel)', () => {
   }
   const zfDelta = (s: GameState) => s.pending.filter(p => p.key === 'zf').reduce((a, p) => a + p.delta, 0);
 
+  // Stufe 2: automatische Umsetzung, Wirkung wird beim Beschluss eingeplant
   it('volle Wirkung bei unverwässerter Richtlinie', () => {
-    expect(zfDelta(resolveEURoute(euState(false)))).toBeCloseTo(2 * ROUTE_EFFEKT_ANTEIL.eu);
+    expect(zfDelta(resolveEURoute(euState(false), undefined, 2))).toBeCloseTo(2 * ROUTE_EFFEKT_ANTEIL.eu);
     expect(ROUTE_EFFEKT_ANTEIL.eu).toBe(1);
   });
 
   it('fast volle Wirkung bei Kompromiss (verwässert)', () => {
-    expect(zfDelta(resolveEURoute(euState(true)))).toBeCloseTo(2 * EU_ROUTE_EFFEKT_VERWAESSERT);
+    expect(zfDelta(resolveEURoute(euState(true), undefined, 2))).toBeCloseTo(2 * EU_ROUTE_EFFEKT_VERWAESSERT);
+  });
+
+  it('ab Stufe 3 bleibt der Effektanteil bis zur Umsetzung erhalten (#539)', () => {
+    const beschlossen = resolveEURoute(euState(true), undefined, 3);
+    expect(zfDelta(beschlossen)).toBe(0);
+    expect(zfDelta(umsetzenRichtlinie(beschlossen, 'ee'))).toBeCloseTo(2 * EU_ROUTE_EFFEKT_VERWAESSERT);
   });
 
   it('EU wirkt stärker als Länder-Pilot und Städtebündnis', () => {
@@ -376,14 +388,14 @@ describe('EU-Rechtsform: Richtlinie vs. Verordnung (#462)', () => {
   }
 
   /** Startet die Route mit der Rechtsform und lässt den Rat sicher zustimmen */
-  function beschliesse(rechtsform: EURechtsform): GameState {
-    const gestartet = startEURoute(blockierterEntwurf(), 'ee', 'direkt', content, 3, rechtsform);
+  function beschliesse(rechtsform: EURechtsform, complexity = 3): GameState {
+    const gestartet = startEURoute(blockierterEntwurf(), 'ee', 'direkt', content, complexity, rechtsform);
     // erfolgschance 1 → nextRandom() < 1 gilt immer
     const route = { ...gestartet.eu!.aktiveRoute!, erfolgschance: 1 };
     return advanceEURoute(
       { ...gestartet, month: route.startMonat + route.dauer, eu: { ...gestartet.eu!, aktiveRoute: route } },
       content,
-      3,
+      complexity,
     );
   }
 
@@ -418,8 +430,21 @@ describe('EU-Rechtsform: Richtlinie vs. Verordnung (#462)', () => {
     expect(standard.eu?.aktiveRoute?.rechtsform).toBe('richtlinie');
   });
 
-  it('Richtlinie: Umsetzungsfrist entsteht, Wirkung erst nach der Umsetzung', () => {
+  it('Richtlinie ab Stufe 3: Frist entsteht, Wirkung erst nach Umsetzung durch den Spieler (#539)', () => {
     const s = beschliesse('richtlinie');
+    expect(s.gesetze[0].status).toBe('beschlossen');
+    expect(s.eu?.umsetzungsfristen).toEqual([
+      {
+        gesetzId: 'ee', feldId: 'umwelt_energie', fristMonat: s.month + EU_UMSETZUNGSFRIST_MONATE,
+        umgesetzt: false, manuell: true, effektAnteil: ROUTE_EFFEKT_ANTEIL.eu, verfahrensStufe: 0,
+      },
+    ]);
+    expect(s.pending.filter(p => p.key === 'zf')).toHaveLength(0);
+    expect(s.log.some(l => l.msg.includes('nationale Umsetzung nötig'))).toBe(true);
+  });
+
+  it('Richtlinie auf Stufe 2: automatische Umsetzung, Wirkung nach Lag + Umsetzung', () => {
+    const s = beschliesse('richtlinie', 2);
     const umsetzung = EU_RECHTSFORM_PARAMETER.richtlinie.umsetzungsMonate;
     expect(s.gesetze[0].status).toBe('beschlossen');
     expect(s.eu?.umsetzungsfristen).toEqual([
@@ -451,5 +476,102 @@ describe('EU-Rechtsform: Richtlinie vs. Verordnung (#462)', () => {
     });
     const s = resolveEURoute(state);
     expect(s.eu?.umsetzungsfristen).toHaveLength(1);
+  });
+});
+
+describe('Umsetzung und Vertragsverletzungsverfahren (#539)', () => {
+  /** Richtlinie beschlossen in Monat 10, Frist in Monat 22, noch nicht umgesetzt */
+  function offen(overrides: Partial<GameState> = {}): GameState {
+    const basis = createMockState();
+    return createMockState({
+      month: 10,
+      medienKlima: 50,
+      haushalt: { laufendeAusgaben: 0, saldo: 10 } as GameState['haushalt'],
+      gesetze: [{ ...basis.gesetze[0], status: 'beschlossen', route: 'eu', effekte: { zf: 2 }, lag: 2 }],
+      eu: {
+        ...basis.eu!,
+        klima: { umwelt_energie: 60 },
+        umsetzungsfristen: [{
+          gesetzId: 'ee', feldId: 'umwelt_energie', fristMonat: 22, umgesetzt: false,
+          manuell: true, effektAnteil: 1, verfahrensStufe: 0,
+        }],
+      },
+      ...overrides,
+    });
+  }
+  const leererContent = { euEvents: [] } as unknown as ContentBundle;
+  /** Monatlicher EU-Check ohne Zufallsereignisse (Stufe 3) */
+  function monat(s: GameState, month: number): GameState {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const r = checkEUEreignisse({ ...s, month, firedEvents: ['europawahl'] }, leererContent, 3);
+    vi.restoreAllMocks();
+    return r;
+  }
+
+  it('Umsetzung kostet PK und plant die Wirkung mit dem normalen Lag ein', () => {
+    const s = umsetzenRichtlinie(offen(), 'ee');
+    expect(s.pk).toBe(100 - EU_UMSETZUNG_PK);
+    const wirkung = s.pending.filter(p => p.key === 'zf');
+    expect(wirkung).toEqual([expect.objectContaining({ month: 12, delta: 2, gesetzId: 'ee' })]);
+    expect(s.eu?.umsetzungsfristen[0]).toMatchObject({ umgesetzt: true, umgesetztMonat: 10 });
+    expect(offeneUmsetzungen(s)).toHaveLength(0);
+  });
+
+  it('ohne genug PK passiert nichts', () => {
+    const state = offen({ pk: EU_UMSETZUNG_PK - 1 });
+    expect(umsetzenRichtlinie(state, 'ee')).toBe(state);
+  });
+
+  it('bis zum Fristende kein Verfahren, die Frist wird nicht automatisch erledigt', () => {
+    const s = monat(offen(), 22);
+    expect(s.eu?.umsetzungsfristen[0]).toMatchObject({ umgesetzt: false, verfahrensStufe: 0 });
+    expect(s.eu?.klima.umwelt_energie).toBe(60);
+  });
+
+  it('verpasste Frist eskaliert: Mahnschreiben, Stellungnahme, EuGH mit Zwangsgeld', () => {
+    const [m, st, eugh] = EU_VERFAHRENSSTUFEN;
+    let s = monat(offen(), 22 + m.abMonatenNachFrist);
+    expect(s.eu?.umsetzungsfristen[0].verfahrensStufe).toBe(1);
+    expect(s.eu?.klima.umwelt_energie).toBe(60 + m.euKlima);
+    expect(s.log.some(l => l.msg.includes('Mahnschreiben'))).toBe(true);
+
+    s = monat(s, 22 + st.abMonatenNachFrist);
+    expect(s.eu?.umsetzungsfristen[0].verfahrensStufe).toBe(2);
+    expect(s.medienKlima).toBe(50 + st.medienKlima);
+
+    s = monat(s, 22 + eugh.abMonatenNachFrist);
+    expect(s.eu?.umsetzungsfristen[0].verfahrensStufe).toBe(3);
+    expect(s.haushalt?.laufendeAusgaben).toBe(eugh.zwangsgeldMrd);
+    expect(s.eu?.klima.umwelt_energie).toBe(60 + m.euKlima + st.euKlima + eugh.euKlima);
+
+    // Keine doppelte Strafe in Folgemonaten
+    const danach = monat(s, 22 + eugh.abMonatenNachFrist + 1);
+    expect(danach.haushalt?.laufendeAusgaben).toBe(eugh.zwangsgeldMrd);
+    expect(danach.eu?.klima.umwelt_energie).toBe(s.eu?.klima.umwelt_energie);
+  });
+
+  it('übersprungene Monate holen alle fälligen Stufen nach', () => {
+    const s = monat(offen(), 22 + EU_VERFAHRENSSTUFEN[2].abMonatenNachFrist);
+    expect(s.eu?.umsetzungsfristen[0].verfahrensStufe).toBe(3);
+  });
+
+  it('Umsetzung während des Verfahrens beendet es und streicht das Zwangsgeld', () => {
+    const imVerfahren = monat(offen(), 22 + EU_VERFAHRENSSTUFEN[2].abMonatenNachFrist);
+    const s = umsetzenRichtlinie({ ...imVerfahren, pk: 100 }, 'ee');
+    expect(s.haushalt?.laufendeAusgaben).toBe(0);
+    expect(s.log.some(l => l.msg.includes('verspätet umgesetzt'))).toBe(true);
+    const spaeter = monat(s, 40);
+    expect(spaeter.eu?.umsetzungsfristen[0].verfahrensStufe).toBe(3);
+    expect(spaeter.haushalt?.laufendeAusgaben).toBe(0);
+  });
+
+  it('Altstände ohne manuell-Flag werden weiter automatisch umgesetzt', () => {
+    const basis = offen();
+    const alt = { ...basis, eu: { ...basis.eu!, umsetzungsfristen: [
+      { gesetzId: 'ee', feldId: 'umwelt_energie', fristMonat: 22, umgesetzt: false },
+    ] } };
+    const s = monat(alt, 30);
+    expect(s.eu?.umsetzungsfristen[0].umgesetzt).toBe(true);
+    expect(s.log.some(l => l.msg.includes('Vertragsverletzung'))).toBe(false);
   });
 });

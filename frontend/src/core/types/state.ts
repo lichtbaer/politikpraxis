@@ -39,6 +39,21 @@ export interface EUState {
     feldId: string;
     fristMonat: number;
     umgesetzt: boolean;
+    /**
+     * #539: Umsetzung ist Spieleraktion (ab Stufe 3, `eu_reaktiv`). Die Wirkung ist dann
+     * noch nicht eingeplant, sondern wird erst mit `umsetzenRichtlinie` geplant.
+     * Fehlt in Altständen und auf Stufe 2 (dort automatische Umsetzung).
+     */
+    manuell?: boolean;
+    /** #539: Anteil der Gesetzeswirkung (Ebenenwechsel, ggf. verwässert), geplant bei Umsetzung */
+    effektAnteil?: number;
+    /** #539: Monat der Umsetzung */
+    umgesetztMonat?: number;
+    /**
+     * #539: Stufe des Vertragsverletzungsverfahrens: 0 = keins, 1 = Mahnschreiben,
+     * 2 = begründete Stellungnahme, 3 = EuGH-Urteil mit Zwangsgeld bis zur Umsetzung.
+     */
+    verfahrensStufe?: 0 | 1 | 2 | 3;
   }[];
   foerdermittelBeantragt: string[];
   aktiveRoute: {

@@ -109,7 +109,10 @@ Bei Blockade öffnen sich drei Ausweichrouten:
 
 **EU-Lobbyismus** (28 PK, 8 Monate)
 - Rechtsakt in Brüssel anstoßen, Rechtsform beim Start wählbar (#462):
-  - **Richtlinie:** im Rat leichter durchsetzbar (+5 % Erfolgschance), wirkt aber erst nach 4 Monaten nationaler Umsetzung; nur sie erzeugt eine Umsetzungsfrist (Vertragsverletzungsverfahren bei Versäumnis)
+  - **Richtlinie:** im Rat leichter durchsetzbar (+5 % Erfolgschance), wirkt aber erst nach nationaler Umsetzung; nur sie erzeugt eine Umsetzungsfrist
+    - Stufe 2: Umsetzung automatisch, Wirkung nach Lag + 4 Monaten
+    - ab Stufe 3 (#539): Umsetzung ist Spieleraktion auf der EU-Ebene („Nationale Umsetzung“, 12 PK); die Wirkung tritt erst danach mit dem normalen Lag ein. Frist 12 Monate (`EU_UMSETZUNGSFRIST_MONATE`)
+    - Verpasste Frist → **Vertragsverletzungsverfahren** in Stufen (`EU_VERFAHRENSSTUFEN`): 1 Monat danach Mahnschreiben (EU-Klima des Felds −5), nach 4 Monaten begründete Stellungnahme (EU-Klima −5, Medienklima −3), nach 10 Monaten EuGH-Urteil (EU-Klima −10, Medienklima −5, Zwangsgeld 0,5 Mrd. €/Jahr als laufende Ausgabe). Die Umsetzung beendet das Verfahren und streicht das Zwangsgeld
   - **Verordnung:** gilt unmittelbar, keine Umsetzung und keine Frist, aber schwerer durchsetzbar (−15 % Erfolgschance)
   - Parameter in `EU_RECHTSFORM_PARAMETER` (`frontend/src/core/systems/eu.ts`); Standard ohne Wahl (Sim, alte Spielstände) ist die Richtlinie
 - Risiko: EU macht daraus etwas anderes

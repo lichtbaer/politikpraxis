@@ -25,6 +25,7 @@ import {
   startEURoute,
   euLobbyingRunde,
   euKompromissAnbieten,
+  umsetzenRichtlinie,
   setRatsvorsitzPrioritaeten,
 } from '../core/systems/eu';
 import { resolveEvent } from '../core/systems/events/events';
@@ -152,6 +153,8 @@ interface GameStore {
   doStartEURoute: (lawId: string, option: 'direkt' | 'verband' | 'bilateral') => void;
   doEULobbyingRunde: (gesetzId: string) => void;
   doEUKompromissAnbieten: (gesetzId: string) => void;
+  /** #539: EU-Richtlinie national umsetzen (PK) */
+  doRichtlinieUmsetzen: (gesetzId: string) => void;
   doSetRatsvorsitzPrioritaeten: (feldIds: string[]) => void;
   doResolveEvent: (event: GameEvent, choice: EventChoice) => void;
   doMedienkampagne: (milieu: MilieuKey) => void;
@@ -525,6 +528,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
   doEUKompromissAnbieten: (gesetzId) =>
     set((prev) => ({
       state: euKompromissAnbieten(prev.state, gesetzId, prev.complexity),
+    })),
+  doRichtlinieUmsetzen: (gesetzId) =>
+    set((prev) => ({
+      state: umsetzenRichtlinie(prev.state, gesetzId),
     })),
   doSetRatsvorsitzPrioritaeten: (feldIds) =>
     set((prev) => ({

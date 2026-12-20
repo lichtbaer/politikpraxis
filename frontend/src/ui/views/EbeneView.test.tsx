@@ -124,4 +124,29 @@ describe('EbeneView — EU (Stufe 4)', () => {
     render(<EbeneView type="eu" />);
     expect(screen.getByText('game:eu.aktiveRoute')).toBeInTheDocument();
   });
+
+  it('zeigt offene Richtlinien mit Verfahrensstand und setzt per Klick um (#539)', () => {
+    const store = setupStore({
+      complexity: 4,
+      state: {
+        month: 30,
+        gesetze: [makeLaw({ id: 'law_rl', kurz: 'RL-Gesetz', titel: 'RL-Gesetz', status: 'beschlossen', route: 'eu' })],
+        eu: {
+          klima: {},
+          aktiveRoute: null,
+          umsetzungsfristen: [{
+            gesetzId: 'law_rl', feldId: 'umwelt_energie', fristMonat: 25, umgesetzt: false,
+            manuell: true, effektAnteil: 1, verfahrensStufe: 2,
+          }],
+        },
+      },
+    });
+    const umsetzen = vi.fn();
+    (store as Record<string, unknown>).doRichtlinieUmsetzen = umsetzen;
+    render(<EbeneView type="eu" />);
+    expect(screen.getByText('game:eu.umsetzung.titel')).toBeInTheDocument();
+    expect(screen.getByText('game:eu.umsetzung.stufe2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /game:eu.umsetzung.button/ }));
+    expect(umsetzen).toHaveBeenCalledWith('law_rl');
+  });
 });
