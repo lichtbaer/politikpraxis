@@ -25,6 +25,12 @@ const EBENE_COLORS: Record<string, string> = {
   wahlkampf: 'var(--gold)',
 };
 
+/** Tastenkürzel aus Shell.tsx (ALT_VIEW_MAP) — als Tooltip, damit sie auffindbar sind. */
+const ALT_KEY: Record<string, string> = {
+  agenda: '1', bundestag: '2', kabinett: '3', haushalt: '4', medien: '5',
+  verbaende: '6', bundesrat: '7', laender: '8', kommunen: '9', eu: '0',
+};
+
 function LockIcon() {
   return (
     <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden>
@@ -56,6 +62,8 @@ export function EbenenTabBar() {
               type="button"
               className={`${styles.tab} ${isActive ? styles.active : ''}`}
               onClick={() => setView(tab.id)}
+              aria-current={isActive ? 'page' : undefined}
+              title={ALT_KEY[tab.id] ? `${t(tab.labelKey)} (Alt+${ALT_KEY[tab.id]})` : undefined}
               style={isActive ? { '--tab-color': color } as React.CSSProperties : undefined}
             >
               <span className={styles.icon} style={{ color }}>
@@ -89,6 +97,8 @@ export function EbenenTabBar() {
             type="button"
             className={`${styles.tab} ${view === 'wahlkampf' ? styles.active : ''}`}
             onClick={() => setView('wahlkampf')}
+            aria-current={view === 'wahlkampf' ? 'page' : undefined}
+            title={`${t('game:tabBar.wahlkampf')} (Alt+W)`}
             style={view === 'wahlkampf' ? { '--tab-color': 'var(--gold)' } as React.CSSProperties : undefined}
           >
             <span className={styles.icon} style={{ color: 'var(--gold)' }}>

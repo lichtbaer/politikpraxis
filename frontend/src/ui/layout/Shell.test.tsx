@@ -115,6 +115,24 @@ describe('Shell — Zeitsteuerung', () => {
     fireEvent.keyDown(window, { key: ' ', code: 'Space' });
     expect(mockTogglePause).toHaveBeenCalled();
   });
+
+  it('Space auf einem fokussierten Button pausiert nicht (Button wird ausgelöst)', () => {
+    render(<Shell />);
+    const btn = document.createElement('button');
+    document.body.appendChild(btn);
+    fireEvent.keyDown(btn, { key: ' ', code: 'Space' });
+    expect(mockTogglePause).not.toHaveBeenCalled();
+    btn.remove();
+  });
+
+  it('Space auf einem Select pausiert nicht', () => {
+    render(<Shell />);
+    const sel = document.createElement('select');
+    document.body.appendChild(sel);
+    fireEvent.keyDown(sel, { key: ' ', code: 'Space' });
+    expect(mockTogglePause).not.toHaveBeenCalled();
+    sel.remove();
+  });
 });
 
 describe('Shell — Shortcut-Hilfe', () => {

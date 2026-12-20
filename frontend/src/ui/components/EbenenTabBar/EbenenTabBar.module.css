@@ -47,6 +47,14 @@
   background: color-mix(in srgb, var(--tab-color, var(--gold)) 22%, transparent);
   color: var(--tab-color, var(--gold));
   font-weight: 600;
+  /* Zusätzlich zur Farbe eine Unterstreichung: aktiver Tab auch ohne Farbsehen erkennbar */
+  box-shadow: inset 0 -2px 0 var(--tab-color, var(--gold));
+}
+
+/* Fokusring nach innen: die Leiste scrollt horizontal (overflow-x) und schnitt den
+ * äußeren Ring sonst oben und unten ab. */
+.tab:focus-visible {
+  outline-offset: -2px;
 }
 
 .tab:disabled {

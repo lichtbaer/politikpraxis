@@ -2799,6 +2799,7 @@
       "text": "“Keep this up and I'm resigning.” Your chief of staff warns: ultimatums appear when a minister stays unhappy for too long. Respond, or you'll lose the minister — and the rest of the cabinet's trust."
     },
     "openGlossar": "→ Look up in glossary",
+    "goToView": "→ Go to “{{view}}”",
     "settingHintsEnabled": "Show in-game hints",
     "haushaltErklaerung": {
       "title": "The budget",
@@ -3085,7 +3086,9 @@
     "showHelp": "Show this help",
     "close": "Close",
     "showAgenda": "Show agenda",
-    "showKabinett": "Show cabinet"
+    "showKabinett": "Show cabinet",
+    "toggleKennzahlen": "Show/hide key figures panel",
+    "toggleProtokoll": "Show/hide event log"
   },
   "fastForward": {
     "stopped": {

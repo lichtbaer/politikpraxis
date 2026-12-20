@@ -2797,6 +2797,7 @@
       "text": "„Wenn das so weitergeht, trete ich zurück.“ Ihr Büroleiter warnt: Ultimaten entstehen, wenn ein Minister lange unzufrieden bleibt. Reagieren Sie darauf, sonst verlieren Sie den Minister — und das Vertrauen des restlichen Kabinetts."
     },
     "openGlossar": "→ Im Glossar nachschlagen",
+    "goToView": "→ Zu „{{view}}“",
     "settingHintsEnabled": "Spielhinweise anzeigen",
     "haushaltErklaerung": {
       "title": "Der Haushalt",
@@ -3083,7 +3084,9 @@
     "showHelp": "Diese Hilfe anzeigen",
     "close": "Schließen",
     "showAgenda": "Agenda anzeigen",
-    "showKabinett": "Kabinett anzeigen"
+    "showKabinett": "Kabinett anzeigen",
+    "toggleKennzahlen": "Kennzahlen-Leiste ein-/ausblenden",
+    "toggleProtokoll": "Ereignisprotokoll ein-/ausblenden"
   },
   "fastForward": {
     "stopped": {

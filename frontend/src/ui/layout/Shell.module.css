@@ -47,8 +47,9 @@
   display: none;
   position: fixed;
   z-index: 300;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  box-shadow: var(--shadow-md);
   border-radius: 50%;
   background: var(--bg3);
   border: 1px solid var(--border);
@@ -60,9 +61,11 @@
   transition: border-color 0.2s, background 0.2s;
 }
 
-.drawerToggle:hover {
+.drawerToggle:hover,
+.drawerToggle[aria-expanded='true'] {
   border-color: var(--gold);
   background: var(--bg2);
+  color: var(--gold);
 }
 
 .toggleLeft {
@@ -79,50 +82,25 @@
   display: none;
 }
 
-/* --- Tablet: Panels als Drawer --- */
-@media (max-width: 1024px) {
+/* --- Schmalere Desktops: Seitenleisten etwas schmaler, Brett behält Platz --- */
+@media (max-width: 1280px) {
   .shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: 240px minmax(0, 1fr) 264px;
   }
+}
 
-  .drawerToggle {
-    display: flex;
-  }
-
-  .left,
-  .right {
-    position: fixed;
-    /* Oberkante = Unterkante der Kopfzone. Wird von Shell.tsx gemessen (--chrome-h),
-     * damit zusätzliche Banner den Drawer nicht unter den Header schieben. */
-    top: var(--chrome-h, 88px);
-    bottom: 0;
-    z-index: 250;
-    overflow-y: auto;
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    transition: transform 0.25s ease;
-  }
-
+/* --- Drawer-Grundform (gilt, sobald eine Seitenleiste zum Drawer wird) ---
+ * Geschlossene Drawer sind `visibility: hidden`: nur aus dem Bild geschoben blieben
+ * sie per Tab erreichbar, und der Fokus verschwand unsichtbar im Off-Screen-Panel. */
+@media (max-width: 1100px) {
+  .right,
   .left {
-    left: 0;
-    width: 280px;
-    transform: translateX(-100%);
-    border-right: 1px solid var(--border);
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
   }
 
-  .left.open {
-    transform: translateX(0);
-  }
-
-  .right {
-    right: 0;
-    width: 300px;
-    transform: translateX(100%);
-    border-left: 1px solid var(--border);
-  }
-
+  .left.open,
   .right.open {
-    transform: translateX(0);
+    transition: transform 0.25s ease, visibility 0s linear 0s;
   }
 
   .drawerOverlay {
@@ -131,6 +109,75 @@
     inset: 0;
     background: rgba(0, 0, 0, 0.4);
     z-index: 240;
+  }
+}
+
+/* --- 901–1100 px: Kennzahlen links bleiben sichtbar (Wahlprognose, Koalition,
+ * Agenda, Milieus sind Entscheidungsgrundlage), nur das Ereignisprotokoll wird
+ * zum Drawer. Vorher verschwanden bei 1024 px beide Leisten. --- */
+@media (max-width: 1100px) {
+  .shell {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .toggleRight {
+    display: flex;
+  }
+
+  /* Absolut im Brett statt fixed mit gemessener Kopfhöhe: das Brett beginnt genau
+   * unter der Kopfzone. `--chrome-h` misst nur Header + Tableiste, nicht die Banner
+   * darüber — mit sichtbarem Speicher-Hinweis lag der Drawer über der Tableiste. */
+  .right {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    z-index: 250;
+    width: 320px;
+    max-width: 90vw;
+    overflow-y: auto;
+    background: var(--bg2);
+    border-left: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(100%);
+    visibility: hidden;
+  }
+
+  .right.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+}
+
+/* --- Tablet: beide Panels als Drawer --- */
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .toggleLeft {
+    display: flex;
+  }
+
+  .left {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 250;
+    width: 280px;
+    max-width: 90vw;
+    overflow-y: auto;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(-100%);
+    visibility: hidden;
+  }
+
+  .left.open {
+    transform: translateX(0);
+    visibility: visible;
   }
 }
 
@@ -151,14 +198,14 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 24px;
-  max-width: 400px;
+  max-width: 440px;
   width: 90vw;
   animation: scaleIn 0.2s ease-out;
 }
 
 .shortcutTitle {
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 20px;
   color: var(--gold);
   margin: 0 0 16px;
 }
@@ -171,8 +218,9 @@
 }
 
 .shortcutGrid kbd {
+  justify-self: start;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   padding: 3px 8px;
   background: var(--bg3);
   border: 1px solid var(--border);
@@ -183,8 +231,8 @@
 
 .shortcutGrid span {
   font-family: var(--sans);
-  font-size: 12px;
-  color: var(--text2);
+  font-size: 14px;
+  color: var(--text);
 }
 
 .shortcutClose {
@@ -194,7 +242,7 @@
   color: var(--bg);
   border: none;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -206,5 +254,13 @@
     grid-template-rows: none;
     /* Gestapelte Panels dürfen über den Viewport hinauswachsen — die Seite scrollt. */
     flex: 1 0 auto;
+  }
+
+  /* Hier scrollt die Seite: Drawer am Viewport fixieren, unter der klebenden Kopfzone
+   * (Oberkante wird von Shell.tsx gemessen, --chrome-h). */
+  .left,
+  .right {
+    position: fixed;
+    top: var(--chrome-h, 88px);
   }
 }
