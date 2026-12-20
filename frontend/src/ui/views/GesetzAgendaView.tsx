@@ -157,7 +157,8 @@ export function GesetzAgendaView() {
   }, [visibleGesetze, koalitionsvertragProfil, schluesselthemen]);
 
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
-  const [pendingCollapsed, setPendingCollapsed] = useState(false);
+  // Standardmäßig eingeklappt: die Kopfzeile nennt Anzahl und nächsten Termin, die Gesetze stehen direkt darunter
+  const [pendingCollapsed, setPendingCollapsed] = useState(true);
   const [statusFilter, setStatusFilter] = useState<StatusFilterKey>('alle');
   const [searchText, setSearchText] = useState('');
   const [sortMode, setSortMode] = useState<SortMode>('standard');
@@ -331,8 +332,17 @@ export function GesetzAgendaView() {
             </span>
             <span className={styles.politikfeldCount}>
               ({state.pending.length})
+              {pendingMonths.length > 0 && (
+                <>
+                  {' · '}
+                  {t('game:gesetzAgenda.pendingNaechste', {
+                    count: Math.max(0, pendingMonths[0] - state.month),
+                    defaultValue: `nächste in ${Math.max(0, pendingMonths[0] - state.month)} Mo.`,
+                  })}
+                </>
+              )}
             </span>
-            <span className={styles.toggle}>{pendingCollapsed ? '\u25B6' : '\u25BC'}</span>
+            <span className={styles.toggle} aria-hidden>{pendingCollapsed ? '\u25B6' : '\u25BC'}</span>
           </header>
           {!pendingCollapsed && (
             <div className={styles.pendingList}>
@@ -354,7 +364,7 @@ export function GesetzAgendaView() {
                           className={positive ? styles.deltaPositive : styles.deltaNegative}
                         >
                           {KPI_TO_BEGRIFF[eff.key] ? (
-                            <Erklaerung begriff={KPI_TO_BEGRIFF[eff.key]} kinder={KPI_ABBREV[eff.key] ?? eff.key.toUpperCase()} inline={false} />
+                            <Erklaerung begriff={KPI_TO_BEGRIFF[eff.key]} />
                           ) : (
                             KPI_ABBREV[eff.key] ?? eff.key.toUpperCase()
                           )}{' '}

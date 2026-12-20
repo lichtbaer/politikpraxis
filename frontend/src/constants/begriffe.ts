@@ -38,6 +38,13 @@ export const BEGRIFF_KEYS = new Set([
   'konflikt_partner',
   // Gesetze & Governance
   'gesetz_lag',
+  'gesetzgebungsverfahren',
+  'einspruchsgesetz',
+  'zustimmungsgesetz',
+  'verfassungsaenderung',
+  'vermittlungsausschuss',
+  'ja_quote',
+  'gegenfinanzierung',
   'investiv',
   'kongruenz',
   'multilevel_governance',

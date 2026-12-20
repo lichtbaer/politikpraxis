@@ -2119,7 +2119,10 @@
     "druckLabel": "Druck",
     "druckTooltip": "Politikfeld-Druck: {{wert}}/100. Steigt, wenn ein Feld lange unbearbeitet bleibt — Verbände und Milieus werden ungeduldig.",
     "pendingIn_one": "in {{count}} Monat",
-    "pendingIn_other": "in {{count}} Monaten"
+    "pendingIn_other": "in {{count}} Monaten",
+    "pendingTitle": "Ausstehende Wirkungen beschlossener Gesetze",
+    "pendingNaechste_one": "nächste in {{count}} Monat",
+    "pendingNaechste_other": "nächste in {{count}} Monaten"
   },
   "gegenfinanzierung": {
     "title": "Gegenfinanzierung erforderlich",
@@ -2539,6 +2542,30 @@
       "einspruchsgesetz": {
         "term": "Einspruchs- vs. Zustimmungsgesetz",
         "explanation": "Art. 77/78 GG: Die meisten Bundesgesetze sind Einspruchsgesetze — sie kommen zustande, wenn der Bundesrat keinen Einspruch mit Mehrheit (35/69) einlegt; einen Einspruch kann der Bundestag mit absoluter Mehrheit zurückweisen (bei 2/3-Einspruch mit 2/3). Zustimmungsgesetze (z. B. Länderverwaltung, Steuern mit Länderanteil, Grundgesetzänderungen) brauchen die aktive Zustimmung; bei Ablehnung bleibt der Vermittlungsausschuss mit erneuter Abstimmung — erst danach ist das Gesetz endgültig gescheitert."
+      },
+      "gesetzgebungsverfahren": {
+        "term": "Gesetzgebungsverfahren",
+        "explanation": "Regierungsentwurf → Bundestag (Ausschussberatung, Abstimmung) → Bundesrat (ab Stufe 2) → Ausfertigung durch den Bundespräsidenten → Inkrafttreten. Die Wirkung auf die Kennzahlen setzt erst einige Monate nach dem Beschluss ein."
+      },
+      "vermittlungsausschuss": {
+        "term": "Vermittlungsausschuss",
+        "explanation": "Gemeinsames Gremium aus Bundestag und Bundesrat, das bei Streit einen Kompromiss sucht (Art. 77 Abs. 2 GG). Im Spiel kann die Bundesregierung ihn bei einem abgelehnten Zustimmungsgesetz einmal anrufen; danach stimmt der Bundesrat erneut ab."
+      },
+      "gegenfinanzierung": {
+        "term": "Gegenfinanzierung",
+        "explanation": "Gesetze mit laufenden Kosten brauchen eine Finanzierung: Kürzung in einem Ressort, neue Schulden im Rahmen der Schuldenbremse, Kopplung an ein Steuergesetz oder ein Haushaltsüberschuss. Jede Variante hat eigene Folgen."
+      },
+      "framing": {
+        "term": "Framing",
+        "explanation": "Wie ein Gesetz der Öffentlichkeit präsentiert wird. Das gleiche Gesetz kann als \"Klimaschutz\" oder als \"Wirtschaftsbelastung\" geframt werden — mit unterschiedlichen Effekten auf Milieus und Medienklima."
+      },
+      "lobbying": {
+        "term": "Lobbying",
+        "explanation": "Gezieltes Einwirken auf politische Entscheidungsträger. Im Spiel: du kannst Verbände und Bundesratsfraktionen mit PK beeinflussen um Mehrheiten zu sichern."
+      },
+      "verfassungsaenderung": {
+        "term": "Grundgesetzänderung (2/3)",
+        "explanation": "Art. 79 Abs. 2 GG: Änderungen des Grundgesetzes brauchen zwei Drittel der Mitglieder des Bundestages und zwei Drittel der Stimmen des Bundesrates (46 von 69). Ohne Teile der Opposition kaum erreichbar."
       }
     }
   },
@@ -3316,6 +3343,34 @@
     "wahlprognose": {
       "label": "Wahlprognose",
       "text": "Aktuelle Umfragewerte — wie viele Prozent würden deine Partei wählen. Das Wahlergebnis bringt über der Wahlhürde bis zu +15, darunter bis zu −15 Punkte; Amtsabnutzung drückt die Prognose mit der Zeit. Primäres Siegkriterium ist der Dreipfeiler-Score ≥ 40 Punkte — die Wahlhürde allein entscheidet nicht."
+    },
+    "einspruchsgesetz": {
+      "label": "Einspruchsgesetz",
+      "text": "Art. 77 Abs. 3–4 GG: Das Gesetz kommt zustande, wenn der Bundesrat keinen Einspruch einlegt — der Einspruch braucht selbst eine Mehrheit (35 von 69 Stimmen), Enthaltungen lassen das Gesetz passieren. Vor dem Einspruch ruft der Bundesrat den Vermittlungsausschuss an. Der Bundestag kann den Einspruch mit absoluter Mehrheit zurückweisen (bei einem 2/3-Einspruch mit 2/3)."
+    },
+    "zustimmungsgesetz": {
+      "label": "Zustimmungsgesetz",
+      "text": "Art. 78 GG: Das Gesetz braucht die aktive Zustimmung des Bundesrats (35 von 69 Stimmen, Grundgesetzänderungen 46). Verweigert er sie, können Bundesregierung, Bundestag oder Bundesrat den Vermittlungsausschuss anrufen; danach stimmt der Bundesrat erneut ab. Scheitert auch das, ist das Gesetz gescheitert — im Spiel bleibt der Ebenenwechsel."
+    },
+    "verfassungsaenderung": {
+      "label": "Grundgesetzänderung (2/3)",
+      "text": "Art. 79 Abs. 2 GG: Änderungen des Grundgesetzes brauchen zwei Drittel der Mitglieder des Bundestages und zwei Drittel der Stimmen des Bundesrates (46 von 69). Ohne Teile der Opposition kaum erreichbar."
+    },
+    "vermittlungsausschuss": {
+      "label": "Vermittlungsausschuss",
+      "text": "Gemeinsames Gremium aus Bundestag und Bundesrat, das bei Streit einen Kompromiss sucht (Art. 77 Abs. 2 GG). Im Spiel kann die Bundesregierung ihn bei einem abgelehnten Zustimmungsgesetz einmal anrufen; danach stimmt der Bundesrat erneut ab."
+    },
+    "ja_quote": {
+      "label": "Ja-Quote",
+      "text": "Erwarteter Anteil der Ja-Stimmen im Bundestag mit allen Auf- und Abschlägen (z. B. Lobbying, Koalitionsvertrag, Reaktion der Opposition). Über 50 % reicht die einfache Mehrheit, Grundgesetzänderungen brauchen zwei Drittel."
+    },
+    "gesetzgebungsverfahren": {
+      "label": "Gesetzgebungsverfahren",
+      "text": "Regierungsentwurf → Bundestag (Ausschussberatung, Abstimmung) → Bundesrat (ab Stufe 2) → Ausfertigung durch den Bundespräsidenten → Inkrafttreten. Die Wirkung auf die Kennzahlen setzt erst einige Monate nach dem Beschluss ein."
+    },
+    "gegenfinanzierung": {
+      "label": "Gegenfinanzierung",
+      "text": "Gesetze mit laufenden Kosten brauchen eine Finanzierung: Kürzung in einem Ressort, neue Schulden im Rahmen der Schuldenbremse, Kopplung an ein Steuergesetz oder ein Haushaltsüberschuss. Jede Variante hat eigene Folgen."
     }
   },
   "aufmerksamkeit": {

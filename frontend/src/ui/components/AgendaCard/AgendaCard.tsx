@@ -18,6 +18,7 @@ import {
   getAktiveEnhances,
 } from '../../../core/gesetz';
 import { GesetzStepper } from '../GesetzStepper/GesetzStepper';
+import { Erklaerung } from '../Erklaerung/Erklaerung';
 import { AgendaCardEffects } from './AgendaCardEffects';
 import { AgendaCardProgress } from './AgendaCardProgress';
 import { AgendaCardActions } from './AgendaCardActions';
@@ -303,7 +304,12 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
 
       {expanded && (
         <div className={styles.body}>
-          <GesetzStepper status={law.status} brauchtBundesrat={mitBundesrat} blockiert={law.blockiert} />
+          <div className={styles.verfahren}>
+            <span className={styles.verfahrenLabel}>
+              <Erklaerung begriff="gesetzgebungsverfahren" />
+            </span>
+            <GesetzStepper status={law.status} brauchtBundesrat={mitBundesrat} blockiert={law.blockiert} />
+          </div>
           {law.status === 'entwurf' && (
             <>
               {fehlendeRequires && (
@@ -345,20 +351,13 @@ export function AgendaCard({ law, isRecommended, showKongruenz, recommendationSc
               </span>
             ))}
             {featureActive(complexity, 'einspruch_vs_zustimmung') && (
-              <span
-                className={styles.tag}
-                title={t(
-                  isEinspruchsgesetz(law)
-                    ? 'game:bundesrat.einspruchsgesetzTooltip'
-                    : 'game:bundesrat.zustimmungsgesetzTooltip',
-                )}
-              >
-                {t(isEinspruchsgesetz(law) ? 'game:bundesrat.einspruchsgesetz' : 'game:bundesrat.zustimmungsgesetz')}
+              <span className={styles.tag}>
+                <Erklaerung begriff={isEinspruchsgesetz(law) ? 'einspruchsgesetz' : 'zustimmungsgesetz'} />
               </span>
             )}
             {istVerfassungsaendernd(law) && (
-              <span className={styles.tag} title={t('game:bundesrat.verfassungsaenderungTooltip')}>
-                {t('game:bundesrat.verfassungsaenderung')}
+              <span className={styles.tag}>
+                <Erklaerung begriff="verfassungsaenderung" />
               </span>
             )}
             {law.brStellungnahme && law.status !== 'beschlossen' && (

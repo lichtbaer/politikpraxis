@@ -306,3 +306,12 @@
   background: var(--bg2);
   border-radius: 6px;
 }
+
+.titleGesetz {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text2);
+}
