@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPendingAuswirkungsChartDaten } from './pendingAuswirkungsChartDaten';
+import { buildPendingAuswirkungsChartDaten, GESETZ_FARBEN } from './pendingAuswirkungsChartDaten';
 
 describe('buildPendingAuswirkungsChartDaten', () => {
   it('füllt Monatslücken mit Nullen', () => {
@@ -22,8 +22,8 @@ describe('buildPendingAuswirkungsChartDaten', () => {
     ];
     const d = buildPendingAuswirkungsChartDaten(pending, 3);
     expect(d!.gesetze).toHaveLength(2);
-    expect(d!.gesetze[0].farbe).toBe('#e74c3c');
-    expect(d!.gesetze[1].farbe).toBe('#3498db');
+    expect(d!.gesetze[0].farbe).toBe(GESETZ_FARBEN[0]);
+    expect(d!.gesetze[1].farbe).toBe(GESETZ_FARBEN[1]);
     expect(d!.gesamteffekt.zf[0]).toBe(4);
     expect(d!.gesamteffekt.hh[0]).toBe(0.5);
   });
