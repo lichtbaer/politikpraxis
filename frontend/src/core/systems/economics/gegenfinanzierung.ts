@@ -101,8 +101,13 @@ export interface GegenfinanzierungsOption {
 
 /**
  * Zu finanzierender Betrag in Mrd. — die eine Grundlage für Pflicht, Optionen und Anwendung.
- * Laufend netto (Kosten + Einnahmeeffekt; Steuersenkungen zählen als Kosten), sonst ein
+ * Laufend netto (Kosten − Einnahmeeffekt; Steuersenkungen zählen als Kosten), sonst ein
  * Zehntel der Einmalkosten. 0 = keine Gegenfinanzierungspflicht.
+ *
+ * Kosten sind positiv, wie in `applyGesetzKosten` und `haushaltsWirkung` (Migration 077 hat
+ * die negativ eingetragenen Gesetze umgestellt). Vorher las nur diese Funktion negative
+ * Werte als Kosten: neue Programme zählten im Haushalt als Entlastung, die alten teuren
+ * Gesetze verlangten nie eine Gegenfinanzierung.
  *
  * Vorher rechneten Pflicht (netto) und Optionen (brutto `|laufend| || |einmalig|/10`)
  * verschieden: Steuersenkungen und Gesetze mit kleinen laufenden, aber hohen einmaligen
@@ -110,10 +115,10 @@ export interface GegenfinanzierungsOption {
  * nicht einbringen.
  */
 export function gegenfinanzierungsBedarf(gesetz: Law): number {
-  const nettoLaufend = (gesetz.kosten_laufend ?? 0) + (gesetz.einnahmeeffekt ?? 0);
-  if (nettoLaufend < -1.0) return -nettoLaufend;
+  const nettoLaufend = (gesetz.kosten_laufend ?? 0) - (gesetz.einnahmeeffekt ?? 0);
+  if (nettoLaufend > 1.0) return nettoLaufend;
   const einmalig = gesetz.kosten_einmalig ?? 0;
-  if (einmalig < -3.0) return -einmalig / 10;
+  if (einmalig > 3.0) return einmalig / 10;
   return 0;
 }
 

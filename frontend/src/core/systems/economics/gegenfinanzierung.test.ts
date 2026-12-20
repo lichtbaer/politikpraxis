@@ -92,39 +92,39 @@ function makeLaw(overrides: Partial<Law> = {}): Law {
 
 describe('gegenfinanzierung', () => {
   it('brauchtGegenfinanzierung: false bei < 1 Mrd. laufend', () => {
-    expect(brauchtGegenfinanzierung(makeLaw({ kosten_laufend: -0.5 }))).toBe(false);
+    expect(brauchtGegenfinanzierung(makeLaw({ kosten_laufend: 0.5 }))).toBe(false);
     expect(brauchtGegenfinanzierung(makeLaw({ kosten_laufend: 0 }))).toBe(false);
   });
 
   it('brauchtGegenfinanzierung: true bei > 1 Mrd. laufend', () => {
-    expect(brauchtGegenfinanzierung(makeLaw({ kosten_laufend: -2 }))).toBe(true);
-    expect(brauchtGegenfinanzierung(makeLaw({ kosten_laufend: -5 }))).toBe(true);
+    expect(brauchtGegenfinanzierung(makeLaw({ kosten_laufend: 2 }))).toBe(true);
+    expect(brauchtGegenfinanzierung(makeLaw({ kosten_laufend: 5 }))).toBe(true);
   });
 
   it('brauchtGegenfinanzierung: true bei > 3 Mrd. einmalig', () => {
-    expect(brauchtGegenfinanzierung(makeLaw({ kosten_einmalig: -5 }))).toBe(true);
+    expect(brauchtGegenfinanzierung(makeLaw({ kosten_einmalig: 5 }))).toBe(true);
   });
 
   it('brauchtGegenfinanzierung: Einnahmen reduzieren Netto-Kosten unter Schwelle', () => {
-    // -3 + 2 = -1 netto → genau an der Schwelle → kein Trigger
-    const law = makeLaw({ kosten_laufend: -3, einnahmeeffekt: 2 });
+    // 3 − 2 = 1 netto → genau an der Schwelle → kein Trigger
+    const law = makeLaw({ kosten_laufend: 3, einnahmeeffekt: 2 });
     expect(brauchtGegenfinanzierung(law)).toBe(false);
   });
 
   it('brauchtGegenfinanzierung: Einnahmen reichen nicht aus → true', () => {
-    // -5 + 2 = -3 netto → > 1 Mrd. → Trigger
-    const law = makeLaw({ kosten_laufend: -5, einnahmeeffekt: 2 });
+    // 5 − 2 = 3 netto → > 1 Mrd. → Trigger
+    const law = makeLaw({ kosten_laufend: 5, einnahmeeffekt: 2 });
     expect(brauchtGegenfinanzierung(law)).toBe(true);
   });
 
   it('brauchtGegenfinanzierung: reines Einnahme-Gesetz → false', () => {
-    // 0 + 5 = +5 netto → kein Trigger
+    // 0 − 5 = −5 netto → kein Trigger
     expect(brauchtGegenfinanzierung(makeLaw({ einnahmeeffekt: 5 }))).toBe(false);
     expect(brauchtGegenfinanzierung(makeLaw({ einnahmeeffekt: 0.5 }))).toBe(false);
   });
 
   it('brauchtGegenfinanzierung: Steuergesetz mit Einnahmeverlust → true', () => {
-    // Steuersenkung: einnahmeeffekt negativ → 0 + (-12) = -12 → Trigger
+    // Steuersenkung: einnahmeeffekt negativ → 0 − (−12) = 12 → Trigger
     expect(brauchtGegenfinanzierung(makeLaw({ einnahmeeffekt: -12 }))).toBe(true);
   });
 
@@ -134,7 +134,7 @@ describe('gegenfinanzierung', () => {
         makeLaw({ id: 'steuer_plus', einnahmeeffekt: 10, status: 'entwurf' }),
       ],
     });
-    const law = makeLaw({ kosten_laufend: -5 });
+    const law = makeLaw({ kosten_laufend: 5 });
     const optionen = berechneOptionen(state, law, {} as ContentBundle, 2);
     expect(optionen.length).toBeGreaterThan(0);
     expect(optionen.some((o) => o.key === 'ministerium_kuerzen')).toBe(true);
@@ -151,22 +151,28 @@ describe('gegenfinanzierung', () => {
   });
 
   it('Pflicht und Optionen haben dieselbe Grundlage: hohe Einmalkosten trotz kleiner laufender', () => {
-    // −0,4 laufend (unter der Schwelle), −3,5 einmalig (darüber) → Bedarf ein Zehntel der Einmalkosten
-    const law = makeLaw({ kosten_laufend: -0.4, kosten_einmalig: -3.5 });
+    // 0,4 laufend (unter der Schwelle), 3,5 einmalig (darüber) → Bedarf ein Zehntel der Einmalkosten
+    const law = makeLaw({ kosten_laufend: 0.4, kosten_einmalig: 3.5 });
     expect(brauchtGegenfinanzierung(law)).toBe(true);
     expect(gegenfinanzierungsBedarf(law)).toBeCloseTo(0.35);
     const optionen = berechneOptionen(makeState(), law, {} as ContentBundle, 2);
     expect(optionen.some((o) => o.verfuegbar)).toBe(true);
   });
 
+  it('Kosten sind positiv (wie applyGesetzKosten): negative Werte sind Einsparungen', () => {
+    expect(brauchtGegenfinanzierung(makeLaw({ kosten_laufend: -5 }))).toBe(false);
+    expect(brauchtGegenfinanzierung(makeLaw({ kosten_einmalig: -15 }))).toBe(false);
+    expect(gegenfinanzierungsBedarf(makeLaw({ kosten_laufend: 4, kosten_einmalig: 5 }))).toBe(4);
+  });
+
   it('gegenfinanzierungsBedarf: laufend netto — Einnahmen mindern den Bedarf', () => {
-    expect(gegenfinanzierungsBedarf(makeLaw({ kosten_laufend: -5, einnahmeeffekt: 2 }))).toBe(3);
-    expect(gegenfinanzierungsBedarf(makeLaw({ kosten_laufend: -3, einnahmeeffekt: 2 }))).toBe(0);
+    expect(gegenfinanzierungsBedarf(makeLaw({ kosten_laufend: 5, einnahmeeffekt: 2 }))).toBe(3);
+    expect(gegenfinanzierungsBedarf(makeLaw({ kosten_laufend: 3, einnahmeeffekt: 2 }))).toBe(0);
   });
 
   it('berechneOptionen: leer bei complexity 1 (Stufe 1: kein Dialog)', () => {
     const state = makeState();
-    const law = makeLaw({ kosten_laufend: -5 });
+    const law = makeLaw({ kosten_laufend: 5 });
     const optionen = berechneOptionen(state, law, {} as ContentBundle, 1);
     expect(optionen).toEqual([]);
   });
@@ -178,7 +184,7 @@ describe('gegenfinanzierung', () => {
         makeLaw({ id: 'steuer_b', einnahmeeffekt: 3, status: 'entwurf' }),
       ],
     });
-    const law = makeLaw({ kosten_laufend: -5 });
+    const law = makeLaw({ kosten_laufend: 5 });
     const optionen = berechneOptionen(state, law, {} as ContentBundle, 2);
     const steuerOpt = optionen.find((o) => o.key === 'steuergesetz');
     expect(steuerOpt).toBeDefined();
@@ -194,7 +200,7 @@ describe('gegenfinanzierung', () => {
         makeLaw({ id: 'steuer_a', einnahmeeffekt: 1, status: 'entwurf' }),
       ],
     });
-    const law = makeLaw({ kosten_laufend: -5 });
+    const law = makeLaw({ kosten_laufend: 5 });
     const optionen = berechneOptionen(state, law, {} as ContentBundle, 2);
     const steuerOpt = optionen.find((o) => o.key === 'steuergesetz');
     expect(steuerOpt).toBeDefined();
@@ -204,7 +210,7 @@ describe('gegenfinanzierung', () => {
 
   it('wendeGegenfinanzierungAn: steuergesetz koppelt Gesetz (einzeln)', () => {
     const state = makeState();
-    const law = makeLaw({ id: 'teures_gesetz', kosten_laufend: -5 });
+    const law = makeLaw({ id: 'teures_gesetz', kosten_laufend: 5 });
     const option = {
       key: 'steuergesetz' as const,
       label_de: 'Steuergesetz verknüpfen',
@@ -217,7 +223,7 @@ describe('gegenfinanzierung', () => {
 
   it('wendeGegenfinanzierungAn: steuergesetz koppelt mehrere Gesetze', () => {
     const state = makeState();
-    const law = makeLaw({ id: 'teures_gesetz', kosten_laufend: -5 });
+    const law = makeLaw({ id: 'teures_gesetz', kosten_laufend: 5 });
     const option = {
       key: 'steuergesetz' as const,
       label_de: 'Steuergesetz(e) verknüpfen',

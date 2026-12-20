@@ -209,7 +209,7 @@ const SIM_LAWS: Law[] = [
     desc: 'Effizienzsteigerung in der Verwaltung.',
     tags: ['bund'], status: 'entwurf', ja: 60, nein: 40,
     effekte: { zf: 2, gi: 0.2 }, lag: 4,
-    kosten_einmalig: -2.0,
+    kosten_einmalig: 2.0,
     pflichtausgaben_delta: -4.0,
     expanded: false, route: null, rprog: 0, rdur: 0, blockiert: null,
     ideologie: { wirtschaft: 10, gesellschaft: 0, staat: 20 },
