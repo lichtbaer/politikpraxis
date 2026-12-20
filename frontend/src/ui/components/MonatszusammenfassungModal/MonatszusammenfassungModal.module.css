@@ -177,9 +177,13 @@
 }
 
 .medienRow {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) auto 1fr;
+  align-items: baseline;
+  gap: 4px 14px;
   font-size: 0.85rem;
-  margin: 8px 0;
-  padding-bottom: 8px;
+  margin: 6px 0;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -193,11 +197,20 @@
   color: var(--text);
 }
 
+.medienDelta {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.medienWertung {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
 .medienGrund {
-  display: block;
   color: var(--text2);
   font-size: 0.8rem;
-  margin-top: 2px;
+  text-align: right;
 }
 
 .footer {

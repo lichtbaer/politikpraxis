@@ -4,7 +4,9 @@ import { useGameStore } from '../../store/gameStore';
 import { useGameActions } from '../hooks/useGameActions';
 import { featureActive } from '../../core/systems/features';
 import { VERBAND_KONFLIKT_SCHWELLE } from '../../core/constants';
-import type { Verband } from '../../core/types';
+import type { Verband, VerbandTradeoff } from '../../core/types';
+import type { TFunction } from 'i18next';
+import { KPI_TO_BEGRIFF } from '../../constants/begriffe';
 import { DotRating } from '../components/DotRating/DotRating';
 import styles from './VerbaendeView.module.css';
 
@@ -26,6 +28,46 @@ function getDruckFarbe(wert: number): string {
   if (wert <= 39) return 'var(--green)';
   if (wert <= 69) return 'var(--warn)';
   return 'var(--red)';
+}
+
+type Folge = { key: string; text: string; gut: boolean };
+
+/** Folgen eines Zugeständnisses lesbar auflisten — dieselben Werte, die verbandTradeoff anwendet. */
+function tradeoffFolgen(
+  tradeoff: VerbandTradeoff,
+  t: TFunction,
+  verbandName: (id: string) => string,
+): Folge[] {
+  const fmt = (d: number) => `${d > 0 ? '+' : '−'}${Math.abs(d).toLocaleString('de-DE', { maximumFractionDigits: 1 })}`;
+  const folgen: Folge[] = [
+    { key: 'bez', text: t('game:verbaende.folgeBeziehung', { delta: '+15', defaultValue: 'Beziehung +15' }), gut: true },
+  ];
+  for (const [kpi, d] of Object.entries(tradeoff.effekte ?? {})) {
+    if (!d) continue;
+    const begriff = KPI_TO_BEGRIFF[kpi];
+    const label = begriff ? t(`game:begriffe.${begriff}.label`) : kpi.toUpperCase();
+    const gut = kpi === 'al' || kpi === 'gi' ? d < 0 : d > 0;
+    folgen.push({ key: kpi, text: `${label} ${fmt(d)}`, gut });
+  }
+  if (tradeoff.medienklima_delta) {
+    folgen.push({
+      key: 'mk',
+      text: `${t('game:medienklima.label')} ${fmt(tradeoff.medienklima_delta)}`,
+      gut: tradeoff.medienklima_delta > 0,
+    });
+  }
+  if (tradeoff.feld_druck_delta) {
+    folgen.push({
+      key: 'druck',
+      text: `${t('game:verbaende.politikfeldDruck')} ${fmt(tradeoff.feld_druck_delta)}`,
+      gut: tradeoff.feld_druck_delta < 0,
+    });
+  }
+  for (const [id, d] of Object.entries(tradeoff.verband_effekte ?? {})) {
+    if (!d) continue;
+    folgen.push({ key: `v-${id}`, text: `${verbandName(id)} ${fmt(d)}`, gut: d > 0 });
+  }
+  return folgen;
 }
 
 function getEinflussStaerke(): number {
@@ -50,6 +92,8 @@ interface VerbandskarteProps {
     kontext_de?: string;
   };
   showWirtschaftsReaktion?: boolean;
+  /** Kurzname eines anderen Verbands (für Folgen auf dessen Beziehung) */
+  verbandName: (id: string) => string;
 }
 
 function Verbandskarte({
@@ -63,6 +107,7 @@ function Verbandskarte({
   showDruck = false,
   wirtschaftsReaktion,
   showWirtschaftsReaktion = false,
+  verbandName,
 }: VerbandskarteProps) {
   const { t } = useTranslation('game');
   const konfliktPartner = KONFLIKTE[verband.id] ?? [];
@@ -155,22 +200,45 @@ function Verbandskarte({
         >
           {t('game:verbaende.gespraechSuchen')} (10 PK)
         </button>
-        {hasTradeoffs && verband.tradeoffs!.map((t) => {
-          const costPk = t.cost_pk ?? 0;
-          const canAfford = costPk === 0 || pk >= costPk;
-          return (
-            <button
-              key={t.key}
-              type="button"
-              className={styles.btnSecondary}
-              disabled={!canAfford}
-              onClick={() => onTradeoff(t.key)}
-            >
-              {t.label ?? t.key}
-            </button>
-          );
-        })}
       </div>
+      {hasTradeoffs && (
+        <div className={styles.tradeoffs}>
+          <span className={styles.tradeoffsTitel} title={t('game:verbaende.tradeoffsTooltip')}>
+            {t('game:verbaende.tradeoffsTitel', 'Zugeständnisse')}
+          </span>
+          {verband.tradeoffs!.map((tradeoff) => {
+            const costPk = tradeoff.cost_pk ?? 0;
+            const canAfford = costPk === 0 || pk >= costPk;
+            const label = tradeoff.label ?? tradeoff.key;
+            const folgen = tradeoffFolgen(tradeoff, t, verbandName);
+            return (
+              <button
+                key={tradeoff.key}
+                type="button"
+                className={styles.tradeoff}
+                disabled={!canAfford}
+                onClick={() => onTradeoff(tradeoff.key)}
+                title={!canAfford ? t('game:gesetz.pkNichtGenug', { required: costPk, current: pk }) : undefined}
+              >
+                <span className={styles.tradeoffKopf}>
+                  <span className={styles.tradeoffLabel}>{label.replace(/\s*\(\d+ PK\)$/, '')}</span>
+                  <span className={styles.tradeoffKosten}>
+                    {costPk > 0 ? `${costPk} PK` : t('game:agenda.gratis')}
+                  </span>
+                </span>
+                {tradeoff.desc && <span className={styles.tradeoffDesc}>{tradeoff.desc}</span>}
+                <span className={styles.tradeoffFolgen}>
+                  {folgen.map((f) => (
+                    <span key={f.key} className={f.gut ? styles.folgeGut : styles.folgeSchlecht}>
+                      {f.text}
+                    </span>
+                  ))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </article>
   );
 }
@@ -213,6 +281,7 @@ export function VerbaendeView() {
               showDruck={showDruck}
               wirtschaftsReaktion={wirtschaftsReaktion}
               showWirtschaftsReaktion={showWirtschaftsReaktion}
+              verbandName={(id) => verbaende.find((x) => x.id === id)?.kurz ?? id.toUpperCase()}
             />
           );
         })}

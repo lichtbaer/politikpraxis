@@ -283,10 +283,14 @@ export function MonatszusammenfassungModal({
                 return (
                   <div key={`${h.akteurId}-${h.delta}`} className={styles.medienRow}>
                     <span className={styles.medienAkteur}>{h.akteurLabel}</span>
-                    <span className={farbe} title={t(tooltipKey)}>
-                      {' '}
+                    <span className={`${styles.medienDelta} ${farbe}`} title={t(tooltipKey)}>
+                      {t(`monatszusammenfassung.medienBedeutung.${h.delta_bedeutung === 'reichweite' ? 'reichweite' : 'stimmung'}`)}{' '}
                       {sign}
                       {h.delta}
+                      <span className={styles.medienWertung}>
+                        {' · '}
+                        {t(gutFuerSpieler ? 'monatszusammenfassung.medienGut' : 'monatszusammenfassung.medienSchlecht')}
+                      </span>
                     </span>
                     <span className={styles.medienGrund}>{h.grund}</span>
                   </div>

@@ -1622,7 +1622,10 @@
       "title": "Beziehungen im Kabinett",
       "verbuendet": "Verbündet mit {{name}}",
       "verfeindet": "Verfeindet mit {{name}}"
-    }
+    },
+    "gespraechKurz": "Gespräch · {{pk}} PK",
+    "gespraechCooldownKurz_one": "wieder in {{count}} Mo.",
+    "gespraechCooldownKurz_other": "wieder in {{count}} Mo."
   },
   "bundestag": {
     "title": "Bundestag",
@@ -1713,7 +1716,7 @@
     }
   },
   "eu": {
-    "klimaTitle": "EU-Klima-Scores",
+    "klimaTitle": "EU-Klima je Politikfeld",
     "aktiveRoute": "Aktive Route",
     "erfolgschance": "Erfolgschance: {{pct}}%",
     "lobbyingRunde": "Lobbying-Runde",
@@ -1730,7 +1733,8 @@
       "stufe3": "EuGH-Urteil: Zwangsgeld läuft",
       "verfahrenTooltip": "Vertragsverletzungsverfahren (Art. 258/260 AEUV): Mahnschreiben, begründete Stellungnahme, Klage vor dem EuGH mit Zwangsgeld. Die Umsetzung beendet das Verfahren.",
       "button": "Umsetzen"
-    }
+    },
+    "klimaHinweis": "Wie offen die EU-Partner je Politikfeld für eine Initiative sind (0–100). Über 60 gut, unter 40 schwierig."
   },
   "ebene": {
     "eu": "Gesetze über die EU-Ebene vorantreiben. Längere Laufzeit, aber umgeht den Bundesrat.",
@@ -1753,7 +1757,14 @@
     "laenderGipfelDesc": "12 PK — Verbessert Bundesrat-Beziehungen.",
     "pilotBeschleunigen": "Pilotprojekt beschleunigen",
     "pilotBeschleunigenDesc": "6 PK — +1 Monat Fortschritt.",
-    "aktionen": "Aktionen"
+    "aktionen": "Aktionen",
+    "potentialHintTyp": {
+      "kommune": "Wähle ein Gesetz, um es in einer Stadt als Pilotprojekt zu erproben.",
+      "land": "Wähle ein Gesetz, um es in einem Land als Pilotprojekt zu erproben.",
+      "eu": "Wähle ein Gesetz, um es auf EU-Ebene als Initiative vorzubereiten."
+    },
+    "alleAnzeigen": "Alle {{count}} Gesetze anzeigen",
+    "wenigerAnzeigen": "Weniger anzeigen"
   },
   "ticker": {
     "label": "NACHRICHTEN"
@@ -1849,7 +1860,12 @@
     "kabinettText_one": "Dein Kabinett. {{count}} Persönlichkeit, {{count}} Agenda.",
     "kabinettText_other": "Dein Kabinett. {{count}} Persönlichkeiten, {{count}} Agenden.",
     "agendaPflichtHinweis": "Auf dieser Stufe gewinnst du, wenn du alle gewählten Ziele bis zur Wahl erreichst — den Stand siehst du links in der Agenda.",
-    "agendaSubtitleOhneKoalition": "Setze deine Schwerpunkte für diese Legislatur."
+    "agendaSubtitleOhneKoalition": "Setze deine Schwerpunkte für diese Legislatur.",
+    "defaultGovNameG": {
+      "sie": "Die Kanzlerin",
+      "er": "Der Kanzler",
+      "they": "Kanzler*in"
+    }
   },
   "gameSetup": {
     "title": "Spielstart",
@@ -1952,7 +1968,10 @@
     "politikfeldDruck": "Politikfeld-Druck",
     "keinAktiverDruck": "Kein aktiver Druck",
     "letzteWirtschaftsReaktion": "Reagiert auf: {{sektor}} ({{detail}})",
-    "wirtschaftsReaktionZustand": "Zustand {{zustand}}/100"
+    "wirtschaftsReaktionZustand": "Zustand {{zustand}}/100",
+    "tradeoffsTitel": "Zugeständnisse",
+    "tradeoffsTooltip": "Ein Zugeständnis verbessert die Beziehung zum Verband sofort um 15 Punkte, hat aber die aufgeführten Folgen. Konkurrierende Verbände können verärgert reagieren.",
+    "folgeBeziehung": "Beziehung {{delta}}"
   },
   "haushaltsdebatte": {
     "entwurfTitle": "Haushaltsentwurf {{jahr}}",
@@ -2301,7 +2320,17 @@
       "kritisch": "BR-Stellungnahme: kritisch",
       "ablehnend": "BR-Stellungnahme: ablehnend"
     },
-    "stellungnahmeTooltip": "Art. 76 Abs. 2 GG: Im ersten Durchgang nimmt der Bundesrat zu Regierungsvorlagen Stellung. Die Tendenz ist eine grobe Momentaufnahme beim Einbringen, keine sichere Prognose. Bis zur Abstimmung kannst du sie mit Lobbying, Trade-offs und Ländergesprächen noch drehen."
+    "stellungnahmeTooltip": "Art. 76 Abs. 2 GG: Im ersten Durchgang nimmt der Bundesrat zu Regierungsvorlagen Stellung. Die Tendenz ist eine grobe Momentaufnahme beim Einbringen, keine sichere Prognose. Bis zur Abstimmung kannst du sie mit Lobbying, Trade-offs und Ländergesprächen noch drehen.",
+    "beziehungTooltip": "Beziehung zur Bundesregierung: {{wert}}/100. Unter 40 besteht Blockade-Risiko.",
+    "thema": {
+      "abhaengung": "Abgehängte Regionen",
+      "energie": "Energie",
+      "eu_skepsis": "EU-Skepsis",
+      "industrie": "Industrie",
+      "landwirtschaft": "Landwirtschaft",
+      "migration": "Migration",
+      "strukturwandel": "Strukturwandel"
+    }
   },
   "endScreen": {
     "won": "Wiedergewählt",
@@ -2610,7 +2639,13 @@
       "koalition_negativ": "Die Koalition wird instabiler. Erfülle Schlüsselthemen des Koalitionsvertrags oder suche in einer Koalitionsrunde das Gespräch.",
       "pk_negativ": "Dein politisches Kapital schwindet. Wähle deine Aktionen sparsamer und stärke die Zustimmung für mehr PK-Regeneration.",
       "saldo_negativ": "Der Haushaltssaldo verschlechtert sich. Prüfe Einsparungen oder Gegenfinanzierung, um die Schuldenbremse einzuhalten."
-    }
+    },
+    "medienBedeutung": {
+      "stimmung": "Stimmung",
+      "reichweite": "Reichweite"
+    },
+    "medienGut": "gut für dich",
+    "medienSchlecht": "ungünstig"
   },
   "legislaturBilanz": {
     "beat1Title": "Legislatur-Bilanz",

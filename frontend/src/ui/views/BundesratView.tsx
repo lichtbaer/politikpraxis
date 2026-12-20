@@ -326,11 +326,16 @@ export function BundesratView() {
                   <div className={styles.themenWrap}>
                     {(land.themen ?? []).slice(0, 4).map((th) => (
                       <span key={th} className={styles.themaBadge}>
-                        {th.replace(/_/g, ' ')}
+                        {t(`game:politikfeld.${th}`, {
+                          defaultValue: t(`game:bundesrat.thema.${th}`, { defaultValue: th.replace(/_/g, ' ') }),
+                        })}
                       </span>
                     ))}
                   </div>
-                  <div className={styles.landBezBalken}>
+                  <div
+                    className={styles.landBezBalken}
+                    title={t('game:bundesrat.beziehungTooltip', { wert: bez, defaultValue: `Beziehung zur Bundesregierung: ${bez}/100` })}
+                  >
                     <div className={styles.balkenTrack}>
                       <div
                         className={styles.balkenFill}

@@ -261,7 +261,11 @@ export function WahlnachtOnboarding() {
   }, [advance, beat, agendaBeat]);
 
   const chars: Character[] = state.chars;
-  const name = (state.kanzlerName ?? playerName).trim() || t('game:onboarding.defaultGovName');
+  const name =
+    (state.kanzlerName ?? playerName).trim() ||
+    t(`game:onboarding.defaultGovNameG.${state.kanzlerGeschlecht ?? 'sie'}`, {
+      defaultValue: t('game:onboarding.defaultGovName'),
+    });
   const pk = state.pk;
   const showBundesratLine = featureActive(complexity, 'bundesrat_sichtbar');
   const memoBrLine = showBundesratLine ? t('game:onboarding.memoBrLine') : '';

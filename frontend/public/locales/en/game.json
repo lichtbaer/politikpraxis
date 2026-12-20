@@ -1499,7 +1499,8 @@
       "stufe3": "CJEU ruling: penalty payment running",
       "verfahrenTooltip": "Infringement proceedings (Art. 258/260 TFEU): letter of formal notice, reasoned opinion, CJEU action with penalty payment. Transposition ends the proceedings.",
       "button": "Transpose"
-    }
+    },
+    "klimaHinweis": "How open EU partners are to an initiative per policy field (0–100). Above 60 good, below 40 difficult."
   },
   "politikfeldTooltip": {
     "druck": "Policy field pressure: {{value}}/100",
@@ -1659,7 +1660,10 @@
       "title": "Cabinet relationships",
       "verbuendet": "Allied with {{name}}",
       "verfeindet": "At odds with {{name}}"
-    }
+    },
+    "gespraechKurz": "Talk · {{pk}} PK",
+    "gespraechCooldownKurz_one": "again in {{count}} mo.",
+    "gespraechCooldownKurz_other": "again in {{count}} mo."
   },
   "bundestag": {
     "title": "Bundestag",
@@ -1903,7 +1907,14 @@
     "laenderGipfelDesc": "12 PK — Improves Bundesrat (Federal Council) relations.",
     "pilotBeschleunigen": "Accelerate pilot project",
     "pilotBeschleunigenDesc": "6 PK — +1 month progress.",
-    "aktionen": "Actions"
+    "aktionen": "Actions",
+    "potentialHintTyp": {
+      "kommune": "Pick a law to trial it as a pilot project in a city.",
+      "land": "Pick a law to trial it as a pilot project in a state.",
+      "eu": "Pick a law to prepare it as an initiative at EU level."
+    },
+    "alleAnzeigen": "Show all {{count}} laws",
+    "wenigerAnzeigen": "Show fewer"
   },
   "ticker": {
     "label": "NEWS"
@@ -1999,7 +2010,12 @@
     "kabinettText_one": "Your cabinet. {{count}} personality, {{count}} portfolio.",
     "kabinettText_other": "Your cabinet. {{count}} personalities, {{count}} portfolios.",
     "agendaPflichtHinweis": "At this level you win by reaching all chosen goals before the election — track them in the agenda on the left.",
-    "agendaSubtitleOhneKoalition": "Set your priorities for this term."
+    "agendaSubtitleOhneKoalition": "Set your priorities for this term.",
+    "defaultGovNameG": {
+      "sie": "The Chancellor",
+      "er": "The Chancellor",
+      "they": "The Chancellor"
+    }
   },
   "gameSetup": {
     "title": "Game Start",
@@ -2275,7 +2291,17 @@
       "kritisch": "Bundesrat opinion: critical",
       "ablehnend": "Bundesrat opinion: negative"
     },
-    "stellungnahmeTooltip": "Art. 76(2) GG: in the first reading, the Bundesrat comments on government bills. The tendency is a rough snapshot at introduction, not a reliable forecast. Until the vote you can still turn it with lobbying, trade-offs and talks with the Länder."
+    "stellungnahmeTooltip": "Art. 76(2) GG: in the first reading, the Bundesrat comments on government bills. The tendency is a rough snapshot at introduction, not a reliable forecast. Until the vote you can still turn it with lobbying, trade-offs and talks with the Länder.",
+    "beziehungTooltip": "Relationship with the federal government: {{wert}}/100. Below 40 there is a risk of blockade.",
+    "thema": {
+      "abhaengung": "Left-behind regions",
+      "energie": "Energy",
+      "eu_skepsis": "EU scepticism",
+      "industrie": "Industry",
+      "landwirtschaft": "Agriculture",
+      "migration": "Migration",
+      "strukturwandel": "Structural change"
+    }
   },
   "endScreen": {
     "won": "Re-elected",
@@ -2432,7 +2458,10 @@
     "politikfeldDruck": "Policy field pressure",
     "keinAktiverDruck": "No active pressure",
     "letzteWirtschaftsReaktion": "Reacting to: {{sektor}} ({{detail}})",
-    "wirtschaftsReaktionZustand": "State {{zustand}}/100"
+    "wirtschaftsReaktionZustand": "State {{zustand}}/100",
+    "tradeoffsTitel": "Concessions",
+    "tradeoffsTooltip": "A concession immediately improves the relationship with the association by 15 points but has the listed consequences. Rival associations may react with displeasure.",
+    "folgeBeziehung": "Relationship {{delta}}"
   },
   "framing": {
     "title": "How do you communicate this law?",
@@ -2531,7 +2560,13 @@
       "koalition_negativ": "The coalition is becoming less stable. Deliver on key coalition agreement topics or seek dialogue in a coalition meeting.",
       "pk_negativ": "Your political capital is dwindling. Choose your actions more sparingly and boost approval for faster PK regeneration.",
       "saldo_negativ": "The budget balance is worsening. Look for savings or counter-financing to stay within the debt brake."
-    }
+    },
+    "medienBedeutung": {
+      "stimmung": "Mood",
+      "reichweite": "Reach"
+    },
+    "medienGut": "good for you",
+    "medienSchlecht": "unfavourable"
   },
   "legislaturBilanz": {
     "beat1Title": "Legislature summary",
