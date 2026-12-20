@@ -17,9 +17,9 @@ function simpleLaw() {
   return makeLaw({ id: 'simple', kurz: 'SL', kosten_laufend: 0 });
 }
 
-/** Gesetz mit GF-Pflicht (kosten_laufend < −1 Mrd.) */
+/** Gesetz mit GF-Pflicht (kosten_laufend > 1 Mrd.) */
 function teureLaw() {
-  return makeLaw({ id: 'teure', kurz: 'TL', kosten_laufend: -3 });
+  return makeLaw({ id: 'teure', kurz: 'TL', kosten_laufend: 3 });
 }
 
 describe('einbringenCommand', () => {
@@ -384,7 +384,7 @@ function partnerState(
 }
 
 describe('Einbringen-Reihenfolge: Partner vor Gegenfinanzierung, PK vor allem', () => {
-  const teuerMitWiderstand = () => partnerLaw(20, { kosten_laufend: -3 });
+  const teuerMitWiderstand = () => partnerLaw(20, { kosten_laufend: 3 });
 
   it('Partner-Modal kommt vor der Gegenfinanzierung — nichts ist schon bezahlt', () => {
     const state = partnerState({ pk: 80, gesetze: [teuerMitWiderstand()] });
