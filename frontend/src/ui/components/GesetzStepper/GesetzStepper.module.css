@@ -1,106 +1,137 @@
 .stepper {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0;
-  padding: 8px 0;
-  position: relative;
+  padding: 10px 0 4px;
 }
 
-.stepWrap {
+.step {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  --step-color: var(--text3);
+}
+
+.done { --step-color: var(--green); }
+.active { --step-color: var(--gold); }
+.pending { --step-color: var(--text3); }
+.blocked { --step-color: var(--red); }
+.ausweich { --step-color: var(--warn); }
+
+.track {
   display: flex;
   align-items: center;
+  width: 100%;
+}
+
+.line {
   flex: 1;
-  position: relative;
+  height: 2px;
+  background: var(--border2, var(--border));
+}
+
+.lineDone {
+  background: var(--green);
+}
+
+.lineHidden {
+  visibility: hidden;
 }
 
 .dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
   flex-shrink: 0;
-  transition: background 0.2s, border-color 0.2s;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--step-color);
+  background: var(--bg2);
+  color: var(--bg);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+  text-align: center;
 }
 
-.dot.done {
-  background: var(--green);
-  border: 2px solid var(--green);
+.done .dot,
+.blocked .dot {
+  background: var(--step-color);
 }
 
-.dot.active {
-  background: var(--gold);
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 40%, transparent);
-}
-
-.dot.pending {
-  background: transparent;
-  border: 2px solid var(--border);
-}
-
-.dot.blocked {
-  background: var(--red);
-  border: 2px solid var(--red);
-}
-
-.dot.ausweich {
-  background: var(--warn);
-  border: 2px solid var(--warn);
+.active .dot,
+.ausweich .dot {
+  background: var(--step-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--step-color) 25%, transparent);
 }
 
 .label {
   font-family: var(--sans);
-  font-size: 9px;
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--step-color);
+  text-align: center;
   white-space: nowrap;
-  transition: color 0.2s;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
-.label.done { color: var(--green); }
-.label.active { color: var(--gold); font-weight: 600; }
-.label.pending { color: var(--text3); }
-.label.blocked { color: var(--red); }
-.label.ausweich { color: var(--warn); }
+.active .label,
+.blocked .label,
+.ausweich .label {
+  font-weight: 600;
+}
 
-.connector {
-  flex: 1;
+.pending .label {
+  color: var(--text2);
+}
+
+/* Kompakt im Kartenkopf: kleine Punkte, keine Beschriftung */
+.compact {
+  padding: 0;
+  width: 64px;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.compact .dot {
+  width: 10px;
+  height: 10px;
+  border-width: 2px;
+  font-size: 0;
+}
+
+.compact .active .dot,
+.compact .ausweich .dot {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--step-color) 30%, transparent);
+}
+
+.compact .line {
   height: 2px;
-  margin: 0 4px;
-  transition: background 0.2s;
 }
 
-.connector.done { background: var(--green); }
-.connector.active { background: var(--gold); }
-.connector.pending { background: var(--border); }
-.connector.blocked { background: var(--red); }
-.connector.ausweich { background: var(--warn); }
+.blockedBadge,
+.ausweichBadge {
+  flex-shrink: 0;
+  align-self: center;
+  margin-left: 8px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
 
 .blockedBadge {
-  position: absolute;
-  right: 0;
-  top: -2px;
-  font-family: var(--sans);
-  font-size: 9px;
-  font-weight: 600;
   color: var(--red);
   background: color-mix(in srgb, var(--red) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--red) 30%, transparent);
-  border-radius: 3px;
-  padding: 1px 5px;
 }
 
 .ausweichBadge {
-  position: absolute;
-  right: 0;
-  top: -2px;
-  font-family: var(--sans);
-  font-size: 9px;
-  font-weight: 600;
   color: var(--warn);
   background: color-mix(in srgb, var(--warn) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
-  border-radius: 3px;
-  padding: 1px 5px;
 }

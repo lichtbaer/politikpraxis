@@ -1500,7 +1500,8 @@
       "stufe3": "CJEU ruling: penalty payment running",
       "verfahrenTooltip": "Infringement proceedings (Art. 258/260 TFEU): letter of formal notice, reasoned opinion, CJEU action with penalty payment. Transposition ends the proceedings.",
       "button": "Transpose"
-    }
+    },
+    "klimaHinweis": "How open EU partners are to an initiative per policy field (0–100). Above 60 good, below 40 difficult."
   },
   "politikfeldTooltip": {
     "druck": "Policy field pressure: {{value}}/100",
@@ -1552,7 +1553,10 @@
     "steuergesetz": "Tax law",
     "wartetAuf": "Waiting for: {{gesetz}}",
     "erwarteteWirkung": "Expected effect",
-    "wirkungNach": "after {{months}} mo."
+    "wirkungNach": "after {{months}} mo.",
+    "wirkungLegende": "▲▼ = direction · green = good for you, red = unfavourable",
+    "wirkungGut": "good for you",
+    "wirkungSchlecht": "unfavourable"
   },
   "gesetzAgenda": {
     "title": "Law Agenda",
@@ -1577,7 +1581,7 @@
     "filterAktiv": "Active",
     "filterAktivTooltip": "Only laws with an ongoing process (e.g. committee, vote).",
     "filterBlockiert": "Blocked",
-    "filterBlockiertTooltip": "Only laws that are currently blocked.",
+    "filterBlockiertTooltip": "Laws that failed in the Bundestag or Bundesrat, and Bundesrat objections you need to decide on.",
     "filterBeschlossen": "Passed",
     "filterBeschlossenTooltip": "Only laws that have already been passed.",
     "sortStandard": "Standard",
@@ -1589,7 +1593,35 @@
     "searchPlaceholder": "Search law…",
     "keineErgebnisse": "No laws found.",
     "gesetzeCount_one": "{{count}} law",
-    "gesetzeCount_other": "{{count}} laws"
+    "gesetzeCount_other": "{{count}} laws",
+    "empfohlenTooltip": "One of the five laws with the highest recommendation score (fit) for the current situation and your stance.",
+    "scoreLabel": "Fit",
+    "kopf": {
+      "einbringenKosten": "Introduce: {{pk}} PK",
+      "abstimmungIn_one": "Bundestag vote in {{count}} month",
+      "abstimmungIn_other": "Bundestag vote in {{count}} months",
+      "jaQuote": "Yes share {{ja}}%",
+      "wirkungNach_one": "Takes effect {{count}} month after passage",
+      "wirkungNach_other": "Takes effect {{count}} months after passage",
+      "bundesratIn_one": "Bundesrat decides in {{count}} month",
+      "bundesratIn_other": "Bundesrat decides in {{count}} months",
+      "entscheidungNoetig": "Decision needed — open card",
+      "ausweichMoeglich": "Alternative route possible",
+      "wirktIn_one": "Takes effect in {{count}} month",
+      "wirktIn_other": "Takes effect in {{count}} months",
+      "inKraft": "In force"
+    },
+    "filterVerfahren": "In progress",
+    "filterVerfahrenTooltip": "Introduced laws still under way: Bundestag, Bundesrat, alternative route or with the Federal President.",
+    "filterGruppeStatus": "Status",
+    "filterGruppeSortierung": "Order",
+    "druckLabel": "Pressure",
+    "druckTooltip": "Policy-field pressure: {{wert}}/100. Rises when a field is neglected for long — associations and milieus grow impatient.",
+    "pendingIn_one": "in {{count}} month",
+    "pendingIn_other": "in {{count}} months",
+    "pendingTitle": "Pending effects of passed laws",
+    "pendingNaechste_one": "next in {{count}} month",
+    "pendingNaechste_other": "next in {{count}} months"
   },
   "routes": {
     "eu": "EU level",
@@ -1638,7 +1670,10 @@
       "title": "Cabinet relationships",
       "verbuendet": "Allied with {{name}}",
       "verfeindet": "At odds with {{name}}"
-    }
+    },
+    "gespraechKurz": "Talk · {{pk}} PK",
+    "gespraechCooldownKurz_one": "again in {{count}} mo.",
+    "gespraechCooldownKurz_other": "again in {{count}} mo."
   },
   "bundestag": {
     "title": "Bundestag",
@@ -1886,7 +1921,14 @@
     "laenderGipfelDesc": "12 PK — Improves Bundesrat (Federal Council) relations.",
     "pilotBeschleunigen": "Accelerate pilot project",
     "pilotBeschleunigenDesc": "6 PK — +1 month progress.",
-    "aktionen": "Actions"
+    "aktionen": "Actions",
+    "potentialHintTyp": {
+      "kommune": "Pick a law to trial it as a pilot project in a city.",
+      "land": "Pick a law to trial it as a pilot project in a state.",
+      "eu": "Pick a law to prepare it as an initiative at EU level."
+    },
+    "alleAnzeigen": "Show all {{count}} laws",
+    "wenigerAnzeigen": "Show fewer"
   },
   "ticker": {
     "label": "NEWS"
@@ -1982,7 +2024,12 @@
     "kabinettText_one": "Your cabinet. {{count}} personality, {{count}} portfolio.",
     "kabinettText_other": "Your cabinet. {{count}} personalities, {{count}} portfolios.",
     "agendaPflichtHinweis": "At this level you win by reaching all chosen goals before the election — track them in the agenda on the left.",
-    "agendaSubtitleOhneKoalition": "Set your priorities for this term."
+    "agendaSubtitleOhneKoalition": "Set your priorities for this term.",
+    "defaultGovNameG": {
+      "sie": "The Chancellor",
+      "er": "The Chancellor",
+      "they": "The Chancellor"
+    }
   },
   "gameSetup": {
     "title": "Game Start",
@@ -2066,9 +2113,9 @@
     "ressortWaehlen": "Select ministry",
     "steuergesetzWaehlen": "Select tax law",
     "ressortDesc": "Cuts in one ministry cover the costs.",
-    "schuldenSpielraum": "Debt brake headroom: {{spielraum}} bn remaining",
+    "schuldenSpielraum": "Debt brake headroom: {{spielraum}} remaining",
     "steuergesetzDesc": "The law only takes effect once the tax law is passed.",
-    "ueberschussSpielraum": "Current surplus: {{saldo}} bn",
+    "ueberschussSpielraum": "Current balance: {{saldo}}",
     "lehmannWarnung": "Robert Lehmann will react negatively",
     "bestaetigenEinbringen": "Confirm & introduce ({{pk}} PK)",
     "ressort": {
@@ -2078,7 +2125,9 @@
       "umwelt": "Environment",
       "wirtschaft": "Economy",
       "digital": "Digital"
-    }
+    },
+    "ministerStimmung": "Minister mood {{delta}}",
+    "milieus": "Milieus"
   },
   "agenda": {
     "title": "Legislative agenda",
@@ -2256,7 +2305,17 @@
       "kritisch": "Bundesrat opinion: critical",
       "ablehnend": "Bundesrat opinion: negative"
     },
-    "stellungnahmeTooltip": "Art. 76(2) GG: in the first reading, the Bundesrat comments on government bills. The tendency is a rough snapshot at introduction, not a reliable forecast. Until the vote you can still turn it with lobbying, trade-offs and talks with the Länder."
+    "stellungnahmeTooltip": "Art. 76(2) GG: in the first reading, the Bundesrat comments on government bills. The tendency is a rough snapshot at introduction, not a reliable forecast. Until the vote you can still turn it with lobbying, trade-offs and talks with the Länder.",
+    "beziehungTooltip": "Relationship with the federal government: {{wert}}/100. Below 40 there is a risk of blockade.",
+    "thema": {
+      "abhaengung": "Left-behind regions",
+      "energie": "Energy",
+      "eu_skepsis": "EU scepticism",
+      "industrie": "Industry",
+      "landwirtschaft": "Agriculture",
+      "migration": "Migration",
+      "strukturwandel": "Structural change"
+    }
   },
   "endScreen": {
     "won": "Re-elected",
@@ -2294,7 +2353,8 @@
       "budgetPositive": "Budget in surplus",
       "debtBrakeBreached": "Debt brake breached",
       "campaignCompleted": "Campaign completed"
-    }
+    },
+    "zielVerfehlt": "Goal missed"
   },
   "auswertung": {
     "achievementUnlockedToast": "🏆 Achievement unlocked: {{title}}",
@@ -2415,12 +2475,18 @@
     "politikfeldDruck": "Policy field pressure",
     "keinAktiverDruck": "No active pressure",
     "letzteWirtschaftsReaktion": "Reacting to: {{sektor}} ({{detail}})",
-    "wirtschaftsReaktionZustand": "State {{zustand}}/100"
+    "wirtschaftsReaktionZustand": "State {{zustand}}/100",
+    "tradeoffsTitel": "Concessions",
+    "tradeoffsTooltip": "A concession immediately improves the relationship with the association by 15 points but has the listed consequences. Rival associations may react with displeasure.",
+    "folgeBeziehung": "Relationship {{delta}}"
   },
   "framing": {
     "title": "How do you communicate this law?",
     "keinFraming": "No framing",
-    "abbrechen": "Cancel"
+    "abbrechen": "Cancel",
+    "intro": "Framing decides which milieus you address with this law. Without framing there are no extra effects.",
+    "kosten": "Introducing costs {{pk}} PK",
+    "verbleibend": "{{pk}} PK left afterwards"
   },
   "pressemitteilung": {
     "title": "Press release",
@@ -2511,7 +2577,13 @@
       "koalition_negativ": "The coalition is becoming less stable. Deliver on key coalition agreement topics or seek dialogue in a coalition meeting.",
       "pk_negativ": "Your political capital is dwindling. Choose your actions more sparingly and boost approval for faster PK regeneration.",
       "saldo_negativ": "The budget balance is worsening. Look for savings or counter-financing to stay within the debt brake."
-    }
+    },
+    "medienBedeutung": {
+      "stimmung": "Mood",
+      "reichweite": "Reach"
+    },
+    "medienGut": "good for you",
+    "medienSchlecht": "unfavourable"
   },
   "legislaturBilanz": {
     "beat1Title": "Legislature summary",
@@ -2738,6 +2810,30 @@
       "einspruchsgesetz": {
         "term": "Objection vs. consent law",
         "explanation": "Art. 77/78 GG: Most federal laws are objection laws — they pass unless the Bundesrat lodges an objection by majority (35/69); the Bundestag can reject an objection with an absolute majority (a 2/3 objection needs 2/3). Consent laws (e.g. state administration, taxes shared with the states, constitutional amendments) need active approval; if rejected, the mediation committee and a new vote remain — only then has the law definitively failed."
+      },
+      "gesetzgebungsverfahren": {
+        "term": "Legislative process",
+        "explanation": "Government draft → Bundestag (committee deliberation, vote) → Bundesrat (from level 2) → signature by the Federal President → entry into force. The effect on key figures only starts some months after passage."
+      },
+      "vermittlungsausschuss": {
+        "term": "Mediation committee",
+        "explanation": "Joint body of Bundestag and Bundesrat that seeks a compromise in disputes (Art. 77(2) GG). In the game the federal government can call it once for a rejected consent law; the Bundesrat then votes again."
+      },
+      "gegenfinanzierung": {
+        "term": "Counter-financing",
+        "explanation": "Laws with running costs need funding: cuts in a ministry, new debt within the debt brake, linking to a tax law, or a budget surplus. Each option has its own consequences."
+      },
+      "framing": {
+        "term": "Framing",
+        "explanation": "How a law is presented to the public. The same law can be framed as \"climate protection\" or as \"a burden on the economy\" — with different effects on milieus and the media climate."
+      },
+      "lobbying": {
+        "term": "Lobbying",
+        "explanation": "Targeted influence on political decision-makers. In the game: you can influence associations and Bundesrat factions with PK to secure majorities."
+      },
+      "verfassungsaenderung": {
+        "term": "Constitutional amendment (2/3)",
+        "explanation": "Art. 79(2) GG: Amendments to the Basic Law need two thirds of the members of the Bundestag and two thirds of the Bundesrat's votes (46 of 69). Hardly achievable without parts of the opposition."
       }
     }
   },
@@ -2998,7 +3094,15 @@
   },
   "gesetzStepper": {
     "blockiert": "Blocked",
-    "ausweichroute": "Detour"
+    "ausweichroute": "Detour",
+    "ariaLabel": "Legislative process",
+    "aktuell": "current",
+    "schritt": {
+      "entwurf": "Draft",
+      "bundestag": "Bundestag",
+      "bundesrat": "Bundesrat",
+      "beschlossen": "Passed"
+    }
   },
   "kpiVerlauf": {
     "noData": "No trend data yet",
@@ -3279,6 +3383,34 @@
     "wahlprognose": {
       "label": "Election forecast",
       "text": "Current polling numbers — what percentage would vote for your party. The election result earns up to +15 points above the election threshold and costs up to −15 below it; incumbency fatigue lowers the forecast over time. The primary victory criterion is the three-pillar score ≥ 40 points — the election threshold alone does not decide the outcome."
+    },
+    "einspruchsgesetz": {
+      "label": "Objection law",
+      "text": "Art. 77(3)–(4) GG: The law is passed unless the Bundesrat lodges an objection — the objection itself needs a majority (35 of 69 votes); abstentions let the law pass. Before objecting, the Bundesrat calls the mediation committee. The Bundestag can reject the objection with an absolute majority (a 2/3 objection needs 2/3)."
+    },
+    "zustimmungsgesetz": {
+      "label": "Consent law",
+      "text": "Art. 78 GG: The law needs the Bundesrat's active consent (35 of 69 votes, constitutional amendments 46). If it is withheld, the federal government, Bundestag or Bundesrat can call the mediation committee; the Bundesrat then votes again. If that fails too, the law has failed — in the game, a change of level remains."
+    },
+    "verfassungsaenderung": {
+      "label": "Constitutional amendment (2/3)",
+      "text": "Art. 79(2) GG: Amendments to the Basic Law need two thirds of the members of the Bundestag and two thirds of the Bundesrat's votes (46 of 69). Hardly achievable without parts of the opposition."
+    },
+    "vermittlungsausschuss": {
+      "label": "Mediation committee",
+      "text": "Joint body of Bundestag and Bundesrat that seeks a compromise in disputes (Art. 77(2) GG). In the game the federal government can call it once for a rejected consent law; the Bundesrat then votes again."
+    },
+    "ja_quote": {
+      "label": "Yes share",
+      "text": "Expected share of yes votes in the Bundestag including all bonuses and penalties (e.g. lobbying, coalition agreement, opposition reaction). Above 50% a simple majority suffices; constitutional amendments need two thirds."
+    },
+    "gesetzgebungsverfahren": {
+      "label": "Legislative process",
+      "text": "Government draft → Bundestag (committee deliberation, vote) → Bundesrat (from level 2) → signature by the Federal President → entry into force. The effect on key figures only starts some months after passage."
+    },
+    "gegenfinanzierung": {
+      "label": "Counter-financing",
+      "text": "Laws with running costs need funding: cuts in a ministry, new debt within the debt brake, linking to a tax law, or a budget surplus. Each option has its own consequences."
     }
   },
   "aufmerksamkeit": {
@@ -3390,7 +3522,8 @@
       "positiv": "positive",
       "gemischt": "mixed",
       "kritisch": "critical"
-    }
+    },
+    "haushaltslage": "The budget deficit at the end of the term lowers soundness (factor {{f}})."
   },
   "verfassungskompromiss": {
     "titel": "Constitutional compromise with the opposition",
@@ -3481,5 +3614,9 @@
       "mittel": "medium",
       "niedrig": "low"
     }
+  },
+  "confirm": {
+    "einbringenMessage": "Introduce “{{name}}” in the Bundestag?",
+    "lobbyingMessage": "Lobby for “{{name}}”? This improves the yes share in the Bundestag."
   }
 }

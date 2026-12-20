@@ -87,16 +87,35 @@
   color: var(--text);
 }
 
+.euKlimaHint {
+  margin: -0.4rem 0 0.75rem;
+  font-size: 12px;
+  color: var(--text2);
+}
+
 .euKlimaItems {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 24px;
 }
 
 .euKlimaItem {
   display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.euKlimaKopf {
+  display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.euKlimaWert {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
 }
 
 .feldIcon {
@@ -105,7 +124,6 @@
 }
 
 .euKlimaBar {
-  flex: 1;
   height: 6px;
   background: var(--bg4);
   border-radius: 3px;
@@ -131,9 +149,29 @@
 }
 
 .feldKurz {
-  font-size: 10px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.potentialKosten {
   color: var(--text2);
-  min-width: 60px;
+  font-size: 11px;
+}
+
+.mehrAnzeigen {
+  margin-top: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  background: transparent;
+  border: 1px dashed var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text2);
+  cursor: pointer;
+}
+
+.mehrAnzeigen:hover {
+  color: var(--text);
+  border-color: var(--gold);
 }
 
 .euRouteAktiv {

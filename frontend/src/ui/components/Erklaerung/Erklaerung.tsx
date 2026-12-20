@@ -3,7 +3,7 @@
  * Inline = dezente gepunktete Unterlinie, Icon = kleines ?-Icon daneben.
  * Texte kommen lokalisiert aus `game:begriffe.<key>.{label,text}`.
  */
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BEGRIFF_KEYS } from '../../../constants/begriffe';
 import styles from './Erklaerung.module.css';
@@ -21,6 +21,7 @@ export function Erklaerung({ begriff, kinder, inline = true }: ErklaerungProps) 
   const { t } = useTranslation('game');
   const [showTooltip, setShowTooltip] = useState(false);
   const wrapperRef = useRef<HTMLSpanElement>(null);
+  const tooltipId = `erklaerung-${begriff}-${useId().replace(/:/g, '')}`;
   const bekannt = BEGRIFF_KEYS.has(begriff);
 
   useEffect(() => {
@@ -44,14 +45,28 @@ export function Erklaerung({ begriff, kinder, inline = true }: ErklaerungProps) 
       className={`${styles.wrapper} ${inline ? styles.wrapperInline : styles.wrapperIcon}`}
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
-      role="tooltip"
-      aria-describedby={showTooltip ? `erklaerung-${begriff}` : undefined}
+      // Tastatur & Touch: per Fokus bzw. Tippen erreichbar, Escape schließt
+      role="button"
+      tabIndex={0}
+      onFocus={() => setShowTooltip(true)}
+      onBlur={() => setShowTooltip(false)}
+      onClick={() => setShowTooltip(true)}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && showTooltip) {
+          e.stopPropagation();
+          setShowTooltip(false);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setShowTooltip((v) => !v);
+        }
+      }}
+      aria-describedby={showTooltip ? tooltipId : undefined}
     >
       {kinder ?? t(`begriffe.${begriff}.label`)}
       {!inline && <span className={styles.icon} aria-hidden>?</span>}
       {showTooltip && (
         <span
-          id={`erklaerung-${begriff}`}
+          id={tooltipId}
           className={styles.tooltip}
           role="tooltip"
         >

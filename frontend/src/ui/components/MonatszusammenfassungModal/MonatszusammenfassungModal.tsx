@@ -178,14 +178,11 @@ export function MonatszusammenfassungModal({
               {diff.beschlosseneGesetze.map((id) => {
                 const meta = getGesetzMeta(laws, id);
                 const name = meta?.kurz ?? id;
-                const pct = meta?.ja != null ? Math.round(meta.ja) : null;
-                const key =
-                  pct != null
-                    ? 'monatszusammenfassung.gesetzBeschlossenBt'
-                    : 'monatszusammenfassung.gesetzBeschlossen';
+                // law.ja ist die Grundzustimmung, nicht das Abstimmungsergebnis — „beschlossen (BT: 50 %)“
+                // las sich wie eine verfehlte Mehrheit. Daher ohne Prozentangabe.
                 return (
                   <p key={id} className={`${styles.line} ${styles.linePositiv}`}>
-                    {pct != null ? t(key, { name, pct }) : t(key, { name })}
+                    {t('monatszusammenfassung.gesetzBeschlossen', { name })}
                   </p>
                 );
               })}
@@ -283,10 +280,14 @@ export function MonatszusammenfassungModal({
                 return (
                   <div key={`${h.akteurId}-${h.delta}`} className={styles.medienRow}>
                     <span className={styles.medienAkteur}>{h.akteurLabel}</span>
-                    <span className={farbe} title={t(tooltipKey)}>
-                      {' '}
+                    <span className={`${styles.medienDelta} ${farbe}`} title={t(tooltipKey)}>
+                      {t(`monatszusammenfassung.medienBedeutung.${h.delta_bedeutung === 'reichweite' ? 'reichweite' : 'stimmung'}`)}{' '}
                       {sign}
                       {h.delta}
+                      <span className={styles.medienWertung}>
+                        {' · '}
+                        {t(gutFuerSpieler ? 'monatszusammenfassung.medienGut' : 'monatszusammenfassung.medienSchlecht')}
+                      </span>
                     </span>
                     <span className={styles.medienGrund}>{h.grund}</span>
                   </div>

@@ -29,6 +29,12 @@ const GLOSSAR_KEYS: GlossarEntry[] = [
   { key: 'ebenenwechsel', category: 'grundlagen' },
   { key: 'bundesrat', category: 'grundlagen' },
   { key: 'einspruchsgesetz', category: 'grundlagen' },
+  { key: 'gesetzgebungsverfahren', category: 'grundlagen' },
+  { key: 'verfassungsaenderung', category: 'grundlagen' },
+  { key: 'vermittlungsausschuss', category: 'grundlagen' },
+  { key: 'gegenfinanzierung', category: 'haushalt' },
+  { key: 'framing', category: 'medien' },
+  { key: 'lobbying', category: 'koalition' },
 ];
 
 const CATEGORIES: GlossarCategory[] = ['grundlagen', 'haushalt', 'koalition', 'medien'];

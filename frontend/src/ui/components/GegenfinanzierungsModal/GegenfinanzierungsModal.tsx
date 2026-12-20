@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { GegenfinanzierungsOption } from '../../../core/systems/economics/gegenfinanzierung';
 import { Building2, Coins, BarChart3, Landmark, AlertTriangle } from '../../icons';
 import { Modal } from '../Modal/Modal';
+import { Erklaerung } from '../Erklaerung/Erklaerung';
 import styles from './GegenfinanzierungsModal.module.css';
 
 interface GegenfinanzierungsModalProps {
@@ -98,7 +99,10 @@ export function GegenfinanzierungsModal({
       dialogClassName={styles.modal}
       ariaLabelledBy="gegenfinanzierung-title"
     >
-        <h3 id="gegenfinanzierung-title" className={styles.title}>{t('game:gegenfinanzierung.title')} — {gesetzTitel}</h3>
+        <h3 id="gegenfinanzierung-title" className={styles.title}>
+          <Erklaerung begriff="gegenfinanzierung" kinder={t('game:gegenfinanzierung.title')} />
+          <span className={styles.titleGesetz}>{gesetzTitel}</span>
+        </h3>
         <p className={styles.kostenHinweis}>
           {t('game:gegenfinanzierung.kostenHinweis', {
             kosten: formatMrdShort(kosten, mrdUnit),
@@ -201,12 +205,15 @@ export function GegenfinanzierungsModal({
                               <span className={styles.einsparung}>+{einsparung} {mrdUnit}</span>
                             )}
                             {moodMalus != null && moodMalus < 0 && (
-                              <span className={styles.moodMalus}>Mood {moodMalus < 0 ? '' : '+'}{moodMalus}</span>
+                              <span className={styles.moodMalus}>
+                                {t('game:gegenfinanzierung.ministerStimmung', { delta: moodMalus, defaultValue: `Ministerstimmung ${moodMalus}` })}
+                              </span>
                             )}
                             {milieuReaktionen && Object.keys(milieuReaktionen).length > 0 && (
                               <span className={styles.milieuEffekte}>
+                                {t('game:gegenfinanzierung.milieus', 'Milieus')}:{' '}
                                 {Object.entries(milieuReaktionen)
-                                  .map(([m, d]) => `${m} ${d >= 0 ? '+' : ''}${d}`)
+                                  .map(([m, d]) => `${t(`game:milieu.${m}`, { defaultValue: m })} ${d >= 0 ? '+' : '−'}${Math.abs(d)}`)
                                   .join(', ')}
                               </span>
                             )}

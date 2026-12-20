@@ -24,7 +24,8 @@ export function CharacterRow({ character }: CharacterRowProps) {
   const cooldowns = useGameStore((s) => s.state.charGespraechCooldowns);
   const doKabinettsgespraech = useGameStore((s) => s.doKabinettsgespraech);
   const { id, initials, color, mood, loyalty } = character;
-  const MoodIcon = MOOD_ICONS[Math.min(4, Math.max(0, mood))];
+  const moodStufe = Math.min(4, Math.max(0, mood));
+  const MoodIcon = MOOD_ICONS[moodStufe];
 
   const badgeColor = character.partei_farbe ?? color;
 
@@ -70,8 +71,12 @@ export function CharacterRow({ character }: CharacterRowProps) {
             {character.role || t(`game:chars.${id}.role`)}
           </span>
         </div>
-        <span className={styles.mood} title={t('game:kabinett.stimmungTooltip', { value: mood, max: 4 })}>
+        <span
+          className={`${styles.mood} ${styles[`mood${moodStufe}`]}`}
+          title={t('game:kabinett.stimmungTooltip', { value: mood, max: 4 })}
+        >
           <MoodIcon size={16} aria-hidden />
+          <span className={styles.moodText}>{t(`game:mood.${moodStufe}`)}</span>
         </span>
       </button>
       <button
@@ -90,8 +95,12 @@ export function CharacterRow({ character }: CharacterRowProps) {
           doKabinettsgespraech(id);
         }}
       >
-        <MessageCircle size={16} aria-hidden />
-        {onCooldown && <span className={styles.cooldownBadge}>{cooldownRemaining}M</span>}
+        <MessageCircle size={14} aria-hidden />
+        <span className={styles.gespraechText}>
+          {onCooldown
+            ? t('game:kabinett.gespraechCooldownKurz', { count: cooldownRemaining, defaultValue: `noch ${cooldownRemaining} Mo.` })
+            : t('game:kabinett.gespraechKurz', { pk: 8, defaultValue: 'Gespräch · 8 PK' })}
+        </span>
       </button>
     </div>
   );

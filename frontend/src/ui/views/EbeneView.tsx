@@ -86,6 +86,7 @@ export function EbeneView({ type }: EbeneViewProps) {
       : null;
 
   const [selectedLaw, setSelectedLaw] = useState<Law | null>(null);
+  const [alleAnzeigen, setAlleAnzeigen] = useState(false);
 
   const getGesetz = (id: string) => state.gesetze.find((g) => g.id === id);
 
@@ -99,6 +100,9 @@ export function EbeneView({ type }: EbeneViewProps) {
       {showEUKlima && eu?.klima && Object.keys(eu.klima).length > 0 && (
         <div className={styles.euKlimaGrid}>
           <h3 className={styles.euKlimaTitle}>{t('game:eu.klimaTitle')}</h3>
+          <p className={styles.euKlimaHint}>
+            {t('game:eu.klimaHinweis', 'Wie offen die EU-Partner je Politikfeld für eine Initiative sind (0–100). Über 60 gut, unter 40 schwierig.')}
+          </p>
           <div className={styles.euKlimaItems}>
             {(politikfelder.length > 0 ? politikfelder : Object.keys(eu.klima).map((id) => ({ id }))).map(
               (feld) => {
@@ -107,16 +111,26 @@ export function EbeneView({ type }: EbeneViewProps) {
                   klimaVal > 60 ? styles.klimaGut : klimaVal > 40 ? styles.klimaMittel : styles.klimaSchlecht;
                 return (
                   <div key={feld.id} className={styles.euKlimaItem}>
-                    <span className={styles.feldIcon}><PolitikfeldIcon feldId={feld.id} size={16} /></span>
-                    <div className={styles.euKlimaBar}>
+                    <div className={styles.euKlimaKopf}>
+                      <span className={styles.feldIcon}><PolitikfeldIcon feldId={feld.id} size={16} /></span>
+                      <span className={styles.feldKurz}>
+                        {t(`game:politikfeld.${feld.id}`, feld.id)}
+                      </span>
+                      <span className={styles.euKlimaWert}>{Math.round(klimaVal)}</span>
+                    </div>
+                    <div
+                      className={styles.euKlimaBar}
+                      role="meter"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(klimaVal)}
+                      aria-label={t(`game:politikfeld.${feld.id}`, feld.id)}
+                    >
                       <div
                         className={`${styles.euKlimaFill} ${klimaClass}`}
                         style={{ width: `${klimaVal}%` }}
                       />
                     </div>
-                    <span className={styles.feldKurz}>
-                      {t(`game:politikfeld.${feld.id}`, feld.id)}
-                    </span>
                   </div>
                 );
               }
@@ -289,9 +303,11 @@ export function EbeneView({ type }: EbeneViewProps) {
       {potentialLaws.length > 0 && (
         <div className={styles.potential}>
           <h3 className={styles.potentialTitle}>{t('game:ebene.potentialTitle')}</h3>
-          <p className={styles.potentialHint}>{t('game:ebene.potentialHint')}</p>
+          <p className={styles.potentialHint}>
+            {t(`game:ebene.potentialHintTyp.${type}`, { defaultValue: t('game:ebene.potentialHint') })}
+          </p>
           <div className={styles.potentialGrid}>
-            {potentialLaws.slice(0, 8).map((law) => {
+            {(alleAnzeigen ? potentialLaws : potentialLaws.slice(0, 8)).map((law) => {
               const zeile = ebeneGesetzAnzeige(law, t);
               return (
                 <div key={law.id} className={styles.potentialCard}>
@@ -322,11 +338,26 @@ export function EbeneView({ type }: EbeneViewProps) {
                     onClick={() => setSelectedLaw(law)}
                   >
                     {t(`game:ebene.startPilot.${type}`)}
+                    {type === 'land' && (
+                      <span className={styles.potentialKosten}> · {LAENDER_PILOT_PK} PK · {LAENDER_PILOT_MONATE} Mo.</span>
+                    )}
                   </button>
                 </div>
               );
             })}
           </div>
+          {potentialLaws.length > 8 && (
+            <button
+              type="button"
+              className={styles.mehrAnzeigen}
+              onClick={() => setAlleAnzeigen((v) => !v)}
+              aria-expanded={alleAnzeigen}
+            >
+              {alleAnzeigen
+                ? t('game:ebene.wenigerAnzeigen', 'Weniger anzeigen')
+                : t('game:ebene.alleAnzeigen', { count: potentialLaws.length, defaultValue: `Alle ${potentialLaws.length} anzeigen` })}
+            </button>
+          )}
         </div>
       )}
 

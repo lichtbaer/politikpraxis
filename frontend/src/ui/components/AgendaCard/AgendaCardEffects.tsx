@@ -26,13 +26,15 @@ interface AgendaCardEffectsProps {
 }
 
 export function AgendaCardEffects({ law, complexity, kongruenz, geschaetztePkKosten, spielraum, jahresbudget }: AgendaCardEffectsProps) {
-  const { t } = useTranslation(['common', 'game']);
+  const { t, i18n } = useTranslation(['common', 'game']);
+  const zahl = new Intl.NumberFormat(i18n.language === 'en' ? 'en-GB' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   return (
     <>
       {law.status === 'entwurf' && law.effekte && Object.values(law.effekte).some(v => v !== 0) && (
         <div className={styles.effectPreview}>
-          <span className={styles.effectPreviewLabel}>{t('game:gesetz.erwarteteWirkung')}:</span>
+          <span className={styles.effectPreviewLabel}>{t('game:gesetz.erwarteteWirkung')}</span>
+          <span className={styles.effectLegende}>{t('game:gesetz.wirkungLegende', 'grün = gut für dich, rot = ungünstig')}</span>
           <div className={styles.effectPreviewTags}>
             {Object.entries(law.effekte).map(([k, v]) => {
               if (!v || v === 0) return null;
@@ -40,17 +42,17 @@ export function AgendaCardEffects({ law, complexity, kongruenz, geschaetztePkKos
               const kpiInverted = new Set(['al', 'gi']);
               const isGood = kpiInverted.has(k) ? v < 0 : v > 0;
               const begriff = KPI_TO_BEGRIFF[k];
+              const label = begriff ? t(`game:begriffe.${begriff}.label`) : (kpiLabels[k] ?? k);
+              const wert = `${v > 0 ? '+' : '−'}${zahl.format(Math.abs(v))}`;
               return (
                 <span
                   key={k}
                   className={`${styles.effectPreviewTag} ${isGood ? styles.effectPreviewPos : styles.effectPreviewNeg}`}
+                  aria-label={`${label} ${wert} — ${isGood ? t('game:gesetz.wirkungGut', 'gut für dich') : t('game:gesetz.wirkungSchlecht', 'ungünstig')}`}
                 >
-                  {begriff ? (
-                    <Erklaerung begriff={begriff} kinder={kpiLabels[k] ?? k} inline={false} />
-                  ) : (
-                    kpiLabels[k] ?? k
-                  )}{' '}
-                  {v > 0 ? '+' : ''}{v.toFixed(1)}
+                  <span className={styles.effectArrow} aria-hidden>{v > 0 ? '▲' : '▼'}</span>
+                  {begriff ? <Erklaerung begriff={begriff} kinder={label} /> : label}
+                  <span className={styles.effectValue}>{wert}</span>
                 </span>
               );
             })}

@@ -154,7 +154,8 @@
       "bund": "Bund",
       "eu": "EU",
       "land": "Land",
-      "kommune": "Kommune"
+      "kommune": "Kommune",
+      "kommunen": "Kommunen"
     },
     "gratis": "gratis",
     "manualSaveOk": "Spielstand in der Cloud gespeichert",

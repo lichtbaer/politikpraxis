@@ -43,7 +43,7 @@ const SKANDAL_IDS = new Set([
 const KOALITION_EVENT_IDS = new Set(['koalitionsbruch', 'koalitionskrise_ultimatum']);
 
 export function EventCard({ event, onChoice, headerClass: headerClassOverride, headerColor, icon: iconOverride, showMedienklimaDelta, currentPk }: EventCardProps) {
-  const { t } = useTranslation('game');
+  const { t, i18n } = useTranslation('game');
   const isSkandal = SKANDAL_IDS.has(event.id);
   const isKoalition = KOALITION_EVENT_IDS.has(event.id);
   const headerClass = headerClassOverride ?? (isSkandal ? `${styles.header} ${styles.headerSkandal}` : isKoalition && headerColor ? `${styles.header}` : `${styles.header} ${TYPE_CLASS[event.type]}`);
@@ -73,7 +73,9 @@ export function EventCard({ event, onChoice, headerClass: headerClassOverride, h
         <div className={styles.choices}>
           {event.choices.map((choice, i) => {
             const choiceLabel = choice.label || t(`game:${ns}.${event.id}.choices.${i}.label`);
-            const choiceDesc = choice.desc || t(`game:${ns}.${event.id}.choices.${i}.desc`);
+            // Leere Beschreibung im Inhalt heißt „keine“ — nicht auf einen (fehlenden) Übersetzungsschlüssel ausweichen
+            const descKey = `game:${ns}.${event.id}.choices.${i}.desc`;
+            const choiceDesc = choice.desc || (i18n.exists(descKey) ? t(descKey) : '');
             const canAfford = currentPk == null || choice.cost <= 0 || choice.cost <= currentPk;
             return (
               <button

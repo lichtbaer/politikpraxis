@@ -77,7 +77,7 @@ export function AgendaCardActions({
             )}
             <button
               type="button"
-              className={styles.btn}
+              className={`${styles.btn} ${styles.btnPrimary}`}
               disabled={!canEinbringen}
               title={einbringenTooltip}
               onClick={() => {
@@ -88,7 +88,8 @@ export function AgendaCardActions({
                     actions.einbringen(law.id);
                   }
                 };
-                if (geschaetztePkKosten > 10) {
+                // Mit Framing zeigt der Framing-Dialog Kosten und Abbruch — keine zweite Abfrage davor
+                if (geschaetztePkKosten > 10 && !hasFraming) {
                   setPendingAction({
                     title: t('game:agenda.einbringen'),
                     message: t('game:confirm.einbringenMessage', { name: law.titel || t(`game:laws.${law.id}.titel`), defaultValue: `Gesetz "${law.titel || t(`game:laws.${law.id}.titel`)}" wirklich einbringen?` }),
@@ -334,6 +335,8 @@ export function AgendaCardActions({
             setShowFramingModal(false);
           }}
           onClose={() => setShowFramingModal(false)}
+          pkKosten={geschaetztePkKosten}
+          currentPk={pk}
         />
       )}
     </>

@@ -154,7 +154,8 @@
       "bund": "Federal",
       "eu": "EU",
       "land": "State",
-      "kommune": "Municipal"
+      "kommune": "Municipal",
+      "kommunen": "Municipalities"
     },
     "gratis": "free",
     "manualSaveOk": "Game saved to the cloud",

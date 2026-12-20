@@ -19,16 +19,11 @@
   line-height: 1.6;
 }
 
+/* Spaltenzahl folgt der verfügbaren Breite — feste 4 Spalten liefen bei 1440 px über den Rand */
 .karten {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
-}
-
-@media (max-width: 900px) {
-  .karten {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 /* SMA-302: Hover-State auf Verbands-Karten */
@@ -241,4 +236,89 @@
 
 .btnSecondary:hover {
   background: var(--bg3);
+}
+
+/* Zugeständnisse: Folgen vor dem Klick sichtbar */
+.tradeoffs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tradeoffsTitel {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text3);
+  cursor: help;
+}
+
+.tradeoff {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.tradeoff:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.tradeoff:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.tradeoff:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tradeoffKopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.tradeoffLabel {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tradeoffKosten {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--gold);
+}
+
+.tradeoffDesc {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text2);
+}
+
+.tradeoffFolgen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  font-size: 11px;
+}
+
+.folgeGut {
+  color: var(--green);
+}
+
+.folgeSchlecht {
+  color: var(--red);
 }

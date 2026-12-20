@@ -74,9 +74,21 @@
 
 .mood {
   flex-shrink: 0;
-  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
   line-height: 1;
+  color: var(--text2);
 }
+
+.moodText {
+  min-width: 92px;
+}
+
+.mood0, .mood1 { color: var(--red); }
+.mood2 { color: var(--text2); }
+.mood3, .mood4 { color: var(--green); }
 
 /* SMA-316: overflow visible, damit Icon-Button nicht abgeschnitten wird */
 .rowWrap {
@@ -92,9 +104,9 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 4px 6px;
+  padding: 5px 9px;
   min-width: 28px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   font-family: var(--sans);
   border: 1px solid var(--border);
@@ -118,4 +130,8 @@
 .gespraechBtn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.gespraechText {
+  margin-left: 4px;
 }

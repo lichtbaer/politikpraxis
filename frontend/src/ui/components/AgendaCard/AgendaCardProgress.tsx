@@ -89,7 +89,7 @@ export function AgendaCardProgress({ law, state, complexity, projekt, boni, acti
                 </div>
               ))}
               <div className={`${styles.jaBreakdownRow} ${styles.jaBreakdownEffektiv}`}>
-                <span>{t('game:bundestag.jaBreakdown.effektiv')}</span>
+                <span><Erklaerung begriff="ja_quote" kinder={t('game:bundestag.jaBreakdown.effektiv')} /></span>
                 <span>{jaBreakdown.effectiveJa}%</span>
               </div>
               {jaBreakdown.abweichlerRisiko > 0 && (

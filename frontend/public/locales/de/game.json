@@ -1628,7 +1628,10 @@
       "title": "Beziehungen im Kabinett",
       "verbuendet": "Verbündet mit {{name}}",
       "verfeindet": "Verfeindet mit {{name}}"
-    }
+    },
+    "gespraechKurz": "Gespräch · {{pk}} PK",
+    "gespraechCooldownKurz_one": "wieder in {{count}} Mo.",
+    "gespraechCooldownKurz_other": "wieder in {{count}} Mo."
   },
   "bundestag": {
     "title": "Bundestag",
@@ -1723,7 +1726,7 @@
     }
   },
   "eu": {
-    "klimaTitle": "EU-Klima-Scores",
+    "klimaTitle": "EU-Klima je Politikfeld",
     "aktiveRoute": "Aktive Route",
     "erfolgschance": "Erfolgschance: {{pct}}%",
     "lobbyingRunde": "Lobbying-Runde",
@@ -1740,7 +1743,8 @@
       "stufe3": "EuGH-Urteil: Zwangsgeld läuft",
       "verfahrenTooltip": "Vertragsverletzungsverfahren (Art. 258/260 AEUV): Mahnschreiben, begründete Stellungnahme, Klage vor dem EuGH mit Zwangsgeld. Die Umsetzung beendet das Verfahren.",
       "button": "Umsetzen"
-    }
+    },
+    "klimaHinweis": "Wie offen die EU-Partner je Politikfeld für eine Initiative sind (0–100). Über 60 gut, unter 40 schwierig."
   },
   "ebene": {
     "eu": "Gesetze über die EU-Ebene vorantreiben. Längere Laufzeit, aber umgeht den Bundesrat.",
@@ -1763,7 +1767,14 @@
     "laenderGipfelDesc": "12 PK — Verbessert Bundesrat-Beziehungen.",
     "pilotBeschleunigen": "Pilotprojekt beschleunigen",
     "pilotBeschleunigenDesc": "6 PK — +1 Monat Fortschritt.",
-    "aktionen": "Aktionen"
+    "aktionen": "Aktionen",
+    "potentialHintTyp": {
+      "kommune": "Wähle ein Gesetz, um es in einer Stadt als Pilotprojekt zu erproben.",
+      "land": "Wähle ein Gesetz, um es in einem Land als Pilotprojekt zu erproben.",
+      "eu": "Wähle ein Gesetz, um es auf EU-Ebene als Initiative vorzubereiten."
+    },
+    "alleAnzeigen": "Alle {{count}} Gesetze anzeigen",
+    "wenigerAnzeigen": "Weniger anzeigen"
   },
   "ticker": {
     "label": "NACHRICHTEN"
@@ -1859,7 +1870,12 @@
     "kabinettText_one": "Dein Kabinett. {{count}} Persönlichkeit, {{count}} Agenda.",
     "kabinettText_other": "Dein Kabinett. {{count}} Persönlichkeiten, {{count}} Agenden.",
     "agendaPflichtHinweis": "Auf dieser Stufe gewinnst du, wenn du alle gewählten Ziele bis zur Wahl erreichst — den Stand siehst du links in der Agenda.",
-    "agendaSubtitleOhneKoalition": "Setze deine Schwerpunkte für diese Legislatur."
+    "agendaSubtitleOhneKoalition": "Setze deine Schwerpunkte für diese Legislatur.",
+    "defaultGovNameG": {
+      "sie": "Die Kanzlerin",
+      "er": "Der Kanzler",
+      "they": "Kanzler*in"
+    }
   },
   "gameSetup": {
     "title": "Spielstart",
@@ -1962,7 +1978,10 @@
     "politikfeldDruck": "Politikfeld-Druck",
     "keinAktiverDruck": "Kein aktiver Druck",
     "letzteWirtschaftsReaktion": "Reagiert auf: {{sektor}} ({{detail}})",
-    "wirtschaftsReaktionZustand": "Zustand {{zustand}}/100"
+    "wirtschaftsReaktionZustand": "Zustand {{zustand}}/100",
+    "tradeoffsTitel": "Zugeständnisse",
+    "tradeoffsTooltip": "Ein Zugeständnis verbessert die Beziehung zum Verband sofort um 15 Punkte, hat aber die aufgeführten Folgen. Konkurrierende Verbände können verärgert reagieren.",
+    "folgeBeziehung": "Beziehung {{delta}}"
   },
   "haushaltsdebatte": {
     "entwurfTitle": "Haushaltsentwurf {{jahr}}",
@@ -2046,7 +2065,10 @@
     "steuergesetz": "Steuergesetz",
     "wartetAuf": "Wartet auf: {{gesetz}}",
     "erwarteteWirkung": "Erwartete Wirkung",
-    "wirkungNach": "nach {{months}} Mo."
+    "wirkungNach": "nach {{months}} Mo.",
+    "wirkungLegende": "▲▼ = Richtung · grün = gut für dich, rot = ungünstig",
+    "wirkungGut": "gut für dich",
+    "wirkungSchlecht": "ungünstig"
   },
   "gesetzAgenda": {
     "title": "Gesetz-Agenda",
@@ -2071,7 +2093,7 @@
     "filterAktiv": "Aktiv",
     "filterAktivTooltip": "Nur Gesetze mit laufendem Verfahren (z. B. Ausschuss, Abstimmung).",
     "filterBlockiert": "Blockiert",
-    "filterBlockiertTooltip": "Nur Gesetze, die derzeit blockiert sind.",
+    "filterBlockiertTooltip": "Gesetze, die im Bundestag oder Bundesrat gescheitert sind, und Einsprüche des Bundesrats, über die du entscheiden musst.",
     "filterBeschlossen": "Beschlossen",
     "filterBeschlossenTooltip": "Nur bereits verabschiedete Gesetze.",
     "sortStandard": "Standard",
@@ -2083,7 +2105,35 @@
     "searchPlaceholder": "Gesetz suchen…",
     "keineErgebnisse": "Keine Gesetze gefunden.",
     "gesetzeCount_one": "{{count}} Gesetz",
-    "gesetzeCount_other": "{{count}} Gesetze"
+    "gesetzeCount_other": "{{count}} Gesetze",
+    "empfohlenTooltip": "Gehört zu den fünf Gesetzen mit dem höchsten Empfehlungswert (Eignung) — passend zu Lage und Ausrichtung.",
+    "scoreLabel": "Eignung",
+    "kopf": {
+      "einbringenKosten": "Einbringen: {{pk}} PK",
+      "abstimmungIn_one": "Abstimmung im Bundestag in {{count}} Monat",
+      "abstimmungIn_other": "Abstimmung im Bundestag in {{count}} Monaten",
+      "jaQuote": "Ja-Quote {{ja}} %",
+      "wirkungNach_one": "Wirkung {{count}} Monat nach Beschluss",
+      "wirkungNach_other": "Wirkung {{count}} Monate nach Beschluss",
+      "bundesratIn_one": "Bundesrat entscheidet in {{count}} Monat",
+      "bundesratIn_other": "Bundesrat entscheidet in {{count}} Monaten",
+      "entscheidungNoetig": "Entscheidung nötig — Karte öffnen",
+      "ausweichMoeglich": "Ausweichroute möglich",
+      "wirktIn_one": "Wirkung in {{count}} Monat",
+      "wirktIn_other": "Wirkung in {{count}} Monaten",
+      "inKraft": "In Kraft"
+    },
+    "filterVerfahren": "Im Verfahren",
+    "filterVerfahrenTooltip": "Eingebrachte Gesetze, die noch laufen: Bundestag, Bundesrat, Ausweichroute oder beim Bundespräsidenten.",
+    "filterGruppeStatus": "Status",
+    "filterGruppeSortierung": "Reihenfolge",
+    "druckLabel": "Druck",
+    "druckTooltip": "Politikfeld-Druck: {{wert}}/100. Steigt, wenn ein Feld lange unbearbeitet bleibt — Verbände und Milieus werden ungeduldig.",
+    "pendingIn_one": "in {{count}} Monat",
+    "pendingIn_other": "in {{count}} Monaten",
+    "pendingTitle": "Ausstehende Wirkungen beschlossener Gesetze",
+    "pendingNaechste_one": "nächste in {{count}} Monat",
+    "pendingNaechste_other": "nächste in {{count}} Monaten"
   },
   "gegenfinanzierung": {
     "title": "Gegenfinanzierung erforderlich",
@@ -2092,9 +2142,9 @@
     "ressortWaehlen": "Ressort auswählen",
     "steuergesetzWaehlen": "Steuergesetz auswählen",
     "ressortDesc": "Kürzungen in einem Ressort decken die Kosten.",
-    "schuldenSpielraum": "Schuldenbremse-Spielraum: {{spielraum}} Mrd. verbleibend",
+    "schuldenSpielraum": "Schuldenbremse-Spielraum: {{spielraum}} verbleibend",
     "steuergesetzDesc": "Das Gesetz tritt erst in Kraft, wenn das Steuergesetz beschlossen ist.",
-    "ueberschussSpielraum": "Aktueller Überschuss: {{saldo}} Mrd.",
+    "ueberschussSpielraum": "Aktueller Saldo: {{saldo}}",
     "lehmannWarnung": "Robert Lehmann wird negativ reagieren",
     "bestaetigenEinbringen": "Bestätigen & Einbringen ({{pk}} PK)",
     "ressort": {
@@ -2104,7 +2154,9 @@
       "umwelt": "Umwelt",
       "wirtschaft": "Wirtschaft",
       "digital": "Digital"
-    }
+    },
+    "ministerStimmung": "Ministerstimmung {{delta}}",
+    "milieus": "Milieus"
   },
   "agenda": {
     "title": "Gesetzliche Agenda",
@@ -2282,7 +2334,17 @@
       "kritisch": "BR-Stellungnahme: kritisch",
       "ablehnend": "BR-Stellungnahme: ablehnend"
     },
-    "stellungnahmeTooltip": "Art. 76 Abs. 2 GG: Im ersten Durchgang nimmt der Bundesrat zu Regierungsvorlagen Stellung. Die Tendenz ist eine grobe Momentaufnahme beim Einbringen, keine sichere Prognose. Bis zur Abstimmung kannst du sie mit Lobbying, Trade-offs und Ländergesprächen noch drehen."
+    "stellungnahmeTooltip": "Art. 76 Abs. 2 GG: Im ersten Durchgang nimmt der Bundesrat zu Regierungsvorlagen Stellung. Die Tendenz ist eine grobe Momentaufnahme beim Einbringen, keine sichere Prognose. Bis zur Abstimmung kannst du sie mit Lobbying, Trade-offs und Ländergesprächen noch drehen.",
+    "beziehungTooltip": "Beziehung zur Bundesregierung: {{wert}}/100. Unter 40 besteht Blockade-Risiko.",
+    "thema": {
+      "abhaengung": "Abgehängte Regionen",
+      "energie": "Energie",
+      "eu_skepsis": "EU-Skepsis",
+      "industrie": "Industrie",
+      "landwirtschaft": "Landwirtschaft",
+      "migration": "Migration",
+      "strukturwandel": "Strukturwandel"
+    }
   },
   "endScreen": {
     "won": "Wiedergewählt",
@@ -2320,7 +2382,8 @@
       "budgetPositive": "Haushalt im Plus",
       "debtBrakeBreached": "Schuldenbremse gerissen",
       "campaignCompleted": "Wahlkampf durchlaufen"
-    }
+    },
+    "zielVerfehlt": "Ziel verfehlt"
   },
   "auswertung": {
     "achievementUnlockedToast": "🏆 Erfolg freigeschaltet: {{title}}",
@@ -2493,13 +2556,40 @@
       "einspruchsgesetz": {
         "term": "Einspruchs- vs. Zustimmungsgesetz",
         "explanation": "Art. 77/78 GG: Die meisten Bundesgesetze sind Einspruchsgesetze — sie kommen zustande, wenn der Bundesrat keinen Einspruch mit Mehrheit (35/69) einlegt; einen Einspruch kann der Bundestag mit absoluter Mehrheit zurückweisen (bei 2/3-Einspruch mit 2/3). Zustimmungsgesetze (z. B. Länderverwaltung, Steuern mit Länderanteil, Grundgesetzänderungen) brauchen die aktive Zustimmung; bei Ablehnung bleibt der Vermittlungsausschuss mit erneuter Abstimmung — erst danach ist das Gesetz endgültig gescheitert."
+      },
+      "gesetzgebungsverfahren": {
+        "term": "Gesetzgebungsverfahren",
+        "explanation": "Regierungsentwurf → Bundestag (Ausschussberatung, Abstimmung) → Bundesrat (ab Stufe 2) → Ausfertigung durch den Bundespräsidenten → Inkrafttreten. Die Wirkung auf die Kennzahlen setzt erst einige Monate nach dem Beschluss ein."
+      },
+      "vermittlungsausschuss": {
+        "term": "Vermittlungsausschuss",
+        "explanation": "Gemeinsames Gremium aus Bundestag und Bundesrat, das bei Streit einen Kompromiss sucht (Art. 77 Abs. 2 GG). Im Spiel kann die Bundesregierung ihn bei einem abgelehnten Zustimmungsgesetz einmal anrufen; danach stimmt der Bundesrat erneut ab."
+      },
+      "gegenfinanzierung": {
+        "term": "Gegenfinanzierung",
+        "explanation": "Gesetze mit laufenden Kosten brauchen eine Finanzierung: Kürzung in einem Ressort, neue Schulden im Rahmen der Schuldenbremse, Kopplung an ein Steuergesetz oder ein Haushaltsüberschuss. Jede Variante hat eigene Folgen."
+      },
+      "framing": {
+        "term": "Framing",
+        "explanation": "Wie ein Gesetz der Öffentlichkeit präsentiert wird. Das gleiche Gesetz kann als \"Klimaschutz\" oder als \"Wirtschaftsbelastung\" geframt werden — mit unterschiedlichen Effekten auf Milieus und Medienklima."
+      },
+      "lobbying": {
+        "term": "Lobbying",
+        "explanation": "Gezieltes Einwirken auf politische Entscheidungsträger. Im Spiel: du kannst Verbände und Bundesratsfraktionen mit PK beeinflussen um Mehrheiten zu sichern."
+      },
+      "verfassungsaenderung": {
+        "term": "Grundgesetzänderung (2/3)",
+        "explanation": "Art. 79 Abs. 2 GG: Änderungen des Grundgesetzes brauchen zwei Drittel der Mitglieder des Bundestages und zwei Drittel der Stimmen des Bundesrates (46 von 69). Ohne Teile der Opposition kaum erreichbar."
       }
     }
   },
   "framing": {
     "title": "Wie kommunizierst du dieses Gesetz?",
     "keinFraming": "Kein Framing",
-    "abbrechen": "Abbrechen"
+    "abbrechen": "Abbrechen",
+    "intro": "Das Framing bestimmt, welche Milieus du mit dem Gesetz ansprichst. Ohne Framing gibt es keine zusätzlichen Effekte.",
+    "kosten": "Einbringen kostet {{pk}} PK",
+    "verbleibend": "danach {{pk}} PK übrig"
   },
   "pressemitteilung": {
     "title": "Pressemitteilung",
@@ -2590,7 +2680,13 @@
       "koalition_negativ": "Die Koalition wird instabiler. Erfülle Schlüsselthemen des Koalitionsvertrags oder suche in einer Koalitionsrunde das Gespräch.",
       "pk_negativ": "Dein politisches Kapital schwindet. Wähle deine Aktionen sparsamer und stärke die Zustimmung für mehr PK-Regeneration.",
       "saldo_negativ": "Der Haushaltssaldo verschlechtert sich. Prüfe Einsparungen oder Gegenfinanzierung, um die Schuldenbremse einzuhalten."
-    }
+    },
+    "medienBedeutung": {
+      "stimmung": "Stimmung",
+      "reichweite": "Reichweite"
+    },
+    "medienGut": "gut für dich",
+    "medienSchlecht": "ungünstig"
   },
   "legislaturBilanz": {
     "beat1Title": "Legislatur-Bilanz",
@@ -2996,7 +3092,15 @@
   },
   "gesetzStepper": {
     "blockiert": "Blockiert",
-    "ausweichroute": "Ausweichroute"
+    "ausweichroute": "Ausweichroute",
+    "ariaLabel": "Gesetzgebungsverfahren",
+    "aktuell": "aktuell",
+    "schritt": {
+      "entwurf": "Entwurf",
+      "bundestag": "Bundestag",
+      "bundesrat": "Bundesrat",
+      "beschlossen": "Beschlossen"
+    }
   },
   "kpiVerlauf": {
     "noData": "Noch keine Verlaufsdaten",
@@ -3277,6 +3381,34 @@
     "wahlprognose": {
       "label": "Wahlprognose",
       "text": "Aktuelle Umfragewerte — wie viele Prozent würden deine Partei wählen. Das Wahlergebnis bringt über der Wahlhürde bis zu +15, darunter bis zu −15 Punkte; Amtsabnutzung drückt die Prognose mit der Zeit. Primäres Siegkriterium ist der Dreipfeiler-Score ≥ 40 Punkte — die Wahlhürde allein entscheidet nicht."
+    },
+    "einspruchsgesetz": {
+      "label": "Einspruchsgesetz",
+      "text": "Art. 77 Abs. 3–4 GG: Das Gesetz kommt zustande, wenn der Bundesrat keinen Einspruch einlegt — der Einspruch braucht selbst eine Mehrheit (35 von 69 Stimmen), Enthaltungen lassen das Gesetz passieren. Vor dem Einspruch ruft der Bundesrat den Vermittlungsausschuss an. Der Bundestag kann den Einspruch mit absoluter Mehrheit zurückweisen (bei einem 2/3-Einspruch mit 2/3)."
+    },
+    "zustimmungsgesetz": {
+      "label": "Zustimmungsgesetz",
+      "text": "Art. 78 GG: Das Gesetz braucht die aktive Zustimmung des Bundesrats (35 von 69 Stimmen, Grundgesetzänderungen 46). Verweigert er sie, können Bundesregierung, Bundestag oder Bundesrat den Vermittlungsausschuss anrufen; danach stimmt der Bundesrat erneut ab. Scheitert auch das, ist das Gesetz gescheitert — im Spiel bleibt der Ebenenwechsel."
+    },
+    "verfassungsaenderung": {
+      "label": "Grundgesetzänderung (2/3)",
+      "text": "Art. 79 Abs. 2 GG: Änderungen des Grundgesetzes brauchen zwei Drittel der Mitglieder des Bundestages und zwei Drittel der Stimmen des Bundesrates (46 von 69). Ohne Teile der Opposition kaum erreichbar."
+    },
+    "vermittlungsausschuss": {
+      "label": "Vermittlungsausschuss",
+      "text": "Gemeinsames Gremium aus Bundestag und Bundesrat, das bei Streit einen Kompromiss sucht (Art. 77 Abs. 2 GG). Im Spiel kann die Bundesregierung ihn bei einem abgelehnten Zustimmungsgesetz einmal anrufen; danach stimmt der Bundesrat erneut ab."
+    },
+    "ja_quote": {
+      "label": "Ja-Quote",
+      "text": "Erwarteter Anteil der Ja-Stimmen im Bundestag mit allen Auf- und Abschlägen (z. B. Lobbying, Koalitionsvertrag, Reaktion der Opposition). Über 50 % reicht die einfache Mehrheit, Grundgesetzänderungen brauchen zwei Drittel."
+    },
+    "gesetzgebungsverfahren": {
+      "label": "Gesetzgebungsverfahren",
+      "text": "Regierungsentwurf → Bundestag (Ausschussberatung, Abstimmung) → Bundesrat (ab Stufe 2) → Ausfertigung durch den Bundespräsidenten → Inkrafttreten. Die Wirkung auf die Kennzahlen setzt erst einige Monate nach dem Beschluss ein."
+    },
+    "gegenfinanzierung": {
+      "label": "Gegenfinanzierung",
+      "text": "Gesetze mit laufenden Kosten brauchen eine Finanzierung: Kürzung in einem Ressort, neue Schulden im Rahmen der Schuldenbremse, Kopplung an ein Steuergesetz oder ein Haushaltsüberschuss. Jede Variante hat eigene Folgen."
     }
   },
   "aufmerksamkeit": {
@@ -3388,7 +3520,8 @@
       "positiv": "positiv",
       "gemischt": "gemischt",
       "kritisch": "kritisch"
-    }
+    },
+    "haushaltslage": "Das Haushaltsdefizit am Legislaturende drückt die Solidität (Faktor {{f}})."
   },
   "verfassungskompromiss": {
     "titel": "Verfassungskompromiss mit der Opposition",
@@ -3479,5 +3612,9 @@
       "mittel": "mittel",
       "niedrig": "niedrig"
     }
+  },
+  "confirm": {
+    "einbringenMessage": "„{{name}}“ in den Bundestag einbringen?",
+    "lobbyingMessage": "Lobbying für „{{name}}“ betreiben? Das verbessert die Ja-Quote im Bundestag."
   }
 }
