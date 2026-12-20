@@ -221,10 +221,12 @@ export function strategieNurAusgaben(
 ): StrategyAction {
   const ausgaben = verfuegbareGesetze(state, content, complexity)
     .filter(g => (g.kosten_laufend ?? 0) > 2 || (g.effekte.hh ?? 0) < -0.3)
+    // Teuerste zuerst, wie beim Schuldenmacher. Vorher aufsteigend und mit hh ohne
+    // Betrag: Die Strategie wählte die billigsten Gesetze der Liste.
     .sort((a, b) => {
-      const scoreA = (a.kosten_laufend ?? 0) * 12 + ((a.effekte.hh ?? 0) * 10);
-      const scoreB = (b.kosten_laufend ?? 0) * 12 + ((b.effekte.hh ?? 0) * 10);
-      return scoreA - scoreB;
+      const scoreA = (a.kosten_laufend ?? 0) * 12 + Math.abs(Math.min(a.effekte.hh ?? 0, 0)) * 10;
+      const scoreB = (b.kosten_laufend ?? 0) * 12 + Math.abs(Math.min(b.effekte.hh ?? 0, 0)) * 10;
+      return scoreB - scoreA;
     });
   if (ausgaben.length > 0 && state.pk >= 15) {
     return { typ: 'einbringen', gesetzId: ausgaben[0].id };
