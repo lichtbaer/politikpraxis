@@ -288,18 +288,12 @@ export function berechneSchuldenbremse(state: GameState): number {
   return clamp(rest / SCHULDENBREMSE_SPIELRAUM_BASIS, 0, 1) * SOLIDITAET_SCHULDENBREMSE_MAX;
 }
 
-/**
- * Haushaltslage am Legislaturende: Ein hohes Defizit drückt die ganze Solidität
- * (Faktor HAUSHALT_FAKTOR_MIN–1). Ohne Haushalts-Mechanik (Stufe 1) neutral 1.
+/*
+ * #526: Kein Haushaltsfaktor mehr. Der Faktor aus dem Saldo am Legislaturende wirkte wie
+ * ein Defizit-Malus und traf vor allem Konjunkturdrift, die die Spielerin nicht verursacht.
+ * Die selbst verursachte Belastung bewertet das Kriterium Finanzierung; Defizite haben
+ * ihre Folgen im Spiel (Zinsen, Kritik, Institutionen, siehe economics/defizitFolgen.ts).
  */
-export const HAUSHALT_SALDO_SPANNE = 60;
-export const HAUSHALT_FAKTOR_MIN = 0.3;
-export function haushaltsFaktor(state: GameState): number {
-  const complexity = state.complexity ?? 4;
-  if (!featureActive(complexity, 'gegenfinanzierung') || !state.haushalt) return 1;
-  const saldo = state.haushalt.saldo ?? 0;
-  return clamp(1 + Math.min(0, saldo) / HAUSHALT_SALDO_SPANNE, HAUSHALT_FAKTOR_MIN, 1);
-}
 
 /** Verfassungsfestigkeit 0–SOLIDITAET_VERFASSUNG_MAX: Abzüge für vom BVerfG gekippte Gesetze */
 export function berechneVerfassung(state: GameState, beschlossen: Law[]): { punkte: number; gekippt: number } {
@@ -453,10 +447,9 @@ export function berechneHistorischesUrteil(state: GameState, content: ContentBun
   const k = berechneKohaerenz(state, content, beschlossen);
 
   const a = aussagekraft(beschlossen.length);
-  const haushalt = haushaltsFaktor(state);
   const teilpunkte: UrteilTeilpunkte = {
     wirksamkeit: r1(w.punkte),
-    soliditaet: r1((finanzierung + schuldenbremse + verfassung.punkte) * haushalt * a),
+    soliditaet: r1((finanzierung + schuldenbremse + verfassung.punkte) * a),
     legitimation: r1(l.punkte * a),
     kohaerenz: r1(k.punkte * a),
   };
@@ -477,7 +470,6 @@ export function berechneHistorischesUrteil(state: GameState, content: ContentBun
       glattBeschlossen: l.glatt,
       agendaTreu: k.agendaTreu,
       aussagekraft: Math.round(a * 100) / 100,
-      haushaltsFaktor: Math.round(haushalt * 100) / 100,
       summe: r1(summe),
     },
   };

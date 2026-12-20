@@ -1986,6 +1986,7 @@
     "saldoVerlauf": "Saldo-Verlauf (letzte 12 Monate)",
     "einnahmen": "Einnahmen",
     "pflichtausgaben": "Pflichtausgaben",
+    "davonZinsenNeuverschuldung": "davon Zinsen auf neue Schulden",
     "laufendeAusgaben": "Gesetze (laufend)",
     "saldo": "Saldo",
     "schuldenbremseAusgeglichen": "Schuldenbremse eingehalten",
@@ -3328,7 +3329,6 @@
       "kohaerenz": "{{treu}} von {{gesetze}} Gesetzen dienen deiner Agenda oder dem Koalitionsvertrag. Bewertet wird die Verbindlichkeit gegenüber deinen Zusagen, nicht die politische Richtung."
     },
     "aussagekraft": "Bei weniger als {{n}} Gesetzen sind Solidität, Legitimation und Kohärenz gedämpft (Faktor {{f}}).",
-    "haushaltslage": "Das Haushaltsdefizit am Legislaturende drückt die Solidität (Faktor {{f}}).",
     "staffelung": "Summe der Kriterien: {{summe}}/100. Das Urteil staffelt diese Summe: Mittelmaß zählt weniger, Spitzenleistung bleibt voll erreichbar.",
     "perspektivenTitel": "Stimmen zu deinen Gesetzen",
     "perspektivenHinweis": "Die Stimmen zeigen typische Positionen gesellschaftlicher Gruppen. Sie fließen nicht in die Punkte ein.",

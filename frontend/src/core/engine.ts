@@ -36,6 +36,7 @@ import {
   triggerHaushaltsdebatte,
 } from './systems/economics/haushalt';
 import { tickWirtschaft } from './systems/economics/wirtschaft';
+import { tickDefizitFolgen } from './systems/economics/defizitFolgen';
 import { tickGesetzVorstufen } from './systems/legislation/gesetzLebenszyklus';
 import { checkHundertTageBilanz, checkSommerloch, checkHalbzeitbilanz } from './systems/dramaturgie/dramaturgie';
 import {
@@ -324,6 +325,7 @@ const ENGINE_PIPELINE: EnginePhase[] = [
           safeSystem(ctx, (st) => checkLehmannSparvorschlag(st, complexity), 'checkLehmannSparvorschlag');
           safeSystem(ctx, (st) => checkLehmannDefizitStart(st, content, complexity), 'checkLehmannDefizitStart');
           safeSystem(ctx, (st) => checkHaushaltskrise(st, content, complexity), 'checkHaushaltskrise');
+          safeSystem(ctx, (st) => tickDefizitFolgen(st, complexity, content), 'tickDefizitFolgen');
           safeSystem(ctx, (st) => checkDynamischeEvents(st, content, complexity), 'checkDynamischeEvents');
           safeSystem(ctx, (st) => triggerHaushaltsdebatte(st, complexity, content.politikfelder ?? []), 'triggerHaushaltsdebatte');
           for (const key of ['al', 'hh', 'gi', 'zf'] as const) {

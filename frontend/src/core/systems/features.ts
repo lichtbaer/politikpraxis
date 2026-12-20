@@ -80,6 +80,8 @@ const FEATURES: Record<string, { minLevel: number }> = {
   steuerquote: { minLevel: 3 },
   /** SMA-268: Gegenfinanzierung bei Gesetzen */
   gegenfinanzierung: { minLevel: 2 },
+  /** #526: Reale Folgen von Defiziten (Zinslast, Haushaltskritik, Stabilitätsrat) */
+  defizit_folgen: { minLevel: 2 },
   /** SMA-336: Steuer-Dashboard im Haushalt-Tab (Stufe 3+) */
   steuern_dashboard: { minLevel: 3 },
   /** SMA-269: EU-Ausweichroute (3 Phasen) */
