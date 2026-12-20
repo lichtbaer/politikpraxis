@@ -1480,7 +1480,13 @@
     "steuerquoteErhoehen": "+2 bn/year revenue",
     "steuerquoteSenken": "-3 bn/year revenue",
     "steuerquotePk": "15 PK required",
-    "verbandsForderungen": "Association budget demands"
+    "verbandsForderungen": "Association budget demands",
+    "direkteSteuern": "Direct taxes",
+    "indirekteSteuern": "Indirect taxes",
+    "kpiVerlauf": "KPI trends",
+    "schuldenbremse": "Debt brake",
+    "steuereinnahmen": "Tax revenue",
+    "steuereinnahmenGesamt": "Total tax revenue"
   },
   "eu": {
     "klimaTitle": "EU climate scores",
@@ -2127,7 +2133,9 @@
       "digital": "Digital"
     },
     "ministerStimmung": "Minister mood {{delta}}",
-    "milieus": "Milieus"
+    "milieus": "Milieus",
+    "nochNichtAusreichend": "not yet sufficient",
+    "steuerSumme": "Selected revenue: {{summe}} bn (required: {{bedarf}} bn)"
   },
   "agenda": {
     "title": "Legislative agenda",
@@ -2315,7 +2323,8 @@
       "landwirtschaft": "Agriculture",
       "migration": "Migration",
       "strukturwandel": "Structural change"
-    }
+    },
+    "lobbyingRunde": "Bundesrat lobbying"
   },
   "endScreen": {
     "won": "Re-elected",
@@ -2416,7 +2425,9 @@
     "commGewinnrate": "Community win rate",
     "commWahl": "Community avg. forecast",
     "legislaturErfolgNeinOhneGesetz": "Without a single law passed, no term counts as successful.",
-    "legislaturErfolgNeinAgenda": "At this level, the term only counts as a success if all your agenda goals are met — achieved: {{erfuellt}} of {{gesamt}}."
+    "legislaturErfolgNeinAgenda": "At this level, the term only counts as a success if all your agenda goals are met — achieved: {{erfuellt}} of {{gesamt}}.",
+    "achievementLocked": "Not yet unlocked",
+    "blockAchievements": "Achievements"
   },
   "charDetail": {
     "close": "Close",
@@ -2438,15 +2449,15 @@
     "tooltipMonat": "Month {{month}}",
     "tooltipLabel": "Media climate",
     "tooltipHint": "Affects election chances and communication actions",
-    "caption": "The media climate affects your election chances and the impact of communication actions. Values ≥ 60 boost your forecast, values < 40 endanger it.",
-    "markPositiv": "Positive 60",
-    "markKritisch": "Critical 40",
+    "caption": "The media climate acts at fixed thresholds: below 20 introducing a bill costs 3 PK more, below 25 your party loses 3 percentage points in the election result, below 30 media actions work only half as well and government statements fail. Above 50 government statements succeed, above 65 the election result gains 2 percentage points, above 75 passed laws have a stronger effect on milieus.",
+    "markPositiv": "Positive above {{wert}}",
+    "markKritisch": "Critical below {{wert}}",
     "oppositionStark": "Strong",
     "oppositionAktiv": "Active",
     "oppositionSchwach": "Weak",
     "verlaufAriaLabel": "Media climate trend, last {{count}} months. Currently {{value}} out of 100 ({{status}}). Trend: {{trend}}.",
     "sektionChartAriaLabel": "Media climate trend, last {{count}} months. Currently {{value}} out of 100.",
-    "schwellenLegende": "Marks: critical below {{kritisch}}, positive from {{positiv}}",
+    "schwellenLegende": "Marks: critical below {{kritisch}}, positive above {{positiv}}",
     "ggueVormonat": "compared with last month"
   },
   "koalition": {
@@ -3121,10 +3132,10 @@
       "target": "Full employment 5%"
     },
     "hh": {
-      "label": "Budget balance",
-      "desc": "Difference between government revenue and spending.",
+      "label": "Budget situation (index)",
+      "desc": "Index of the budget situation (starts at 0, range −10 to +10), changed by laws and events. It feeds into approval. The actual budget balance in bn € is shown above.",
       "impact": "A persistent deficit triggers the debt brake and reduces future room to act.",
-      "target": "Balanced"
+      "target": "Neutral"
     },
     "gi": {
       "label": "Gini coefficient",
@@ -3155,7 +3166,7 @@
     "chartAriaLabel": "{{label}}: planned total effect over {{count}} months: {{total}}.",
     "unit": {
       "al": "%",
-      "hh": " bn €",
+      "hh": "",
       "gi": "",
       "zf": ""
     },
@@ -3165,7 +3176,7 @@
     },
     "hh": {
       "label": "Budget",
-      "desc": "Budget balance in bn € — higher is better"
+      "desc": "Budget situation (index) — positive is better"
     },
     "gi": {
       "label": "Gini",

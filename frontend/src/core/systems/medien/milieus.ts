@@ -4,6 +4,7 @@ import { featureActive } from '../features';
 import { getMedienMultiplikator } from './medienAkteure';
 import { berechneGesetzEffektMitSynergien } from '../../gesetz';
 import { clamp, MILIEU_SCORE_SCHWELLEN, MILIEU_DELTAS, MILIEU_TO_ZUST } from '../../constants';
+import { MEDIENKLIMA_SCHWELLEN } from './medienklimaSchwellen';
 
 /**
  * Wendet Milieu-Effekte nach einem Gesetzesbeschluss an.
@@ -28,7 +29,7 @@ export function applyMilieuEffekte(
   const milieuGesetzReaktionen = { ...(state.milieuGesetzReaktionen ?? {}) };
   const medienKlima = state.medienKlima ?? 55;
   let multiplikator = getMedienMultiplikator(medienKlima);
-  if (medienKlima > 75) multiplikator *= 1.2;
+  if (medienKlima > MEDIENKLIMA_SCHWELLEN.milieuVerstaerkung) multiplikator *= 1.2;
 
   // SMA-312: Synergie-Faktor (enhances) — State vor Beschluss: Synergiegesetze bereits beschlossen
   const synergieFaktor = berechneGesetzEffektMitSynergien(state, gesetzId, 1.0, gesetzRelationen);

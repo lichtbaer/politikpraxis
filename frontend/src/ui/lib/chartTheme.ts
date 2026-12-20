@@ -11,6 +11,7 @@
  * ein Symbol, eine Zahl oder eine Schwellenmarke.
  */
 import type { ChartTokens } from './chartTokens';
+import { MEDIENKLIMA_SCHWELLEN, type MedienklimaZone } from '../../core/systems/medien/medienklimaSchwellen';
 
 /**
  * Löst `var(--name)` gegen die Theme-Token auf.
@@ -73,9 +74,17 @@ export function formatDelta(value: number, digits = 1, locale = 'de-DE'): string
 
 /**
  * Medienklima-Zonen für alle Anzeigen (Seitenleiste, Medien-Sektion, Verlauf).
- * Gleiche Werte wie die Schwellenlinien und die Bildunterschrift des Verlaufs.
- * Vorher färbten Badge und Sektion bei 35 / 65 um — derselbe Wert 62 war dort
- * „neutral“ und im Verlauf darunter „positiv“.
+ * Quelle ist die Engine (core/systems/medien/medienklimaSchwellen.ts):
+ * kritisch unter 30 (Medienaktionen wirken halb, Regierungserklärung scheitert),
+ * positiv über 65 (Wahlbonus). Vorher zeigte die Anzeige 40 / 60, die Engine
+ * rechnete aber mit anderen Werten.
  */
-export const MK_SCHWELLE_KRITISCH = 40;
-export const MK_SCHWELLE_POSITIV = 60;
+export const MK_SCHWELLE_KRITISCH = MEDIENKLIMA_SCHWELLEN.kritisch;
+export const MK_SCHWELLE_POSITIV = MEDIENKLIMA_SCHWELLEN.positiv;
+
+/** Übersetzungsschlüssel (game:medienklima.*) je Medienklima-Zone. */
+export const MK_STATUS_KEY: Record<MedienklimaZone, 'statusPositiv' | 'statusNeutral' | 'statusKritisch'> = {
+  positiv: 'statusPositiv',
+  neutral: 'statusNeutral',
+  kritisch: 'statusKritisch',
+};

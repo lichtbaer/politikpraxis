@@ -56,7 +56,8 @@ function SchuldenbremseWidget({
         />
       </div>
       <p>
-        {t('haushaltView.verbraucht', { used: formatMrdSaldo(verbraucht, 0), allowed: formatMrdSaldo(erlaubt, 0) })}
+        {/* Einheit „Mrd.“ steht im Übersetzungstext — hier nur die Zahlen übergeben (sonst „Mrd. Mrd.“). */}
+        {t('haushaltView.verbraucht', { used: normalizeZero(Math.round(verbraucht)), allowed: normalizeZero(Math.round(erlaubt)) })}
       </p>
       {status !== 'inaktiv' && <SchuldenbremsenBadge status={status} />}
     </section>
