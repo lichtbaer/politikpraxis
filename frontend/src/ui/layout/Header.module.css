@@ -1,11 +1,15 @@
+/* Kopfzeile in drei Zonen: Titel | Spielstatus (Monat, Zeitsteuerung, PK) | Werkzeuge.
+ * Eine Zeile, die nie umbricht: Beschriftungen, die nicht mehr passen, werden zu
+ * Icons (Name bleibt für Screenreader und als Tooltip erhalten), statt in zwei
+ * Zeilen aus dem 48-px-Balken in die Tableiste zu laufen. */
 .header {
-  height: 48px;
+  min-height: 52px;
   background: var(--bg2);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
+  gap: 16px;
+  padding: 6px 20px;
 }
 
 .titleRow {
@@ -20,48 +24,64 @@
   font-size: 18px;
   letter-spacing: 0.02em;
   color: var(--gold);
+  white-space: nowrap;
 }
 
 .betaBadge {
   font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 500;
   letter-spacing: 0.08em;
-  color: var(--warn, #d97706);
-  background: color-mix(in srgb, var(--warn, #d97706) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--warn, #d97706) 35%, transparent);
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
   border-radius: 4px;
   padding: 2px 5px;
   cursor: default;
   flex-shrink: 0;
 }
 
-.meta {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--text2);
+/* ─── Spielstatus ─────────────────────────────────────────────────────────── */
+
+.status {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
-  gap: 20px;
   align-items: center;
+  justify-content: center;
+  gap: 16px;
 }
 
 .monthRow {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.monthLabel {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
 }
 
 .monatsSummaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--sans);
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
   background: var(--bg3);
   color: var(--text);
+  white-space: nowrap;
   cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .monatsSummaryBtn:hover {
@@ -69,19 +89,20 @@
   color: var(--gold);
 }
 
-.meta b {
-  color: var(--text);
-  font-weight: 500;
-}
-
+/* Zeitsteuerung als zusammenhängende Gruppe */
 .speedRow {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   align-items: center;
+  flex-shrink: 0;
 }
 
 /* SMA-295: Prominente Zeitsteuerung — min 40×36px, klarer aktiver State */
 .spd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   min-width: 40px;
   min-height: 36px;
   background: var(--bg3);
@@ -90,9 +111,10 @@
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 500;
-  padding: 6px 12px;
+  padding: 6px 10px;
   cursor: pointer;
   border-radius: 6px;
+  white-space: nowrap;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 
@@ -105,59 +127,75 @@
 .spd.on {
   border-color: var(--gold);
   color: var(--gold);
-  background: rgba(255, 193, 7, 0.12);
+  background: color-mix(in srgb, var(--gold) 14%, var(--bg3));
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent);
 }
 
 .pauseBadge {
   font-family: var(--sans);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--warn);
   background: color-mix(in srgb, var(--warn) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
   border-radius: 4px;
   padding: 3px 8px;
-  animation: pausePulse 2s ease-in-out infinite;
+  margin-right: 4px;
+  white-space: nowrap;
+  /* Sanfter als vorher (0.5): der Hinweis bleibt jederzeit lesbar. */
+  animation: pausePulse 2.4s ease-in-out infinite;
 }
 
 @keyframes pausePulse {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  50% { opacity: 0.72; }
 }
 
+/* Tastenkürzel-Hinweis: früher 9 px bei 50 % Deckkraft (≈ 2:1 Kontrast) */
 .kbd {
-  font-size: 9px;
+  font-size: 10px;
   font-family: var(--mono);
-  color: var(--text2);
-  opacity: 0.5;
-  margin-left: 4px;
-  padding: 1px 3px;
-  border: 1px solid var(--border);
+  color: var(--text3);
+  padding: 1px 4px;
+  border: 1px solid var(--border2);
   border-radius: 3px;
-  line-height: 1;
-  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.spd.on .kbd {
+  color: inherit;
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
 }
 
 .pk {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text2);
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 4px 12px;
   background: var(--bg3);
   border: 1px solid var(--border);
   border-radius: 6px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.pkValue {
+  color: var(--gold);
+  font-size: 16px;
+  font-weight: 500;
 }
 
 .pkBar {
   width: 40px;
-  height: 4px;
+  height: 5px;
   background: var(--bg4);
-  border-radius: 2px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
   overflow: hidden;
 }
 
@@ -168,124 +206,167 @@
   transition: width 0.3s ease;
 }
 
-.pk span {
-  color: var(--gold);
-  font-size: 15px;
-  font-weight: 500;
-  text-shadow: 0 0 12px color-mix(in srgb, var(--gold) 30%, transparent);
+.pkRegen {
+  font-size: 12px;
+  color: var(--text2);
+  font-weight: 400;
 }
 
-.pkRegen {
-  font-size: 10px;
-  color: var(--text2);
-  opacity: 0.7;
-  margin-left: 4px;
-  font-weight: 400;
-  text-shadow: none;
+/* ─── Werkzeuge ───────────────────────────────────────────────────────────── */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .authSlot {
   display: flex;
   align-items: center;
-  max-width: min(360px, 42vw);
 }
 
 .userMenu {
+  position: relative;
+}
+
+.userMenuSummary {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  min-height: 32px;
+  padding: 4px 10px;
+  list-style: none;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  background: var(--bg3);
+  cursor: pointer;
+}
+
+.userMenuSummary::-webkit-details-marker {
+  display: none;
+}
+
+.userMenuSummary::after {
+  content: '▾';
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.userMenuSummary:hover {
+  border-color: var(--gold);
+}
+
+.userMenuPanel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+  padding: 8px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
 }
 
 .userEmail {
-  font-size: 10px;
-  color: var(--text2);
-  max-width: 140px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text);
+  max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .authBtn {
+  min-height: 32px;
   padding: 6px 12px;
   background: color-mix(in srgb, var(--gold) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
   border-radius: 6px;
   color: var(--gold);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   font-family: var(--sans);
+  white-space: nowrap;
 }
 
 .authBtn:hover {
   background: color-mix(in srgb, var(--gold) 22%, transparent);
 }
 
-.authBtnSecondary {
-  padding: 4px 8px;
-  background: var(--bg3);
-  border: 1px solid var(--border);
+.authBtnSecondary,
+.authBtnDanger {
+  padding: 8px 10px;
   border-radius: 6px;
-  color: var(--text2);
-  font-size: 10px;
+  font-size: 13px;
+  text-align: left;
   cursor: pointer;
   font-family: var(--sans);
+}
+
+.authBtnSecondary {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
 }
 
 .authBtnSecondary:hover {
   border-color: var(--border2);
-  color: var(--text);
 }
 
 .authBtnDanger {
-  padding: 4px 8px;
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--danger, #c62828) 35%, transparent);
-  border-radius: 6px;
-  color: var(--danger, #c62828);
-  font-size: 10px;
-  cursor: pointer;
-  font-family: var(--sans);
+  border: 1px solid color-mix(in srgb, var(--red) 45%, transparent);
+  color: var(--red);
 }
 
 .authBtnDanger:hover {
-  background: color-mix(in srgb, var(--danger, #c62828) 10%, transparent);
+  background: color-mix(in srgb, var(--red) 12%, transparent);
 }
 
 /* SMA-332: Prominenter Feedback-Button im Playtest-Modus */
-.playtestFeedbackBtn {
-  padding: 6px 12px;
-  background: rgba(234, 179, 8, 0.15);
-  border: 1px solid var(--gold);
-  border-radius: 6px;
-  color: var(--gold);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, transform 0.15s;
-}
-
-.playtestFeedbackBtn:hover {
-  background: rgba(234, 179, 8, 0.25);
-  transform: scale(1.02);
-}
-
+.playtestFeedbackBtn,
 .pressemitteilungBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
   padding: 6px 12px;
-  background: var(--bg3);
-  border: 1px solid var(--border);
   border-radius: 6px;
-  color: var(--text);
-  font-size: 12px;
+  font-family: var(--sans);
+  font-size: 13px;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
 }
 
+.playtestFeedbackBtn {
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.playtestFeedbackBtn:hover {
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
+}
+
+.pressemitteilungBtn {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+}
+
 .pressemitteilungBtn:hover {
   border-color: var(--gold);
-  background: rgba(255, 193, 7, 0.08);
+  background: color-mix(in srgb, var(--gold) 8%, var(--bg3));
 }
 
 .cloudSave {
@@ -296,44 +377,47 @@
 
 .saveSlotSelect {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
+  min-height: 32px;
   padding: 4px 6px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--bg3);
-  color: var(--text2);
+  color: var(--text);
   cursor: pointer;
 }
 
 .saveCloudBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 36px;
   min-height: 32px;
   padding: 4px 8px;
-  font-size: 16px;
-  line-height: 1;
   background: var(--bg3);
   border: 1px solid var(--border);
   border-radius: 6px;
+  color: var(--text);
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
 }
 
 .saveCloudBtn:hover {
   border-color: var(--gold);
-  background: rgba(255, 193, 7, 0.08);
 }
 
 .glossarBtn {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--bg3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border2);
   border-radius: 50%;
-  color: var(--text2);
-  font-size: 14px;
+  color: var(--text);
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
@@ -344,82 +428,112 @@
   color: var(--gold);
 }
 
-@media (max-width: 1024px) {
-  .header {
-    padding: 0 12px;
+/* Beschriftungen, die auf schmaleren Viewports zum reinen Icon zusammenklappen.
+ * Visuell versteckt, nicht `display: none`: der Name bleibt der zugängliche Name
+ * (und steht zusätzlich im Tooltip). Reihenfolge: zuerst die Werkzeuge, zuletzt
+ * die Spielaktion (Pressemitteilung). */
+@media (max-width: 1520px) {
+  .collapsibleLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 
-  .title {
-    font-size: 14px;
+  .playtestFeedbackBtn,
+  .monatsSummaryBtn {
+    padding: 6px 9px;
   }
+}
 
-  .meta {
-    gap: 10px;
-    font-size: 10px;
-  }
-
-  .spd {
-    min-width: 32px;
-    min-height: 30px;
-    padding: 4px 8px;
-    font-size: 11px;
-  }
-
-  .kbd {
-    display: none;
+@media (max-width: 1400px) {
+  .collapsibleLabelLate {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 
   .pressemitteilungBtn {
+    padding: 6px 9px;
+  }
+
+  .status {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .header {
+    gap: 12px;
+    padding: 6px 12px;
+  }
+
+  .title {
+    font-size: 16px;
+  }
+
+  .kbd,
+  .pkBar {
+    display: none;
+  }
+
+  .spd {
+    min-width: 36px;
     padding: 4px 8px;
-    font-size: 10px;
+  }
+}
+
+@media (max-width: 1060px) {
+  .betaBadge {
+    display: none;
+  }
+
+  /* Der Pause-Zustand bleibt am hervorgehobenen Pause-Button und am abgedunkelten Brett sichtbar. */
+  .pauseBadge {
+    display: none;
+  }
+
+  .status,
+  .actions {
+    gap: 8px;
   }
 }
 
 @media (max-width: 768px) {
   .header {
-    height: auto;
-    min-height: 48px;
     flex-wrap: wrap;
     gap: 8px;
     padding: 8px 12px;
   }
 
   .title {
-    font-size: 13px;
+    font-size: 14px;
   }
 
-  .meta {
-    flex: 1;
-    justify-content: flex-end;
+  .status {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px;
-  }
-}
-
-/* --- Phone: Kopfzone klein halten ---------------------------------------
- * Bei 390 px brach der Header auf vier Zeilen um; zusammen mit Bannern und
- * Tableiste war über die Hälfte des Bildschirms Chrome, bevor eine einzige
- * Spielinformation sichtbar wurde. Sekundäres wird hier ausgeblendet. */
-@media (max-width: 768px) {
-  .betaBadge,
-  .pkBar,
-  .pkRegen,
-  .kbd {
-    display: none;
   }
 
-  /* Feedback-Button auf das Icon reduzieren */
-  .playtestFeedbackBtn {
-    font-size: 0;
-    gap: 0;
-    padding: 6px 8px;
-  }
-
-  .meta {
+  .actions {
+    margin-left: auto;
     gap: 6px;
   }
 
-  .spd {
-    padding: 4px 8px;
+  .pkRegen {
+    display: none;
+  }
+
+  .monthLabel {
+    font-size: 12px;
   }
 }
