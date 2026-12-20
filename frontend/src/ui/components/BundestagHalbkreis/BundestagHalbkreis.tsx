@@ -44,6 +44,7 @@ export function BundestagHalbkreis({ fraktionen }: BundestagHalbkreisProps) {
   const koalitionsSitze = fraktionen
     .filter((f) => f.id === 'koalition')
     .reduce((s, f) => s + f.sitze, 0);
+  const hatMehrheit = koalitionsSitze >= mehrheitSitze;
 
   return (
     <div className={styles.wrap}>
@@ -52,18 +53,36 @@ export function BundestagHalbkreis({ fraktionen }: BundestagHalbkreisProps) {
         viewBox="0 0 400 220"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label={t('bundestag.halbkreisAria', 'Sitzverteilung Bundestag')}
+        aria-label={`${t('bundestag.halbkreisAria', 'Sitzverteilung Bundestag')}: ${fraktionen
+          .map((f) => `${f.name} ${f.sitze}`)
+          .join(', ')}. ${t('bundestag.mehrheitBei', { sitze: mehrheitSitze })}.`}
       >
         <title>{t('bundestag.halbkreisTitle', 'Sitzverteilung im Halbkreis')}</title>
         {sitze.map((sitz, i) => (
-          <circle
-            key={i}
-            cx={sitz.x}
-            cy={sitz.y}
-            r={r}
-            fill={sitz.fraktion.farbe}
-            className={sitz.fraktion.passiv ? styles.sitzPassiv : styles.sitz}
-          />
+          sitz.fraktion.passiv ? (
+            /* Offene Ringe: zählen für die Sitzzahl, stehen aber für keine Mehrheit zur
+               Verfügung. Unterscheidet NF auch dann, wenn die Parteifarbe ähnlich ist
+               (z. B. SDP-Rot neben NF-Dunkelrot) oder Rot/Grün nicht trennbar sind. */
+            <circle
+              key={i}
+              cx={sitz.x}
+              cy={sitz.y}
+              r={r * 0.78}
+              fill="none"
+              stroke={sitz.fraktion.farbe}
+              strokeWidth={r * 0.44}
+              className={styles.sitzPassiv}
+            />
+          ) : (
+            <circle
+              key={i}
+              cx={sitz.x}
+              cy={sitz.y}
+              r={r}
+              fill={sitz.fraktion.farbe}
+              className={styles.sitz}
+            />
+          )
         ))}
         {/* Mehrheitsmarke: senkrecht durch die Mitte des Bogens. */}
         <line
@@ -76,28 +95,32 @@ export function BundestagHalbkreis({ fraktionen }: BundestagHalbkreisProps) {
         <text x={CX} y={CY - LAYOUT.rOuter - 12} textAnchor="middle" className={styles.mehrheitsLabel}>
           {t('bundestag.mehrheitBei', { sitze: mehrheitSitze })}
         </text>
-        <text x={CX} y={CY - 34} textAnchor="middle" className={styles.centerLabel}>
+        <text x={CX} y={CY - 46} textAnchor="middle" className={styles.centerLabel}>
           {t('bundestag.sitzeGesamt', { count: BUNDESTAG_SITZE_GESAMT })}
+        </text>
+        <text x={CX} y={CY - 28} textAnchor="middle" className={styles.centerKoalition}>
+          {t('bundestag.koalitionSitze', { sitze: koalitionsSitze })}
         </text>
         <text
           x={CX}
-          y={CY - 16}
+          y={CY - 10}
           textAnchor="middle"
-          className={koalitionsSitze >= mehrheitSitze ? styles.statusOk : styles.statusFehlt}
+          className={hatMehrheit ? styles.statusOk : styles.statusFehlt}
         >
-          {t(
-            koalitionsSitze >= mehrheitSitze
-              ? 'bundestag.koalitionMehrheit'
-              : 'bundestag.koalitionKeineMehrheit',
-            { sitze: koalitionsSitze },
-          )}
+          {hatMehrheit
+            ? t('bundestag.mehrheitUeberschuss', { count: koalitionsSitze - mehrheitSitze })
+            : t('bundestag.mehrheitFehlt', { count: mehrheitSitze - koalitionsSitze })}
         </text>
       </svg>
 
       <div className={styles.legende}>
         {fraktionen.map((f) => (
           <div key={f.id} className={styles.legendeItem}>
-            <span className={styles.farbePunkt} style={{ background: f.farbe }} />
+            <span
+              className={f.passiv ? styles.farbeRing : styles.farbePunkt}
+              style={f.passiv ? { borderColor: f.farbe } : { background: f.farbe }}
+              aria-hidden="true"
+            />
             <span className={styles.legendeName}>{f.name}</span>
             <span className={styles.legendeSitze}>
               {t('bundestag.legendeSitzeProzent', {
@@ -110,6 +133,9 @@ export function BundestagHalbkreis({ fraktionen }: BundestagHalbkreisProps) {
             )}
           </div>
         ))}
+        <p className={styles.erklaerung}>
+          {t('bundestag.mehrheitErklaerung', { sitze: mehrheitSitze, gesamt: total })}
+        </p>
       </div>
     </div>
   );

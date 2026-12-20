@@ -16,12 +16,11 @@
   stroke-width: 0.4;
 }
 
-/* Fraktionen ohne Kooperationsbereitschaft: gleiche Farbe, aber offene Punkte —
- * sie zaehlen fuer die Sitzzahl, stehen aber fuer keine Mehrheit zur Verfuegung. */
+/* Fraktionen ohne Kooperationsbereitschaft: gleiche Farbe, aber offene Ringe —
+ * sie zaehlen fuer die Sitzzahl, stehen aber fuer keine Mehrheit zur Verfuegung.
+ * Strichfarbe/-breite kommen als Attribute aus der Komponente. */
 .sitzPassiv {
-  stroke: var(--bg2);
-  stroke-width: 0.4;
-  opacity: 0.65;
+  opacity: 0.9;
 }
 
 .centerLabel {
@@ -38,9 +37,16 @@
 }
 
 .mehrheitsLabel {
-  fill: var(--text3);
+  fill: var(--text2);
   font-family: var(--sans, system-ui, sans-serif);
-  font-size: 9px;
+  font-size: 10px;
+}
+
+.centerKoalition {
+  fill: var(--text);
+  font-family: var(--sans, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .statusOk {
@@ -79,6 +85,22 @@
   height: 10px;
   border-radius: 50%;
   flex-shrink: 0;
+}
+
+.farbeRing {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2.5px solid;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.erklaerung {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text2);
 }
 
 .legendeName {
