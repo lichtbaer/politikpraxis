@@ -33,6 +33,7 @@
 }
 
 .alert {
+  position: relative; /* Anker für .visually-hidden — sonst verlängert er die Seite */
   display: flex;
   align-items: flex-start;
   gap: 6px;

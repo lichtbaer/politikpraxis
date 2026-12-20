@@ -1,4 +1,5 @@
 .badge {
+  position: relative; /* Anker für .visually-hidden — sonst verlängert er die Seite */
   display: flex;
   flex-direction: column;
   gap: 6px;
