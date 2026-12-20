@@ -34,6 +34,8 @@ export function LeftPanel() {
   const month = useGameStore((s) => s.state.month);
   const haushalt = useGameStore((s) => s.state.haushalt);
   const complexity = useGameStore((s) => s.complexity);
+  const prognoseFarbe =
+    zustG >= electionThreshold ? 'var(--green)' : zustG >= electionThreshold - 5 ? 'var(--warn)' : 'var(--red)';
 
   return (
     <aside className={styles.panel}>
@@ -45,15 +47,22 @@ export function LeftPanel() {
         <div className={styles.wahlprognose}>
           <span
             className={styles.wahlprognoseValue}
-            style={{ color: zustG >= electionThreshold ? 'var(--green)' : zustG >= electionThreshold - 5 ? 'var(--warn)' : 'var(--red)' }}
+            style={{ color: prognoseFarbe }}
           >{Math.round(zustG)}%</span>
+          {/* Die Wahlhürde als Markierung auf dem Balken: der Abstand zum Ziel ist so
+              auf einen Blick ablesbar, nicht erst über den Text darunter. */}
           <div className={styles.progressBar}>
             <div
               className={styles.progressFill}
               style={{
                 width: `${Math.min(100, zustG)}%`,
-                background: zustG >= electionThreshold ? 'var(--green)' : zustG >= electionThreshold - 5 ? 'var(--warn)' : 'var(--red)',
+                background: prognoseFarbe,
               }}
+            />
+            <div
+              className={styles.thresholdMarker}
+              style={{ left: `${Math.min(100, Math.max(0, electionThreshold))}%` }}
+              aria-hidden
             />
           </div>
           <span className={styles.target}>{t('game:leftPanel.target', { percent: electionThreshold })}</span>
