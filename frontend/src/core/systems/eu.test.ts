@@ -575,3 +575,25 @@ describe('Umsetzung und Vertragsverletzungsverfahren (#539)', () => {
     expect(s.log.some(l => l.msg.includes('Vertragsverletzung'))).toBe(false);
   });
 });
+
+describe('startEURoute als Ausweichroute nach Bundesrats-Blockade', () => {
+  const content = { verbaende: [] } as unknown as ContentBundle;
+  const mitStatus = (patch: Partial<GameState['gesetze'][number]>): GameState =>
+    createMockState({ month: 10, pk: 100, gesetze: [{ ...createMockState().gesetze[0], ...patch }] });
+
+  it('startet die EU-Route für ein im Bundesrat blockiertes Gesetz (Routentabelle)', () => {
+    const s = startEURoute(mitStatus({ status: 'blockiert', blockiert: 'bundesrat' }), 'ee', 'direkt', content, 4, 'richtlinie');
+    const law = s.gesetze.find(g => g.id === 'ee')!;
+    expect(law.status).toBe('ausweich');
+    expect(law.blockiert).toBeNull();
+    expect(s.eu?.aktiveRoute?.gesetzId).toBe('ee');
+    expect(s.eu?.aktiveRoute?.rechtsform).toBe('richtlinie');
+  });
+
+  it('startet nicht für ein im Bundestag gescheitertes Gesetz', () => {
+    const start = mitStatus({ status: 'blockiert', blockiert: 'bundestag' });
+    const s = startEURoute(start, 'ee', 'direkt', content, 4);
+    expect(s.eu?.aktiveRoute ?? null).toBeNull();
+    expect(s.pk).toBe(start.pk);
+  });
+});
