@@ -3375,5 +3375,38 @@
     "verordnungTooltip": "EU-Verordnung: gilt unmittelbar und einheitlich in allen Mitgliedstaaten, ohne nationale Umsetzung und ohne Frist. Weil sie keinen Spielraum lässt, findet sie im Rat schwerer eine Mehrheit (−15 % Erfolgschance).",
     "umsetzungTooltip": "Monate bis zum Ratsbeschluss + {{monate}} Monate nationale Umsetzung, bis die Richtlinie wirkt",
     "aktiv": "Rechtsform: {{rechtsform}}"
+  },
+  "bundespraesident": {
+    "typeLabel": "Bundespräsident",
+    "title": "Bundespräsident verweigert Unterschrift unter {{gesetz}}",
+    "quote": "„Ich habe nach sorgfältiger Prüfung erhebliche verfassungsrechtliche Bedenken.\" — Der Bundespräsident",
+    "context": "Bundestag und Bundesrat haben das {{gesetz}} beschlossen, doch der Bundespräsident fertigt es nicht aus (Art. 82 GG). Er hält es für offenkundig verfassungswidrig. Ohne seine Unterschrift tritt das Gesetz nicht in Kraft.",
+    "ticker": "Bundespräsident stoppt {{gesetz}}",
+    "choices": {
+      "nachbessern": {
+        "label": "Gesetz nachbessern",
+        "desc": "Die strittigen Passagen entschärfen und erneut vorlegen. Tritt in {{monate}} Monaten in Kraft, Wirkung {{prozent}} %.",
+        "log": "{{gesetz}} wird nachgebessert und dem Bundespräsidenten erneut vorgelegt."
+      },
+      "organstreit": {
+        "label": "Karlsruhe entscheiden lassen",
+        "desc": "Organstreit vor dem Bundesverfassungsgericht. Urteil in {{min}}–{{max}} Monaten. Gewinnt die Regierung, tritt das Gesetz voll in Kraft; verliert sie, ist es gescheitert.",
+        "log": "Regierung ruft im Streit um {{gesetz}} das Bundesverfassungsgericht an."
+      },
+      "druck": {
+        "label": "Öffentlich Druck machen",
+        "desc": "Den Bundespräsidenten öffentlich zur Unterschrift drängen. Je strittiger das Gesetz, desto unwahrscheinlicher lenkt er ein. Kostet Medienklima und Ansehen bei ordnungsorientierten Milieus.",
+        "log": "Regierung setzt den Bundespräsidenten im Streit um {{gesetz}} öffentlich unter Druck."
+      }
+    },
+    "log": {
+      "verweigert": "{{gesetz}}: Bundespräsident verweigert die Ausfertigung (Art. 82 GG)",
+      "ausgefertigt": "{{gesetz}}: nachgebessert und vom Bundespräsidenten ausgefertigt",
+      "organstreitSieg": "BVerfG: Bundespräsident muss {{gesetz}} ausfertigen — Gesetz tritt in Kraft",
+      "organstreitTeilweise": "BVerfG: {{gesetz}} nur mit Auflagen verfassungsgemäß — Wirkung halbiert",
+      "organstreitNiederlage": "BVerfG gibt dem Bundespräsidenten recht — {{gesetz}} gescheitert",
+      "druckErfolg": "Bundespräsident unterschreibt {{gesetz}} unter Protest",
+      "druckMisserfolg": "Bundespräsident bleibt hart — {{gesetz}} gescheitert, Entwurf muss neu eingebracht werden"
+    }
   }
 }

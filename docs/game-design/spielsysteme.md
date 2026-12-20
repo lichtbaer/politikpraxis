@@ -389,7 +389,7 @@ Diese Bereiche sind in der Engine angebunden (`frontend/src/core/engine.ts` und 
 
 - **Haushalt:** Konjunkturindex, Schuldenbremse, jährliche Haushaltsdebatte, Steuerquote/Dashboards, Gegenfinanzierung bei Gesetzen
 - **EU:** Dreiphasen-Route, Klima, Ratsvorsitz-Prioritäten, reaktive Richtlinien und Events (stufenweise)
-- **Regierung / Verfassung:** Regierungserklärung, Vertrauensfrage, konstruktives Misstrauensvotum, Normenkontrolle nach Beschluss
+- **Regierung / Verfassung:** Regierungserklärung, Vertrauensfrage, konstruktives Misstrauensvotum, Normenkontrolle nach Beschluss, Ausfertigung durch den Bundespräsidenten (Stufe 4)
 - **Wahlkampf:** Aktionen ab späten Monaten, TV-Duell, Bilanz-Kommunikation, Wahlnacht-Analyse (stufenweise)
 - **Verbände & Politikfelder:** Lobbying, Trade-offs, Druck auf Politikfelder
 - **Szenario & Speicherstand:** Start aus Content-Bundle; Spielstände lokal und optional serverseitig (API)
@@ -414,3 +414,28 @@ Ab Stufe 3 kann die Opposition (mit mindestens einem Viertel der Sitze) oder ein
 | 1,0 | 5 % | 55 % | 40 % |
 
 Der Widrig-Anteil wächst quadratisch: Erst wirklich extreme Gesetze werden häufig ganz gekippt, Auflagen („teilweise“) sind schon bei mittlerem Risiko verbreitet. Das Ergebnis fließt in die Solidität des Historischen Urteils ein (`normenkontrollUrteile`).
+
+### 3.9.2 Bundespräsident: verweigerte Ausfertigung (Art. 82 GG)
+
+Ab Stufe 4 legt die Regierung jedes Gesetz nach dem Bundesrat dem Bundespräsidenten zur Ausfertigung vor (#458). Bei sehr strittigen Gesetzen kann er die Unterschrift verweigern. Das ist bewusst selten — in der Geschichte der Bundesrepublik ist es nur eine Handvoll Mal vorgekommen (`frontend/src/core/systems/institutions/bundespraesident.ts`).
+
+**Wahrscheinlichkeit:** gekoppelt an dasselbe Verfassungsrisiko `r` wie die Normenkontrolle (3.9.1).
+
+- p = 0 für r ≤ 0,6, sonst p = 0,4 · ((r − 0,6) / 0,4)²
+- Unterhalb der Schwelle wird nicht gewürfelt; Partien mit unstrittigen Gesetzen laufen unverändert.
+
+| Risiko r | 0,6 | 0,7 | 0,8 | 1,0 |
+|---|---|---|---|---|
+| Verweigerung | 0 % | 2,5 % | 10 % | 40 % |
+
+Im aktuellen Content liegen die riskantesten Gesetze bei r = 0,8 (z. B. Klimaschutz, Sicherheitspaket). Grundgesetzänderungen sind wie bei der Normenkontrolle gedämpft (r · 0,3) und lösen praktisch nie aus.
+
+**Folge:** Das Gesetz erhält den Status `ausfertigung` („Beim Bundespräsidenten“). Es tritt nicht in Kraft: keine Wirkung, keine Haushaltskosten, keine Normenkontrolle. Der Spieler wählt eine Reaktion:
+
+| Reaktion | Kosten | Folge |
+|---|---|---|
+| Gesetz nachbessern | 15 PK | Ausfertigung nach 3 Monaten, Wirkung dauerhaft 75 %. Keine anschließende Normenkontrolle. |
+| Karlsruhe entscheiden lassen (Organstreit, Art. 93 Abs. 1 Nr. 1 GG) | 5 PK | Urteil nach 4–8 Monaten nach der Urteilsformel aus 3.9.1: konform → Gesetz tritt voll in Kraft, Medienklima +3; teilweise → Wirkung 50 % (zählt in der Solidität wie ein teilweise gekipptes Gesetz); widrig → Gesetz gescheitert, Medienklima −5. |
+| Öffentlich Druck machen | 0 PK | Medienklima −6, Traditionelle −3, Etablierte −2, Bürgerliche Mitte −2. Der Bundespräsident lenkt mit Wahrscheinlichkeit 1 − r ein (bei r = 0,8: 20 %); dann tritt das Gesetz voll in Kraft, eine Normenkontrolle bleibt möglich. Sonst ist es gescheitert. |
+
+Ein gescheitertes Gesetz fällt in den Entwurf zurück und kann neu eingebracht werden. Laufende Verfahren stehen in `ausfertigungsVerfahren` und werden monatlich in `tickAusfertigung` (`institutions/ausfertigung.ts`) abgeschlossen. Weil der Beschluss erst mit der Ausfertigung zählt, verkürzt jede Verzögerung die Wirkdauer im Historischen Urteil.

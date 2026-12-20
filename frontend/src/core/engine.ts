@@ -61,6 +61,7 @@ import { applyMilieuDrift } from './systems/medien/milieus';
 import { tickExtremismusDruck } from './ideologie';
 import { checkSachverstaendigenrat } from './systems/sachverstaendigenrat';
 import { tickNormenkontrolle } from './systems/institutions/verfassungsgericht';
+import { tickAusfertigung } from './systems/institutions/ausfertigung';
 import { SPRECHER_ERSATZ, LANDTAGSWAHL_TRANSITIONS } from '../data/defaults/bundesratEvents';
 import { messeSystem, messeTickStart, type MetrikLogEntry } from './ursachenTracking';
 import { berechneMonatsDiff } from './monatszusammenfassung';
@@ -463,6 +464,13 @@ const ENGINE_PIPELINE: EnginePhase[] = [
         id: 'tickNormenkontrolle',
         safe: true,
         run(ctx) { ctx.s = tickNormenkontrolle(ctx.s, ctx.complexity, ctx.content); },
+      },
+      {
+        // #458: Nachbesserung / Organstreit nach verweigerter Ausfertigung (Art. 82 GG)
+        id: 'tickAusfertigung',
+        safe: true,
+        feature: 'bundespraesident',
+        run(ctx) { ctx.s = tickAusfertigung(ctx.s, ctx.complexity, ctx.content); },
       },
     ],
   },

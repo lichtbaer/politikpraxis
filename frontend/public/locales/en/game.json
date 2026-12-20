@@ -3377,5 +3377,38 @@
     "verordnungTooltip": "EU regulation: applies directly and uniformly in all member states, with no national transposition and no deadline. Because it leaves no leeway, it is harder to get a Council majority (−15% chance of success).",
     "umsetzungTooltip": "Months until the Council decision + {{monate}} months of national transposition until the directive takes effect",
     "aktiv": "Instrument: {{rechtsform}}"
+  },
+  "bundespraesident": {
+    "typeLabel": "Federal President",
+    "title": "Federal President refuses to sign {{gesetz}}",
+    "quote": "\"After careful examination, I have serious constitutional concerns.\" — The Federal President",
+    "context": "The Bundestag and Bundesrat have passed the {{gesetz}}, but the Federal President refuses to sign it into law (Art. 82 Basic Law). The President considers it manifestly unconstitutional. Without his signature the law cannot take effect.",
+    "ticker": "Federal President stops {{gesetz}}",
+    "choices": {
+      "nachbessern": {
+        "label": "Revise the law",
+        "desc": "Tone down the disputed provisions and resubmit. Takes effect in {{monate}} months at {{prozent}} % impact.",
+        "log": "{{gesetz}} is being revised and resubmitted to the Federal President."
+      },
+      "organstreit": {
+        "label": "Let Karlsruhe decide",
+        "desc": "Dispute between constitutional organs before the Federal Constitutional Court. Ruling in {{min}}–{{max}} months. If the government wins, the law takes full effect; if it loses, the law fails.",
+        "log": "Government takes the dispute over {{gesetz}} to the Federal Constitutional Court."
+      },
+      "druck": {
+        "label": "Apply public pressure",
+        "desc": "Publicly urge the Federal President to sign. The more contested the law, the less likely the President is to give in. Costs media climate and standing with order-minded milieus.",
+        "log": "Government publicly pressures the Federal President over {{gesetz}}."
+      }
+    },
+    "log": {
+      "verweigert": "{{gesetz}}: Federal President refuses to sign (Art. 82 Basic Law)",
+      "ausgefertigt": "{{gesetz}}: revised and signed by the Federal President",
+      "organstreitSieg": "Constitutional Court: Federal President must sign {{gesetz}} — law takes effect",
+      "organstreitTeilweise": "Constitutional Court: {{gesetz}} constitutional only with conditions — impact halved",
+      "organstreitNiederlage": "Constitutional Court sides with the Federal President — {{gesetz}} fails",
+      "druckErfolg": "Federal President signs {{gesetz}} under protest",
+      "druckMisserfolg": "Federal President stands firm — {{gesetz}} fails and must be reintroduced"
+    }
   }
 }

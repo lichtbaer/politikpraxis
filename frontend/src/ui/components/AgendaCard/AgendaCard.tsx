@@ -43,6 +43,7 @@ const STATUS_KEYS: Partial<Record<LawStatus, string>> = {
   beschlossen: 'game.status.beschlossen',
   ausweich: 'game.status.ausweich',
   br_einspruch: 'game.status.br_einspruch',
+  ausfertigung: 'game.status.ausfertigung',
 };
 
 const STATUS_CLASS: Partial<Record<LawStatus, string>> = {
@@ -54,6 +55,7 @@ const STATUS_CLASS: Partial<Record<LawStatus, string>> = {
   beschlossen: styles.statusBeschlossen,
   ausweich: styles.statusAusweich,
   br_einspruch: styles.statusBlockiert,
+  ausfertigung: styles.statusBlockiert,
 };
 
 const STANZ_CLASS: Record<KoalitionsStanz, string> = {

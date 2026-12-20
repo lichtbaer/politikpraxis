@@ -521,6 +521,15 @@ export interface GameState {
     urteilMonat: number;
     spielerReaktion?: 'nachbesserung' | 'akzeptieren' | 'kritisieren';
   }>;
+  /**
+   * #458: Laufende Verfahren nach verweigerter Ausfertigung (Art. 82 GG): Nachbesserung
+   * (Ausfertigung ab `bisMonat`) oder Organstreit vor dem BVerfG (Urteil in `bisMonat`).
+   */
+  ausfertigungsVerfahren?: Array<{
+    gesetzId: string;
+    art: 'nachbesserung' | 'organstreit';
+    bisMonat: number;
+  }>;
   /** SMA-396: Zusammenfassung des letzten abgeschlossenen Monats */
   letzterMonatsDiff?: MonatsDiff | null;
   /** SMA-404/405: Sektoren + Makroindikatoren (ab Komplexität 2) */

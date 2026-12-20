@@ -716,7 +716,7 @@ export function validateGameState(raw: unknown): GameState {
     'gesetzeSeitLetzterPflege',
     // Laufende Verfahren und Fristen: gingen beim Laden bisher verloren (Verfahren
     // hing danach dauerhaft bzw. war ohne Folgen beendet).
-    'normenkontrollVerfahren',
+    'normenkontrollVerfahren', 'ausfertigungsVerfahren',
     // Mehrperspektiven-Urteil: Verlauf, Gegenfinanzierung, BVerfG-Ausgänge
     'urteilVerlauf', 'gegenfinanzierungWahl', 'normenkontrollUrteile',
     'verfassungsgerichtAktiv', 'verfassungsgerichtVerfahrenBisMonat', 'verfassungsgerichtPolitikfeldIds', 'verfassungsgerichtPausiert',

@@ -11,6 +11,8 @@ import { startKommunalPilot } from '../legislation/gesetzLebenszyklus';
 import { applyVorbildBonus } from '../legislation/gesetzLebenszyklus';
 import { resolveTVDuell, applyWahlkampfThema, applyWahlkampfZwischenbilanz } from '../election/wahlkampf';
 import { setNormenkontrollReaktion } from '../institutions/verfassungsgericht';
+import { AUSFERTIGUNG_EVENT_PREFIX, type AusfertigungsReaktion } from '../institutions/bundespraesident';
+import { wendeAusfertigungsReaktionAn } from '../institutions/ausfertigung';
 import { checkKohlSabotage } from '../institutions/bundesrat';
 import { bundesratRuftVermittlungAn } from '../legislation/vermittlung';
 import { applyMedienChoiceDelta } from '../medien/medienEvents';
@@ -742,6 +744,17 @@ export function resolveEvent(
       s = { ...s, gesetze };
     }
     return finalizeEvent(s, event, choice);
+  }
+
+  // #458: Bundespräsident verweigert Ausfertigung (Art. 82 GG) — Reaktion anwenden
+  if (event.id.startsWith(AUSFERTIGUNG_EVENT_PREFIX) && event.lawId) {
+    if (!canAfford(state, choice)) return state;
+    const reaktion: AusfertigungsReaktion =
+      choice.key === 'nachbessern' || choice.key === 'druck' ? choice.key : 'organstreit';
+    let s = applyMedienChoiceDelta(deductPk(state, choice), choice, complexity, medienContent);
+    // Erst schließen: Lenkt der Bundespräsident unter Druck ein, kann direkt eine Normenkontrolle folgen.
+    s = finalizeEvent(s, event, choice, choice.log);
+    return wendeAusfertigungsReaktionAn(s, event.lawId, reaktion, complexity, medienContent);
   }
 
   // Normenkontrolle: Spieler-Reaktion auf BVerfG-Klage speichern

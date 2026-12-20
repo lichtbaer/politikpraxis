@@ -134,7 +134,9 @@
       "bt_passed": "Bundestag beschlossen",
       "blockiert": "Blockiert",
       "beschlossen": "Beschlossen",
-      "ausweich": "Umweg läuft"
+      "ausweich": "Umweg läuft",
+      "br_einspruch": "Einspruch des Bundesrats",
+      "ausfertigung": "Beim Bundespräsidenten"
     },
     "ebenen": {
       "eu": "EU-Ebene",
