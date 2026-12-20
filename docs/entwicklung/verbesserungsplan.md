@@ -59,7 +59,7 @@ Komplexität 4, reale Wahlhürde 42 %). Details: [Balance-Simulation](balance-si
 | ⬜ | Vollwertiges interaktives Tutorial (Spotlight auf UI-Elemente, geführte erste Aktionen) | Bewusst nicht in diesem Schritt — IntroTour deckt die Grundlagen ab. |
 | ⬜ | Mobile-Breakpoint < 768 px, Touch-Targets, Karten auf Kleingeräten | Tablet-Layout (≤ 1024 px) existiert; echtes Phone-Layout ist ein eigenes Projekt. |
 | ⬜ | KPI-Warnzonen (z. B. AL > 8 % rot) und Mini-Historie in den Tiles | KPI-Tiles haben Trend-Pfeile + Tick-Log-Begründungen; Warnzonen wären der nächste Schritt. |
-| ⬜ | Playtest-Sperrung der Stufen 2–3 (`config/playtest.ts`) | Bewusste Playtest-Entscheidung des Teams (SMA-332) — nicht eigenmächtig geändert. Vor Release `gesperrte_stufen: []` und `playtest_modus: false` setzen! |
+| ✅ | Playtest-Sperrung der Stufen 2–3 (`config/playtest.ts`) | Für 0.6 aufgehoben (`gesperrte_stufen: []`). Offen: `playtest_modus` (Feedback-Button) bleibt vorerst an. |
 
 ## P3 — i18n & Content
 

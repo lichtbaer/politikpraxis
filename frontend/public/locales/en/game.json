@@ -1550,7 +1550,8 @@
     "synergie": "Synergy effect +{{pct}}% with {{gesetz}}",
     "steuergesetz": "Tax law",
     "wartetAuf": "Waiting for: {{gesetz}}",
-    "erwarteteWirkung": "Expected effect"
+    "erwarteteWirkung": "Expected effect",
+    "wirkungNach": "after {{months}} mo."
   },
   "gesetzAgenda": {
     "title": "Law Agenda",

@@ -4,8 +4,8 @@
  * Leeres Array = alle Stufen verfügbar.
  */
 export const PLAYTEST_CONFIG = {
-  /** Stufen 2 und 3 für Playtest gesperrt — nur 1 (Einstieg) und 4 (Vollständig) wählbar */
-  gesperrte_stufen: [2, 3] as number[],
+  /** Seit 0.6 alle Stufen wählbar (Stufe 2: Berater-Memo #534, Stufe 3: Richtlinien-Umsetzung #540) */
+  gesperrte_stufen: [] as number[],
   /** Zeigt Feedback-Button prominent im Header */
   playtest_modus: true,
 };

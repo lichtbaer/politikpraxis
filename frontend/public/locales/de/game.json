@@ -2034,7 +2034,8 @@
     "synergie": "Synergieeffekt +{{pct}}% mit {{gesetz}}",
     "steuergesetz": "Steuergesetz",
     "wartetAuf": "Wartet auf: {{gesetz}}",
-    "erwarteteWirkung": "Erwartete Wirkung"
+    "erwarteteWirkung": "Erwartete Wirkung",
+    "wirkungNach": "nach {{months}} Mo."
   },
   "gesetzAgenda": {
     "title": "Gesetz-Agenda",

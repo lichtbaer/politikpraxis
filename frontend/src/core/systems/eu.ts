@@ -223,7 +223,10 @@ export function startEURoute(
   if (s.eu!.aktiveRoute) return s;
 
   const law = s.gesetze.find(g => g.id === gesetzId);
-  if (!law || law.status !== 'entwurf') return s;
+  // Start aus dem Entwurf oder als Ausweichroute nach einer Bundesrats-Blockade (Routentabelle
+  // der Agenda-Karte, Sim-Strategie ebenenwechsler) — wie startRoute für Kommune/Land.
+  const blockiertImBundesrat = law?.status === 'blockiert' && law.blockiert === 'bundesrat';
+  if (!law || (law.status !== 'entwurf' && !blockiertImBundesrat)) return s;
 
   const feldId = law.politikfeldId ?? 'wirtschaft_finanzen';
   const gesperrtBis = s.eu!.klimaSperre?.[feldId];
@@ -250,7 +253,9 @@ export function startEURoute(
   if (!next) return s;
 
   const gesetze = next.gesetze.map(g =>
-    g.id === gesetzId ? { ...g, status: 'ausweich' as const, route: 'eu' as const, rprog: 0, rdur: dauer } : g,
+    g.id === gesetzId
+      ? { ...g, status: 'ausweich' as const, route: 'eu' as const, rprog: 0, rdur: dauer, blockiert: null }
+      : g,
   );
 
   const newEu = {
