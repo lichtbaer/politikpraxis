@@ -27,7 +27,7 @@ Spielbalance und Spielstände verändern.
 - Wahl zählt als Bonus und Malus, Wahlprognose sinkt durch Amtsabnutzung (#519).
 - Echte Trade-offs zwischen Städtebündnis, Länder-Pilot und EU-Route (#520).
 - Bilanz bewertet die selbst verursachte Haushaltsbelastung statt des kumulierten Saldos (#529).
-- Gesetzeskosten haben jetzt ein einheitliches Vorzeichen; neue Ausgabenprogramme lösen den Gegenfinanzierungs-Dialog korrekt aus (#541). Schuldenmachen gewinnt dadurch auf Stufe 3/4 deutlich seltener (Sim N=200: Stufe 3 von rund 90 auf 48 %, Stufe 4 von 90 auf 33 %, nach #547).
+- Gesetzeskosten haben jetzt ein einheitliches Vorzeichen; neue Ausgabenprogramme lösen den Gegenfinanzierungs-Dialog korrekt aus (#541). Schuldenmachen gewinnt dadurch auf Stufe 3/4 deutlich seltener (Sim N=200: Stufe 3 von rund 90 auf 48 %, Stufe 4 von 90 auf 28 %; mit den Defizitfolgen aus #547 auf Stufe 4 wieder 33 %).
 - Der Haushaltsfaktor im Urteil entfällt; Defizite wirken über reale Folgen (#547).
 - Koalitionsvertrags-Score repariert (#525).
 
