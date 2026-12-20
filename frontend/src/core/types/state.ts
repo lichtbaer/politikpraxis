@@ -241,7 +241,7 @@ export interface UrteilDetail {
   agendaTreu: number;
   /** Dämpfung von Solidität/Legitimation/Kohärenz bei wenigen Gesetzen (0.5–1) */
   aussagekraft: number;
-  /** Dämpfung der Solidität durch das Haushaltsdefizit am Legislaturende (0.3–1); fehlt in Altständen */
+  /** @deprecated #526: nur in Altständen (Dämpfung durch Defizit am Legislaturende), wird nicht mehr berechnet oder angezeigt */
   haushaltsFaktor?: number;
   /** Rohsumme der Teilpunkte vor der Staffelung (urteilKurve); fehlt in Altständen */
   summe?: number;
@@ -518,6 +518,15 @@ export interface GameState {
    * Der nächste `checkGameEnd` mit Content führt die vorgezogene Wahl durch.
    */
   vorgezogeneNeuwahl?: boolean;
+  /** #526: Stand der realen Defizit-Folgen (Kritik, Stabilitätsrat, EU-Defizitverfahren) */
+  defizitFolgen?: {
+    letzteKritikMonat?: number;
+    letzteKritikStufe?: 'keine' | 'mahnend' | 'deutlich' | 'scharf';
+    letzterStabilitaetsratMonat?: number;
+    letzteEUPruefungMonat?: number;
+    /** 0 = kein Verfahren, 1 = eröffnet, 2 = verschärft */
+    euDefizitverfahrenStufe?: number;
+  };
   sachverstaendigenrat?: {
     naechstesGutachtenMonat: number;
     letztesErgebnis?: 'A' | 'B' | 'C' | 'D' | 'F';

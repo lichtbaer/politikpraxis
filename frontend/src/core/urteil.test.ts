@@ -11,8 +11,6 @@ import {
   SOLIDITAET_VERFASSUNG_MAX,
   URTEIL_KRITERIUM_MAX,
   URTEIL_OHNE_GESETZE,
-  HAUSHALT_FAKTOR_MIN,
-  HAUSHALT_SALDO_SPANNE,
   URTEIL_KURVE_EXPONENT,
   VERFASSUNG_ABZUG_TEILWEISE,
   VERFASSUNG_ABZUG_WIDRIG,
@@ -27,7 +25,6 @@ import {
   berechneSchuldenbremse,
   berechneVerfassung,
   berechneWirksamkeit,
-  haushaltsFaktor,
   haushaltsWirkung,
   legitimationGesetz,
   legitimationsWeg,
@@ -251,31 +248,15 @@ describe('2. Solidität', () => {
   });
 });
 
-describe('2b. Haushaltslage', () => {
-  it('ausgeglichener oder positiver Saldo ⇒ 1', () => {
-    expect(haushaltsFaktor(state({ haushalt: haushalt({ saldo: 0 }) }))).toBe(1);
-    expect(haushaltsFaktor(state({ haushalt: haushalt({ saldo: 25 }) }))).toBe(1);
-  });
-
-  it('Defizit senkt linear bis HAUSHALT_FAKTOR_MIN', () => {
-    expect(haushaltsFaktor(state({ haushalt: haushalt({ saldo: -HAUSHALT_SALDO_SPANNE / 2 }) }))).toBeCloseTo(0.5);
-    expect(haushaltsFaktor(state({ haushalt: haushalt({ saldo: -1000 }) }))).toBe(HAUSHALT_FAKTOR_MIN);
-  });
-
-  it('ohne Haushalt oder auf Stufe 1 neutral', () => {
-    expect(haushaltsFaktor(state())).toBe(1);
-    expect(haushaltsFaktor(state({ complexity: 1, haushalt: haushalt({ saldo: -50 }) }))).toBe(1);
-  });
-
-  it('Defizit drückt die Solidität im Gesamturteil', () => {
+describe('2b. Haushaltslage (#526: kein Faktor)', () => {
+  it('Saldo am Legislaturende ändert die Solidität nicht', () => {
     const ids = ['a', 'b', 'c', 'd'];
     const verlauf = Object.fromEntries(ids.map((id) => [id, { beschlossenMonat: 3, blockaden: 0 }]));
     const basis = { gesetze: ids.map((id) => law({ id })), urteilVerlauf: verlauf };
     const solide = berechneHistorischesUrteil(state({ ...basis, haushalt: haushalt() }), leer);
     const defizit = berechneHistorischesUrteil(state({ ...basis, haushalt: haushalt({ saldo: -30 }) }), leer);
-    expect(defizit.teilpunkte!.soliditaet).toBeCloseTo(solide.teilpunkte!.soliditaet * 0.5, 0);
-    expect(defizit.detail!.haushaltsFaktor).toBe(0.5);
-    expect(defizit.punkte).toBeLessThan(solide.punkte);
+    expect(defizit.teilpunkte!.soliditaet).toBe(solide.teilpunkte!.soliditaet);
+    expect(defizit.punkte).toBe(solide.punkte);
   });
 });
 
