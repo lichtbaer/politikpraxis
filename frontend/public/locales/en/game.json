@@ -1486,7 +1486,20 @@
     "aktiveRoute": "Active route",
     "erfolgschance": "Success chance: {{pct}}%",
     "lobbyingRunde": "Lobbying round",
-    "kompromissAnbieten": "Offer compromise"
+    "kompromissAnbieten": "Offer compromise",
+    "umsetzung": {
+      "titel": "National transposition",
+      "hinweis": "Adopted EU directives only take effect once Germany transposes them into national law. Missing the deadline risks infringement proceedings.",
+      "frist_one": "Deadline: {{count}} month left",
+      "frist_other": "Deadline: {{count}} months left",
+      "ueberfaellig_one": "Deadline missed by {{count}} month",
+      "ueberfaellig_other": "Deadline missed by {{count}} months",
+      "stufe1": "Proceedings: letter of formal notice",
+      "stufe2": "Proceedings: reasoned opinion",
+      "stufe3": "CJEU ruling: penalty payment running",
+      "verfahrenTooltip": "Infringement proceedings (Art. 258/260 TFEU): letter of formal notice, reasoned opinion, CJEU action with penalty payment. Transposition ends the proceedings.",
+      "button": "Transpose"
+    }
   },
   "politikfeldTooltip": {
     "druck": "Policy field pressure: {{value}}/100",
@@ -3376,7 +3389,9 @@
     "richtlinieTooltip": "EU directive: sets the goal, member states transpose it into national law themselves. Easier to pass in the Council (+5% chance of success), but only takes effect after the transposition deadline. Missing the deadline risks infringement proceedings.",
     "verordnungTooltip": "EU regulation: applies directly and uniformly in all member states, with no national transposition and no deadline. Because it leaves no leeway, it is harder to get a Council majority (−15% chance of success).",
     "umsetzungTooltip": "Months until the Council decision + {{monate}} months of national transposition until the directive takes effect",
-    "aktiv": "Instrument: {{rechtsform}}"
+    "aktiv": "Instrument: {{rechtsform}}",
+    "umsetzungManuellKurz": "transposition",
+    "umsetzungManuellTooltip": "Months until the Council vote. Afterwards you must transpose the directive yourself (EU level, PK) before it takes effect. Deadline: {{monate}} months, otherwise infringement proceedings loom."
   },
   "bundespraesident": {
     "typeLabel": "Federal President",

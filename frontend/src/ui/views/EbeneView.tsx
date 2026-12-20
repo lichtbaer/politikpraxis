@@ -5,6 +5,7 @@ import { useGameStore } from '../../store/gameStore';
 import { useContentStore } from '../../store/contentStore';
 import { useGameActions } from '../hooks/useGameActions';
 import { featureActive } from '../../core/systems/features';
+import { offeneUmsetzungen, EU_UMSETZUNG_PK } from '../../core/systems/eu';
 import { VorbereitungModal } from '../components/VorbereitungModal/VorbereitungModal';
 import type { Law, RouteType } from '../../core/types';
 import type { TFunction } from 'i18next';
@@ -49,6 +50,7 @@ export function EbeneView({ type }: EbeneViewProps) {
   const eu = state.eu;
   const showEUKlima = type === 'eu' && featureActive(complexity, 'eu_klima');
   const aktiveRoute = eu?.aktiveRoute;
+  const umsetzungen = type === 'eu' ? offeneUmsetzungen(state) : [];
   const politikfelder = content.politikfelder ?? [];
 
   const hasKommunalPilot = featureActive(complexity, 'kommunal_pilot');
@@ -243,6 +245,44 @@ export function EbeneView({ type }: EbeneViewProps) {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {umsetzungen.length > 0 && (
+        <div className={styles.euRouteAktiv}>
+          <h3 className={styles.euRouteTitle}>{t('game:eu.umsetzung.titel')}</h3>
+          <p className={styles.potentialHint}>{t('game:eu.umsetzung.hinweis')}</p>
+          {umsetzungen.map((u) => {
+            const rest = u.fristMonat - state.month;
+            const stufe = u.verfahrensStufe ?? 0;
+            return (
+              <div key={u.gesetzId} className={styles.euRouteCard}>
+                <span className={styles.euRouteGesetz}>
+                  {getGesetz(u.gesetzId)?.titel ?? getGesetz(u.gesetzId)?.kurz ?? u.gesetzId}
+                </span>
+                <span className={styles.euRouteChance}>
+                  {rest >= 0
+                    ? t('game:eu.umsetzung.frist', { count: rest })
+                    : t('game:eu.umsetzung.ueberfaellig', { count: -rest })}
+                </span>
+                {stufe > 0 && (
+                  <span className={styles.euRouteChance} title={t('game:eu.umsetzung.verfahrenTooltip')}>
+                    {t(`game:eu.umsetzung.stufe${stufe}`)}
+                  </span>
+                )}
+                <div className={styles.euRouteActions}>
+                  <button
+                    type="button"
+                    className={styles.euBtn}
+                    disabled={state.pk < EU_UMSETZUNG_PK}
+                    onClick={() => actions.richtlinieUmsetzen(u.gesetzId)}
+                  >
+                    {t('game:eu.umsetzung.button')} ({EU_UMSETZUNG_PK} PK)
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 

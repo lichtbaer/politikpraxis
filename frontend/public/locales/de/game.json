@@ -1717,7 +1717,20 @@
     "aktiveRoute": "Aktive Route",
     "erfolgschance": "Erfolgschance: {{pct}}%",
     "lobbyingRunde": "Lobbying-Runde",
-    "kompromissAnbieten": "Kompromiss anbieten"
+    "kompromissAnbieten": "Kompromiss anbieten",
+    "umsetzung": {
+      "titel": "Nationale Umsetzung",
+      "hinweis": "Beschlossene EU-Richtlinien wirken erst, wenn Deutschland sie in nationales Recht umsetzt. Wer die Frist verpasst, riskiert ein Vertragsverletzungsverfahren.",
+      "frist_one": "Frist: noch {{count}} Monat",
+      "frist_other": "Frist: noch {{count}} Monate",
+      "ueberfaellig_one": "Frist seit {{count}} Monat überschritten",
+      "ueberfaellig_other": "Frist seit {{count}} Monaten überschritten",
+      "stufe1": "Verfahren: Mahnschreiben",
+      "stufe2": "Verfahren: begründete Stellungnahme",
+      "stufe3": "EuGH-Urteil: Zwangsgeld läuft",
+      "verfahrenTooltip": "Vertragsverletzungsverfahren (Art. 258/260 AEUV): Mahnschreiben, begründete Stellungnahme, Klage vor dem EuGH mit Zwangsgeld. Die Umsetzung beendet das Verfahren.",
+      "button": "Umsetzen"
+    }
   },
   "ebene": {
     "eu": "Gesetze über die EU-Ebene vorantreiben. Längere Laufzeit, aber umgeht den Bundesrat.",
@@ -3374,7 +3387,9 @@
     "richtlinieTooltip": "EU-Richtlinie: gibt das Ziel vor, die Mitgliedstaaten setzen es selbst in nationales Recht um. Im Rat leichter durchzusetzen (+5 % Erfolgschance), wirkt aber erst nach der Umsetzungsfrist. Wird die Frist versäumt, droht ein Vertragsverletzungsverfahren.",
     "verordnungTooltip": "EU-Verordnung: gilt unmittelbar und einheitlich in allen Mitgliedstaaten, ohne nationale Umsetzung und ohne Frist. Weil sie keinen Spielraum lässt, findet sie im Rat schwerer eine Mehrheit (−15 % Erfolgschance).",
     "umsetzungTooltip": "Monate bis zum Ratsbeschluss + {{monate}} Monate nationale Umsetzung, bis die Richtlinie wirkt",
-    "aktiv": "Rechtsform: {{rechtsform}}"
+    "aktiv": "Rechtsform: {{rechtsform}}",
+    "umsetzungManuellKurz": "Umsetzung",
+    "umsetzungManuellTooltip": "Monate bis zum Ratsbeschluss. Danach musst du die Richtlinie selbst national umsetzen (EU-Ebene, PK) — erst dann wirkt sie. Frist: {{monate}} Monate, sonst droht ein Vertragsverletzungsverfahren."
   },
   "bundespraesident": {
     "typeLabel": "Bundespräsident",

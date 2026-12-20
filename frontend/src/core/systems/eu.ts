@@ -1,7 +1,7 @@
 /**
  * EU-Engine (SMA-269): Klima-System, 3-Phasen-Ausweichroute, reaktive Richtlinien, Ratsvorsitz.
  */
-import type { GameState, Verband, ContentBundle, EUEventContent, EURechtsform } from '../types';
+import type { GameState, Verband, ContentBundle, EUEventContent, EURechtsform, EUState } from '../types';
 import { withPause, getAutoPauseLevel } from '../eventPause';
 import { addLog } from '../log';
 import { verbrauchePK } from '../pk';
@@ -120,6 +120,24 @@ export const EU_RECHTSFORM_PARAMETER: Record<
   verordnung: { erfolgschanceMod: -0.15, dauerMod: 0, umsetzungsMonate: 0 },
 };
 
+/**
+ * #539: Umsetzungsfrist einer Richtlinie, wenn die Umsetzung Spieleraktion ist (ab Stufe 3,
+ * `eu_reaktiv`). Real sind es meist zwei Jahre; im Spiel auf 12 Monate verdichtet. Auf Stufe 2
+ * setzt das Spiel die Richtlinie automatisch nach `umsetzungsMonate` um.
+ */
+export const EU_UMSETZUNGSFRIST_MONATE = 12;
+/** #539: PK-Kosten der nationalen Umsetzung einer Richtlinie */
+export const EU_UMSETZUNG_PK = 12;
+/**
+ * #539: Eskalation des Vertragsverletzungsverfahrens (Art. 258/260 AEUV), verdichtet.
+ * `abMonatenNachFrist`: Monate nach Fristende, ab denen die Stufe erreicht ist.
+ */
+export const EU_VERFAHRENSSTUFEN = [
+  { stufe: 1, abMonatenNachFrist: 1, euKlima: -5, medienKlima: 0, zwangsgeldMrd: 0 },
+  { stufe: 2, abMonatenNachFrist: 4, euKlima: -5, medienKlima: -3, zwangsgeldMrd: 0 },
+  { stufe: 3, abMonatenNachFrist: 10, euKlima: -10, medienKlima: -5, zwangsgeldMrd: 0.5 },
+] as const;
+
 /** Rechtsform, wenn keine gewählt wurde (Altstände, Sim, Startknopf ohne Auswahl) */
 export const EU_RECHTSFORM_STANDARD: EURechtsform = 'richtlinie';
 
@@ -134,6 +152,8 @@ export interface EURoutenBewertung {
   erfolgschance: number;
   /** Monate zwischen Beschluss und Wirkung (nationale Umsetzung, nur Richtlinie) */
   umsetzungsMonate: number;
+  /** #539: Umsetzung ist Spieleraktion (Richtlinie ab Stufe 3), Frist EU_UMSETZUNGSFRIST_MONATE */
+  umsetzungManuell?: boolean;
 }
 
 /** Bewertung für EU-Route (PK-Kosten, Dauer, Erfolgschance, Umsetzung) je Rechtsform */
@@ -163,7 +183,8 @@ export function bewerteEURoute(
   const pkKosten = Math.max(1, Math.round(baseCost * (1 - mod.pkRabatt)));
   const dauer = Math.max(2, baseDauer + param.dauerMod + mod.dauerBonus);
 
-  return { pkKosten, dauer, erfolgschance, umsetzungsMonate: param.umsetzungsMonate };
+  const umsetzungManuell = param.umsetzungsMonate > 0 && featureActive(complexity, 'eu_reaktiv');
+  return { pkKosten, dauer, erfolgschance, umsetzungsMonate: param.umsetzungsMonate, umsetzungManuell };
 }
 
 function getStarksterEUVerband(
@@ -343,14 +364,28 @@ export function resolveEURoute(
     const effektAnteil = route.verwässert ? EU_ROUTE_EFFEKT_VERWAESSERT : ROUTE_EFFEKT_ANTEIL.eu;
     const effekte = skaliereEffekte(gesetz.effekte, effektAnteil);
     // #462: Eine Richtlinie wirkt erst nach nationaler Umsetzung, eine Verordnung unmittelbar
-    const lawForEffects = {
-      effekte, lag: gesetz.lag + umsetzungsMonate, kurz: gesetz.kurz, gesetzId: route.gesetzId,
-    };
-    s = scheduleEffects(s, lawForEffects);
+    // #539: Ab Stufe 3 ist die Umsetzung Spieleraktion — die Wirkung kommt erst danach.
+    const manuell = umsetzungsMonate > 0 && featureActive(complexity ?? s.complexity ?? 4, 'eu_reaktiv');
+    if (!manuell) {
+      const lawForEffects = {
+        effekte, lag: gesetz.lag + umsetzungsMonate, kurz: gesetz.kurz, gesetzId: route.gesetzId,
+      };
+      s = scheduleEffects(s, lawForEffects);
+    }
     s = applyEUKofinanzierung(s, kofinanzierung);
 
     klima[feldId] = Math.min(100, (klima[feldId] ?? 50) + 10);
-    if (umsetzungsMonate > 0) {
+    if (manuell) {
+      umsetzungsfristen.push({
+        gesetzId: route.gesetzId,
+        feldId,
+        fristMonat: s.month + EU_UMSETZUNGSFRIST_MONATE,
+        umgesetzt: false,
+        manuell: true,
+        effektAnteil,
+        verfahrensStufe: 0,
+      });
+    } else if (umsetzungsMonate > 0) {
       umsetzungsfristen.push({
         gesetzId: route.gesetzId,
         feldId,
@@ -372,7 +407,9 @@ export function resolveEURoute(
     }
     s = addLog(
       s,
-      umsetzungsMonate > 0
+      manuell
+        ? `EU-Richtlinie beschlossen — nationale Umsetzung nötig, Frist ${EU_UMSETZUNGSFRIST_MONATE} Monate. Kofinanzierung: ${(kofinanzierung * 100).toFixed(0)}%`
+        : umsetzungsMonate > 0
         ? `EU-Richtlinie beschlossen — Umsetzungsfrist ${umsetzungsMonate} Monate. Kofinanzierung: ${(kofinanzierung * 100).toFixed(0)}%`
         : `EU-Verordnung beschlossen — gilt unmittelbar. Kofinanzierung: ${(kofinanzierung * 100).toFixed(0)}%`,
       'g',
@@ -450,36 +487,109 @@ function getEUEventsPool(content: ContentBundle): EUEventContent[] {
   return content.euEvents ?? [];
 }
 
-/** Umsetzungsfristen: Bei Erreichen der Frist als umgesetzt markieren */
+/**
+ * Umsetzungsfristen ohne Spieleraktion (Stufe 2, Altstände): bei Erreichen der Frist als
+ * umgesetzt markieren. Die Wirkung ist bereits beim Beschluss eingeplant.
+ */
 function checkUmsetzungsfristen(state: GameState): GameState {
   if (!state.eu?.umsetzungsfristen?.length) return state;
 
-  const umsetzungsfristen = state.eu.umsetzungsfristen.map(u =>
-    !u.umgesetzt && state.month >= u.fristMonat ? { ...u, umgesetzt: true } : u,
-  );
-  if (umsetzungsfristen === state.eu.umsetzungsfristen) return state;
+  let geaendert = false;
+  const umsetzungsfristen = state.eu.umsetzungsfristen.map(u => {
+    if (u.manuell || u.umgesetzt || state.month < u.fristMonat) return u;
+    geaendert = true;
+    return { ...u, umgesetzt: true };
+  });
+  if (!geaendert) return state;
   return { ...state, eu: { ...state.eu!, umsetzungsfristen } };
 }
 
-/** Vertragsverletzungsverfahren: Frist überschritten → Event */
+/** Offene Richtlinien, die der Spieler noch national umsetzen muss (#539) */
+export function offeneUmsetzungen(state: GameState): EUState['umsetzungsfristen'] {
+  return (state.eu?.umsetzungsfristen ?? []).filter(u => u.manuell && !u.umgesetzt);
+}
+
+/** Zwangsgeld, das ein Verfahren der Stufe 3 laufend kostet (Mrd. €/Jahr) */
+const ZWANGSGELD_MRD = EU_VERFAHRENSSTUFEN[2].zwangsgeldMrd;
+
+function aendereLaufendeAusgaben(state: GameState, deltaMrd: number): GameState {
+  const h = state.haushalt;
+  if (!h || deltaMrd === 0) return state;
+  return {
+    ...state,
+    haushalt: { ...h, laufendeAusgaben: h.laufendeAusgaben + deltaMrd, saldo: h.saldo - deltaMrd },
+  };
+}
+
+/**
+ * #539: Vertragsverletzungsverfahren. Eine nicht umgesetzte Richtlinie eskaliert nach Fristende
+ * in Stufen (EU_VERFAHRENSSTUFEN): Mahnschreiben, begründete Stellungnahme, EuGH-Urteil mit
+ * Zwangsgeld, das bis zur Umsetzung als laufende Ausgabe im Haushalt steht.
+ */
 function checkVertragsverletzung(state: GameState): GameState {
-  if (!state.eu?.umsetzungsfristen) return state;
+  const fristen = state.eu?.umsetzungsfristen;
+  if (!fristen?.some(u => u.manuell && !u.umgesetzt && state.month > u.fristMonat)) return state;
 
-  const ueberschritten = state.eu.umsetzungsfristen.filter(
-    u => !u.umgesetzt && state.month > u.fristMonat,
+  let s = state;
+  const klima = { ...(s.eu!.klima ?? {}) };
+  const neu = fristen.map(u => {
+    if (!u.manuell || u.umgesetzt || s.month <= u.fristMonat) return u;
+    const ueberfaellig = s.month - u.fristMonat;
+    let stufe = u.verfahrensStufe ?? 0;
+    for (const st of EU_VERFAHRENSSTUFEN) {
+      if (st.stufe <= stufe || ueberfaellig < st.abMonatenNachFrist) continue;
+      stufe = st.stufe;
+      klima[u.feldId] = Math.max(0, (klima[u.feldId] ?? 50) + st.euKlima);
+      if (st.medienKlima !== 0) {
+        s = { ...s, medienKlima: Math.max(0, Math.min(100, (s.medienKlima ?? 55) + st.medienKlima)) };
+      }
+      s = aendereLaufendeAusgaben(s, st.zwangsgeldMrd);
+      const titel = s.gesetze.find(g => g.id === u.gesetzId)?.kurz ?? u.gesetzId;
+      s = addLog(s, VERFAHRENS_LOG[st.stufe](titel), 'r');
+    }
+    return stufe === (u.verfahrensStufe ?? 0) ? u : { ...u, verfahrensStufe: stufe };
+  });
+
+  return { ...s, eu: { ...s.eu!, klima, umsetzungsfristen: neu } };
+}
+
+const VERFAHRENS_LOG: Record<1 | 2 | 3, (titel: string) => string> = {
+  1: t => `Vertragsverletzungsverfahren: Mahnschreiben der Kommission — Richtlinie „${t}“ nicht umgesetzt.`,
+  2: t => `Vertragsverletzungsverfahren: begründete Stellungnahme zu „${t}“ — Klage vor dem EuGH droht.`,
+  3: t => `EuGH-Urteil: Deutschland verletzt EU-Recht („${t}“). Zwangsgeld ${ZWANGSGELD_MRD.toLocaleString('de-DE')} Mrd. €/Jahr bis zur Umsetzung.`,
+};
+
+/**
+ * #539: Spieleraktion — Richtlinie national umsetzen. Kostet PK, plant die Wirkung ein und
+ * beendet ein laufendes Vertragsverletzungsverfahren (Zwangsgeld entfällt).
+ */
+export function umsetzenRichtlinie(state: GameState, gesetzId: string): GameState {
+  const frist = offeneUmsetzungen(state).find(u => u.gesetzId === gesetzId);
+  const gesetz = state.gesetze.find(g => g.id === gesetzId);
+  if (!frist || !gesetz) return state;
+
+  let s = verbrauchePK(state, EU_UMSETZUNG_PK);
+  if (!s) return state;
+
+  const anteil = frist.effektAnteil ?? ROUTE_EFFEKT_ANTEIL.eu;
+  s = scheduleEffects(s, {
+    effekte: skaliereEffekte(gesetz.effekte, anteil), lag: gesetz.lag, kurz: gesetz.kurz, gesetzId,
+  });
+  if (frist.verfahrensStufe === 3) s = aendereLaufendeAusgaben(s, -ZWANGSGELD_MRD);
+
+  const umsetzungsfristen = s.eu!.umsetzungsfristen.map(u =>
+    u === frist || (u.gesetzId === gesetzId && u.manuell && !u.umgesetzt)
+      ? { ...u, umgesetzt: true, umgesetztMonat: s!.month }
+      : u,
   );
-  if (ueberschritten.length === 0) return state;
-
-  const fired = state.firedEvents ?? [];
-  if (fired.includes('vertragsverletzung')) return state;
-
+  const verspaetet = s.month > frist.fristMonat;
+  s = { ...s, eu: { ...s.eu!, umsetzungsfristen } };
   return addLog(
-    {
-      ...state,
-      firedEvents: [...fired, 'vertragsverletzung'],
-    },
-    'Vertragsverletzungsverfahren: Umsetzungsfrist überschritten',
-    'r',
+    s,
+    verspaetet
+      ? `Richtlinie „${gesetz.kurz}“ verspätet umgesetzt — Verfahren eingestellt. Wirkung in ${gesetz.lag} Monaten.`
+      : `Richtlinie „${gesetz.kurz}“ fristgerecht umgesetzt. Wirkung in ${gesetz.lag} Monaten.`,
+    'g',
   );
 }
 

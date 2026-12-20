@@ -17,7 +17,7 @@ import { berechneKongruenz, milieuGesetzKongruenz } from '../ideologie';
 import { MILIEU_SCORE_SCHWELLEN, EINSPRUCH_UEBERSTIMMUNG_PK, LEGISLATUR_MONATE } from '../constants';
 import { kannVermitteln } from '../systems/legislation/vermittlung';
 import { ROUTE_INFO, ROUTE_EFFEKT_ANTEIL, routeSperrgrund, laenderRouteErfolgschance } from '../systems/levels';
-import { bewerteEURoute } from '../systems/eu';
+import { bewerteEURoute, offeneUmsetzungen, EU_UMSETZUNG_PK } from '../systems/eu';
 import {
   kannEinspruchZurueckweisen,
   BR_QUOREN_LAENDER,
@@ -59,6 +59,8 @@ export type StrategyAction =
   | { typ: 'einspruchZurueckweisen'; gesetzId: string }
   /** Ebenenwechsel nach Bundesrats-Blockade (Städtebündnis, Länder-Pilot, EU) */
   | { typ: 'ausweichroute'; gesetzId: string; route: RouteType }
+  /** #539: beschlossene EU-Richtlinie national umsetzen (EU_UMSETZUNG_PK) */
+  | { typ: 'richtlinieUmsetzen'; gesetzId: string }
   /** #528 / Art. 79 Abs. 2 GG: Verfassungskompromiss mit der Opposition (20 PK) */
   | { typ: 'verfassungskompromiss'; gesetzId: string; art: VerfassungsKompromissArt };
 
@@ -920,6 +922,7 @@ export function bewerteAusweichrouten(state: GameState, law: Law, complexity: nu
  * Ebenenwechsler: regiert wie musterschueler, reagiert aber auf jede Bundesrats-Blockade.
  * Reihenfolge je Monat:
  * 1. Einspruch des Bundesrats zurückweisen, wenn das Quorum steht (Art. 77 Abs. 4 GG).
+ * 1b. Beschlossene EU-Richtlinie national umsetzen (#539), sobald das PK reicht.
  * 2. Abgelehntes Zustimmungsgesetz: zuerst der Vermittlungsausschuss (regulärer Weg, einmal
  *    je Gesetz).
  * 3. Sonst die Ausweichroute mit dem höchsten Wert aus {@link bewerteAusweichrouten}
@@ -933,6 +936,10 @@ export function strategieEbenenwechsler(
 ): StrategyAction {
   const einspruch = zurueckweisbarerEinspruch(state);
   if (einspruch) return { typ: 'einspruchZurueckweisen', gesetzId: einspruch.id };
+
+  // #539: Beschlossene Richtlinie sofort umsetzen — erst dann wirkt sie, sonst droht ein Verfahren
+  const umsetzung = offeneUmsetzungen(state)[0];
+  if (umsetzung && state.pk >= EU_UMSETZUNG_PK) return { typ: 'richtlinieUmsetzen', gesetzId: umsetzung.gesetzId };
 
   const blockiert = state.gesetze.filter((g) => g.status === 'blockiert' && g.blockiert === 'bundesrat');
   const vermittelbar = blockiert.find((g) => kannVermitteln(state, g.id, complexity));

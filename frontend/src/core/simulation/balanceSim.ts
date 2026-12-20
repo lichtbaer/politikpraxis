@@ -6,7 +6,7 @@ import { tick } from '../engine';
 import { createInitialState } from '../state';
 import { applyAusrichtung } from '../systems/ausrichtung';
 import { startRoute } from '../systems/levels';
-import { startEURoute } from '../systems/eu';
+import { startEURoute, umsetzenRichtlinie } from '../systems/eu';
 import { berechneKoalitionspartnerKandidaten } from '../systems/koalition';
 import { featureActive } from '../systems/features';
 import { PARTEI_STARTPUNKTE, SPIELBARE_PARTEIEN, type SpielerParteiId } from '../../data/defaults/parteien';
@@ -391,6 +391,8 @@ function applyAction(
       }
       return s;
     }
+    case 'richtlinieUmsetzen':
+      return umsetzenRichtlinie(state, action.gesetzId);
     case 'verfassungskompromiss':
       return verhandleVerfassungskompromiss(state, action.gesetzId, action.art, complexity);
     case 'einspruchZurueckweisen':

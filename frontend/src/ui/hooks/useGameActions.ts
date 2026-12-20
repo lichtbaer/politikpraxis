@@ -48,6 +48,7 @@ export function useGameActions() {
     abbrechenVorstufe: store.doAbbrechenVorstufe,
     euLobbyingRunde: store.doEULobbyingRunde,
     euKompromissAnbieten: store.doEUKompromissAnbieten,
+    richtlinieUmsetzen: store.doRichtlinieUmsetzen,
     staedtebuendnis: store.doStaedtebuendnis,
     kommunalKonferenz: store.doKommunalKonferenz,
     laenderGipfel: store.doLaenderGipfel,
