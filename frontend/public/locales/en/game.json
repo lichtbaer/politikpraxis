@@ -1613,7 +1613,13 @@
       "anteil": "Share: {{percent}}% of population",
       "reaktionen": "Reactions to your policy",
       "trend": "Trend",
-      "ideologie": "Ideology"
+      "ideologie": "Ideology",
+      "achse": {
+        "wirtschaft": "Economy",
+        "gesellschaft": "Society",
+        "staat": "State"
+      },
+      "ideologieHinweis": "Distance between the milieu and your stance per axis (±0 = identical, larger = further apart)"
     }
   },
   "kabinett": {
@@ -2877,7 +2883,8 @@
     "tooltipUnterZiel": "{{delta}} pts below the election target ({{threshold}}%)",
     "deltaVormonat": "{{delta}} vs. last month",
     "ueberZiel": "{{delta}} pts above the election target ({{threshold}}%)",
-    "unterZiel": "{{delta}} pts short of the election target ({{threshold}}%)"
+    "unterZiel": "{{delta}} pts short of the election target ({{threshold}}%)",
+    "aufZiel": "Exactly at the election target ({{threshold}}%) — every point counts"
   },
   "vorstufeBadge": {
     "restMonate": "({{count}} mo left)"
@@ -2927,7 +2934,11 @@
       "nullwachstum": "Zero growth",
       "ezb2": "ECB target 2%"
     },
-    "chartAriaLabel": "{{label}} trend over {{count}} months: from {{first}} to {{last}}. Trend: {{trend}}."
+    "chartAriaLabel": "{{label}} trend over {{count}} months: from {{first}} to {{last}}. Trend: {{trend}}.",
+    "delta": {
+      "besser": "Change vs. last month: improvement",
+      "schlechter": "Change vs. last month: deterioration"
+    }
   },
   "haushaltView": {
     "mrdUnit": "bn",
@@ -3286,7 +3297,9 @@
       "prognoseKritisch": "“{{gesetz}}” fails at {{ja}}% yes in {{monate}} months.",
       "bestandEins": "“{{gesetz}}” is blocked and awaiting a decision.",
       "bestandMehrere": "{{anzahl}} bills are blocked, among them “{{gesetz}}”."
-    }
+    },
+    "stufeKritisch": "Critical",
+    "stufeWarnung": "Warning"
   },
   "fallbackZiele": {
     "ag_gesetz_breit_regieren": {

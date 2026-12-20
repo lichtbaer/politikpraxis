@@ -191,9 +191,11 @@ export function ApprovalChart({ history, threshold, currentMonth }: ApprovalChar
       {abstandZiel !== null && (
         <p className={`${styles.zielAbstand} ${abstandZiel >= 0 ? styles.zielOk : styles.zielFehlt}`}>
           <span aria-hidden="true">{abstandZiel >= 0 ? '✓' : '✗'}</span>{' '}
-          {abstandZiel >= 0
-            ? t('approvalChart.ueberZiel', { delta: formatDelta(abstandZiel, 1, locale), threshold })
-            : t('approvalChart.unterZiel', { delta: formatDelta(abstandZiel, 1, locale), threshold })}
+          {Math.abs(abstandZiel) < 0.05
+            ? t('approvalChart.aufZiel', { threshold })
+            : abstandZiel > 0
+              ? t('approvalChart.ueberZiel', { delta: formatDelta(abstandZiel, 1, locale), threshold })
+              : t('approvalChart.unterZiel', { delta: formatDelta(abstandZiel, 1, locale), threshold })}
         </p>
       )}
       {history.length < 2 ? (

@@ -1604,7 +1604,13 @@
       "anteil": "Anteil: {{percent}}% der Bevölkerung",
       "reaktionen": "Reaktionen auf deine Politik",
       "trend": "Trend",
-      "ideologie": "Ideologie"
+      "ideologie": "Ideologie",
+      "achse": {
+        "wirtschaft": "Wirtschaft",
+        "gesellschaft": "Gesellschaft",
+        "staat": "Staat"
+      },
+      "ideologieHinweis": "Abstand des Milieus zu deiner Ausrichtung je Achse (±0 = deckungsgleich, je größer, desto weiter entfernt)"
     }
   },
   "kabinett": {
@@ -2875,7 +2881,8 @@
     "tooltipUnterZiel": "{{delta}} Pkt. unter dem Wahlziel ({{threshold}} %)",
     "deltaVormonat": "{{delta}} ggü. Vormonat",
     "ueberZiel": "{{delta}} Pkt. über dem Wahlziel ({{threshold}} %)",
-    "unterZiel": "{{delta}} Pkt. bis zum Wahlziel ({{threshold}} %)"
+    "unterZiel": "{{delta}} Pkt. bis zum Wahlziel ({{threshold}} %)",
+    "aufZiel": "Genau auf dem Wahlziel ({{threshold}} %) — jeder Punkt zählt"
   },
   "vorstufeBadge": {
     "restMonate": "(noch {{count}} Mo)"
@@ -2925,7 +2932,11 @@
       "nullwachstum": "Nullwachstum",
       "ezb2": "EZB-Ziel 2 %"
     },
-    "chartAriaLabel": "{{label}}-Verlauf über {{count}} Monate: von {{first}} auf {{last}}. Trend: {{trend}}."
+    "chartAriaLabel": "{{label}}-Verlauf über {{count}} Monate: von {{first}} auf {{last}}. Trend: {{trend}}.",
+    "delta": {
+      "besser": "Veränderung zum Vormonat: Verbesserung",
+      "schlechter": "Veränderung zum Vormonat: Verschlechterung"
+    }
   },
   "haushaltView": {
     "mrdUnit": "Mrd.",
@@ -3284,7 +3295,9 @@
       "prognoseKritisch": "„{{gesetz}}“ scheitert bei {{ja}} % Ja in {{monate}} Monaten.",
       "bestandEins": "„{{gesetz}}“ ist blockiert und wartet auf eine Entscheidung.",
       "bestandMehrere": "{{anzahl}} Gesetze sind blockiert, darunter „{{gesetz}}“."
-    }
+    },
+    "stufeKritisch": "Kritisch",
+    "stufeWarnung": "Warnung"
   },
   "fallbackZiele": {
     "ag_gesetz_breit_regieren": {
