@@ -33,7 +33,9 @@
 }
 
 .alert {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   width: 100%;
   padding: 6px 8px;
   border: none;
@@ -62,13 +64,25 @@
   background: color-mix(in srgb, var(--warn) 10%, transparent);
 }
 
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
 .text {
   color: var(--text);
 }
 
 /* Kritische Einträge werden nur durch Gewicht und Farbe hervorgehoben, nicht durch
    Animation: mehrere blinkende Zeilen nebeneinander wären wieder Rauschen. */
-.kritisch .text {
+.kritisch .icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.text {
   font-weight: 600;
 }
 
