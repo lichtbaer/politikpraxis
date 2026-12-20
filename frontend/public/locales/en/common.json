@@ -134,7 +134,9 @@
       "bt_passed": "Parliament passed",
       "blockiert": "Blocked",
       "beschlossen": "Passed",
-      "ausweich": "Detour active"
+      "ausweich": "Detour active",
+      "br_einspruch": "Bundesrat objection",
+      "ausfertigung": "With the Federal President"
     },
     "ebenen": {
       "eu": "EU level",

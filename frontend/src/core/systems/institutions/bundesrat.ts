@@ -31,6 +31,7 @@ import { checkProaktiveErfuellung } from '../kabinett/ministerAgenden';
 import { applyGesetzMedienAkteureNachBeschluss } from '../medien/medienEvents';
 import { nextRandom } from '../../rng';
 import { checkNormenkontrollKlage } from './verfassungsgericht';
+import { pruefeAusfertigung } from './bundespraesident';
 
 const PK_SCHICHT_1 = 15;
 const PK_SCHICHT_1_REDUZIERT = 10; // bei Beziehung 60-79
@@ -743,6 +744,7 @@ function wendeBeschlussAn(
   state: GameState,
   idx: number,
   voteContext: BundesratVoteContext | undefined,
+  opts: { ohneNormenkontrolle?: boolean } = {},
 ): GameState {
   const law = state.gesetze[idx];
   const gesetze = state.gesetze.map((g, i) =>
@@ -775,8 +777,51 @@ function wendeBeschlussAn(
   }
   // Normenkontrolle (Art. 93 GG): wie beim Beschluss ohne Bundesrat — seit jedes Gesetz den
   // Bundesrat passiert, liefe die Klage-Prüfung ab Stufe 2 sonst ins Leere.
-  newState = checkNormenkontrollKlage(newState, law, voteContext?.complexity ?? 4);
+  if (!opts.ohneNormenkontrolle) {
+    newState = checkNormenkontrollKlage(newState, law, voteContext?.complexity ?? 4);
+  }
   return newState;
+}
+
+/**
+ * #458: Nach Bundestag und Bundesrat legt die Regierung das Gesetz dem Bundespräsidenten vor
+ * (Art. 82 GG). Verweigert er die Ausfertigung, tritt es nicht in Kraft (Status `ausfertigung`,
+ * Event mit Reaktionen); sonst greift der Beschluss wie bisher. `verweigert` steuert das Log.
+ */
+function beschliessenOderVerweigern(
+  state: GameState,
+  idx: number,
+  voteContext: BundesratVoteContext | undefined,
+): { state: GameState; verweigert: boolean } {
+  const verweigert = pruefeAusfertigung(state, state.gesetze[idx], voteContext?.complexity ?? 4);
+  if (verweigert) return { state: verweigert, verweigert: true };
+  return { state: wendeBeschlussAn(state, idx, voteContext), verweigert: false };
+}
+
+/**
+ * #458: Fertigt ein Gesetz mit Status `ausfertigung` doch noch aus — nach Nachbesserung,
+ * gewonnenem Organstreit oder Einlenken unter Druck. `wirkungFaktor` skaliert die Effekte
+ * dauerhaft (Nachbesserung, Auflagen aus Karlsruhe). Mit `ohneNormenkontrolle` entfällt die
+ * anschließende Klage-Prüfung (Karlsruhe hat bereits entschieden bzw. das Gesetz ist entschärft).
+ */
+export function fertigeGesetzAus(
+  state: GameState,
+  lawId: string,
+  voteContext: BundesratVoteContext | undefined,
+  opts: { wirkungFaktor?: number; ohneNormenkontrolle?: boolean } = {},
+): GameState {
+  const idx = state.gesetze.findIndex(g => g.id === lawId);
+  if (idx === -1 || state.gesetze[idx].status !== 'ausfertigung') return state;
+  const faktor = opts.wirkungFaktor ?? 1;
+  let s = state;
+  if (faktor !== 1) {
+    const law = s.gesetze[idx];
+    const effekte = Object.fromEntries(
+      Object.entries(law.effekte).map(([k, v]) => [k, typeof v === 'number' ? +(v * faktor).toFixed(2) : v]),
+    ) as typeof law.effekte;
+    s = { ...s, gesetze: s.gesetze.map((g, i) => (i === idx ? { ...g, effekte } : g)) };
+  }
+  return wendeBeschlussAn(s, idx, voteContext, { ohneNormenkontrolle: opts.ohneNormenkontrolle });
 }
 
 /** BR-Fraktion mit der schlechtesten Beziehung — führt die Anrufung des Vermittlungsausschusses an */
@@ -807,7 +852,8 @@ export function executeBundesratVote(
   const ergebnis = bewerteBundesratAbstimmung(law, result, quoren, complexity);
 
   if (ergebnis === 'zustande') {
-    const newState = wendeBeschlussAn(state, idx, voteContext);
+    const { state: newState, verweigert } = beschliessenOderVerweigern(state, idx, voteContext);
+    if (verweigert) return newState;
     const text = isEinspruchsgesetz(law) && !result.mehrheit && featureActive(complexity, 'einspruch_vs_zustimmung')
       ? `${law.kurz}: Bundesrat legt keinen Einspruch ein (Einspruchsgesetz) — Wirkung in ${law.lag} Monaten`
       : `${law.kurz} im Bundesrat beschlossen — Wirkung in ${law.lag} Monaten`;
@@ -887,6 +933,9 @@ export function ueberstimmeBReinspruch(
   }
 
   // Zurückweisung erfolgreich
-  const newState = wendeBeschlussAn({ ...state, pk: state.pk - EINSPRUCH_UEBERSTIMMUNG_PK }, idx, voteContext);
+  const { state: newState, verweigert } = beschliessenOderVerweigern(
+    { ...state, pk: state.pk - EINSPRUCH_UEBERSTIMMUNG_PK }, idx, voteContext,
+  );
+  if (verweigert) return newState;
   return addLog(newState, `${law.kurz}: Bundestag weist BR-Einspruch zurück (Art. 77 Abs. 4 GG) — Wirkung in ${law.lag} Monaten`, 'g');
 }

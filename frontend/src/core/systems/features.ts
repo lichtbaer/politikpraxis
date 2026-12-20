@@ -144,6 +144,8 @@ const FEATURES: Record<string, { minLevel: number }> = {
   partner_widerstand: { minLevel: 3 },
   /** Normenkontrolle: BVerfG kann Gesetze nach Beschluss prüfen */
   normenkontrolle: { minLevel: 3 },
+  /** #458: Bundespräsident kann die Ausfertigung verweigern (Art. 82 GG) */
+  bundespraesident: { minLevel: 4 },
   /** Art. 77 GG: Einspruchsgesetz vs. Zustimmungsgesetz (Bundestag kann BR-Einspruch überstimmen) */
   einspruch_vs_zustimmung: { minLevel: 2 },
   /** Art. 67 GG: Konstruktives Misstrauensvotum als interaktives Event */

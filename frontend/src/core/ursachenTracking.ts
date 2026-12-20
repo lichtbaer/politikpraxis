@@ -36,6 +36,7 @@ export const SYSTEM_QUELLE: Record<string, UrsacheQuelle> = {
   tickGesetzVorstufen: 'gesetzgebung',
   processBundesratVotes: 'gesetzgebung',
   tickNormenkontrolle: 'gesetzgebung',
+  tickAusfertigung: 'gesetzgebung',
   cleanupVerfassungsgericht: 'gesetzgebung',
 
   economyHaushaltBlock: 'wirtschaft',

@@ -32,6 +32,8 @@ const STATUS_ORDER: Record<LawStatus, number> = {
   blockiert: -1,
   ausweich: -1,
   br_einspruch: -1,
+  // #458: beim Bundespräsidenten — nach Bundesrat, vor Inkrafttreten
+  ausfertigung: 3,
 };
 
 function getStepClass(stepStatus: LawStatus, currentStatus: LawStatus): string {

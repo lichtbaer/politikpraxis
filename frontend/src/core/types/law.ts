@@ -10,7 +10,9 @@ export interface LawEffects {
   al?: number;
 }
 
-export type LawStatus = 'entwurf' | 'eingebracht' | 'aktiv' | 'blockiert' | 'beschlossen' | 'ausweich' | 'bt_passed' | 'br_einspruch';
+export type LawStatus = 'entwurf' | 'eingebracht' | 'aktiv' | 'blockiert' | 'beschlossen' | 'ausweich' | 'bt_passed' | 'br_einspruch'
+  /** #458: Bundespräsident hat die Ausfertigung verweigert (Art. 82 GG) — Gesetz noch nicht in Kraft */
+  | 'ausfertigung';
 
 /** Klassifizierung eines Gesetzes nach Koalitionsvertrag-Kongruenz */
 export type KoalitionsStanz = 'priorisiert' | 'moeglich' | 'abgelehnt';
