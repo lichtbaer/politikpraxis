@@ -212,6 +212,14 @@ export function EbeneView({ type }: EbeneViewProps) {
                 })}
               </span>
             </div>
+            <span
+              className={styles.euRouteChance}
+              title={t(`game:euRechtsform.${aktiveRoute.rechtsform ?? 'richtlinie'}Tooltip`)}
+            >
+              {t('game:euRechtsform.aktiv', {
+                rechtsform: t(`game:euRechtsform.${aktiveRoute.rechtsform ?? 'richtlinie'}`),
+              })}
+            </span>
             <span className={styles.euRouteChance}>
               {t('game:eu.erfolgschance', {
                 pct: Math.round(aktiveRoute.erfolgschance * 100),

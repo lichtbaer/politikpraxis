@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, screen, within } from '@testing-library/react';
+import { render, cleanup, screen, within, fireEvent } from '@testing-library/react';
 import type { Law } from '../../../core/types';
 
 vi.mock('react-i18next', () => ({
@@ -103,5 +103,54 @@ describe('AgendaCardActions: Verfassungskompromiss (#528)', () => {
   it('kein Kompromiss-Block bei einfachen Gesetzen', () => {
     renderActions(blockedLaw({ status: 'entwurf', blockiert: null }));
     expect(screen.queryByTestId('verfassungskompromiss')).toBeNull();
+  });
+});
+
+describe('AgendaCardActions: EU-Rechtsform (#462)', () => {
+  afterEach(() => {
+    cleanup();
+    actions.startRoute.mockClear();
+  });
+
+  const euBewertungen = {
+    richtlinie: { pkKosten: 28, dauer: 8, erfolgschance: 0.6, umsetzungsMonate: 4 },
+    verordnung: { pkKosten: 28, dauer: 8, erfolgschance: 0.45, umsetzungsMonate: 0 },
+  };
+
+  function renderMitEU() {
+    return render(
+      <AgendaCardActions
+        law={blockedLaw()} pk={100} complexity={4} canEinbringen={false} canLobbying={false}
+        einbringenTooltip="" lobbyingTooltip="" geschaetztePkKosten={0} hasFraming={false}
+        routeErfolgschancen={{ land: 0.6, eu: 0.6 }} euBewertungen={euBewertungen}
+        empfohleneRoute={null} actions={actions}
+      />,
+    );
+  }
+
+  it('Richtlinie ist vorausgewählt und zeigt Umsetzungszeit und Erfolgschance', () => {
+    renderMitEU();
+    const row = routeRow('game:routes.eu');
+    expect(within(row).getByRole('radio', { name: 'game:euRechtsform.richtlinie' }).getAttribute('aria-checked')).toBe('true');
+    expect(within(row).getByText('8 + 4')).toBeTruthy();
+    expect(within(row).getByText('60 %')).toBeTruthy();
+    expect(within(row).getByRole('radio', { name: 'game:euRechtsform.richtlinie' }).getAttribute('title'))
+      .toBe('game:euRechtsform.richtlinieTooltip');
+  });
+
+  it('Wahl der Verordnung ändert Werte und startet die Route mit dieser Rechtsform', () => {
+    renderMitEU();
+    const row = routeRow('game:routes.eu');
+    fireEvent.click(within(row).getByRole('radio', { name: 'game:euRechtsform.verordnung' }));
+    expect(within(row).getByText('45 %')).toBeTruthy();
+    expect(within(row).queryByText('8 + 4')).toBeNull();
+    fireEvent.click(within(row).getByRole('button', { name: 'game:agenda.routeStarten' }));
+    expect(actions.startRoute).toHaveBeenCalledWith('g1', 'eu', 'verordnung');
+  });
+
+  it('Start mit Richtlinie übergibt die Richtlinie', () => {
+    renderMitEU();
+    fireEvent.click(within(routeRow('game:routes.eu')).getByRole('button', { name: 'game:agenda.routeStarten' }));
+    expect(actions.startRoute).toHaveBeenCalledWith('g1', 'eu', 'richtlinie');
   });
 });

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { logger } from '../utils/logger';
 import i18n from '../i18n';
-import type { GameState, ContentBundle, GameEvent, EventChoice, SpeedLevel, RouteType, ViewName, SpielerParteiState, KoalitionspartnerParteiId } from '../core/types';
+import type { GameState, ContentBundle, GameEvent, EventChoice, SpeedLevel, RouteType, EURechtsform, ViewName, SpielerParteiState, KoalitionspartnerParteiId } from '../core/types';
 import { createInitialState } from '../core/state';
 import { ELECTION_THRESHOLDS_BY_COMPLEXITY, DEFAULT_ELECTION_THRESHOLD } from '../core/constants';
 import { tick, addLog } from '../core/engine';
@@ -148,7 +148,7 @@ interface GameStore {
   doAbstimmen: (lawId: string) => void;
   /** Fraktionsdisziplin: Fraktionssitzung einberufen (Abweichler-Risiko halbieren) */
   doFraktionssitzung: (gesetzId: string) => void;
-  doStartRoute: (lawId: string, route: RouteType) => void;
+  doStartRoute: (lawId: string, route: RouteType, rechtsform?: EURechtsform) => void;
   doStartEURoute: (lawId: string, option: 'direkt' | 'verband' | 'bilateral') => void;
   doEULobbyingRunde: (gesetzId: string) => void;
   doEUKompromissAnbieten: (gesetzId: string) => void;
@@ -507,10 +507,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
       }
       return { state };
     }),
-  doStartRoute: (lawId, route) =>
+  doStartRoute: (lawId, route, rechtsform) =>
     set((prev) => {
       if (route === 'eu') {
-        return { state: startEURoute(prev.state, lawId, 'direkt', prev.content, prev.complexity) };
+        return { state: startEURoute(prev.state, lawId, 'direkt', prev.content, prev.complexity, rechtsform) };
       }
       return { state: startRoute(prev.state, lawId, route) };
     }),

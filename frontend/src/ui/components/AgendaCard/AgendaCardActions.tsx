@@ -16,7 +16,8 @@ import { istVerfassungsaendernd } from '../../../core/systems/institutions/geset
 import { VorbereitungModal } from '../VorbereitungModal/VorbereitungModal';
 import { FramingModal } from '../FramingModal/FramingModal';
 import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
-import type { Law, RouteType, ViewName } from '../../../core/types';
+import type { EURoutenBewertung } from '../../../core/systems/eu';
+import type { EURechtsform, Law, RouteType, ViewName } from '../../../core/types';
 import styles from './AgendaCard.module.css';
 
 interface AgendaCardActionsProps {
@@ -31,6 +32,8 @@ interface AgendaCardActionsProps {
   hasFraming: boolean;
   /** Erfolgschancen der Ausweichrouten (0–1), Kommune ist sicher */
   routeErfolgschancen?: { eu?: number; land?: number };
+  /** #462: Bewertung der EU-Route je Rechtsform (Richtlinie/Verordnung) */
+  euBewertungen?: Record<EURechtsform, EURoutenBewertung>;
   /** #281: vom Berater-Memo empfohlene Route (nur bis zur ersten genutzten Route) */
   empfohleneRoute?: RouteType | null;
   actions: {
@@ -39,7 +42,7 @@ interface AgendaCardActionsProps {
     lobbying: (lawId: string) => void;
     abstimmen: (lawId: string) => void;
     setView: (view: ViewName) => void;
-    startRoute: (lawId: string, route: RouteType) => void;
+    startRoute: (lawId: string, route: RouteType, rechtsform?: EURechtsform) => void;
     vermittlungsausschuss: (lawId: string) => void;
     ueberstimmeBReinspruch: (lawId: string) => void;
     verfassungskompromiss: (lawId: string, art: VerfassungsKompromissArt) => void;
@@ -49,11 +52,12 @@ interface AgendaCardActionsProps {
 export function AgendaCardActions({
   law, pk, complexity, canEinbringen, canLobbying,
   einbringenTooltip, lobbyingTooltip, geschaetztePkKosten,
-  hasFraming, routeErfolgschancen, empfohleneRoute, actions,
+  hasFraming, routeErfolgschancen, euBewertungen, empfohleneRoute, actions,
 }: AgendaCardActionsProps) {
   const { t } = useTranslation(['common', 'game']);
   const [showVorbereitungModal, setShowVorbereitungModal] = useState(false);
   const [showFramingModal, setShowFramingModal] = useState(false);
+  const [euRechtsform, setEuRechtsform] = useState<EURechtsform>('richtlinie');
   const [pendingAction, setPendingAction] = useState<{ title: string; message: string; cost: number; action: () => void } | null>(null);
 
   return (
@@ -222,11 +226,13 @@ export function AgendaCardActions({
               {(['eu', 'land', 'kommune'] as RouteType[]).map((route) => {
                 const info = ROUTE_INFO[route];
                 const overrides = law.route_overrides?.[route];
-                const cost = overrides?.cost ?? info.cost;
-                const dur = overrides?.dur ?? info.dur;
+                // #462: Die EU-Route rechnet je Rechtsform mit der echten EU-Bewertung (eu.ts)
+                const euBew = route === 'eu' ? euBewertungen?.[euRechtsform] : undefined;
+                const cost = euBew?.pkKosten ?? overrides?.cost ?? info.cost;
+                const dur = euBew?.dauer ?? overrides?.dur ?? info.dur;
                 const sperrgrund = routeSperrgrund(law, route);
                 const canRoute = pk >= cost && !sperrgrund;
-                const chance = route === 'kommune' ? 1 : routeErfolgschancen?.[route];
+                const chance = route === 'kommune' ? 1 : euBew?.erfolgschance ?? routeErfolgschancen?.[route];
                 return (
                   <tr key={route}>
                     <td>
@@ -241,9 +247,36 @@ export function AgendaCardActions({
                           {t(`game:agenda.routeGesperrt.${sperrgrund}`)}
                         </span>
                       )}
+                      {euBew && (
+                        <span
+                          className={styles.euRechtsform}
+                          role="radiogroup"
+                          aria-label={t('game:euRechtsform.label')}
+                        >
+                          {(['richtlinie', 'verordnung'] as EURechtsform[]).map((rf) => (
+                            <button
+                              key={rf}
+                              type="button"
+                              role="radio"
+                              aria-checked={euRechtsform === rf}
+                              className={euRechtsform === rf ? styles.euRechtsformAktiv : undefined}
+                              title={t(`game:euRechtsform.${rf}Tooltip`)}
+                              onClick={() => setEuRechtsform(rf)}
+                            >
+                              {t(`game:euRechtsform.${rf}`)}
+                            </button>
+                          ))}
+                        </span>
+                      )}
                     </td>
                     <td className={pk < cost ? styles.routeCostInsufficient : undefined}>{cost} PK</td>
-                    <td>{dur}</td>
+                    <td>
+                      {euBew && euBew.umsetzungsMonate > 0 ? (
+                        <span title={t('game:euRechtsform.umsetzungTooltip', { monate: euBew.umsetzungsMonate })}>
+                          {dur} + {euBew.umsetzungsMonate}
+                        </span>
+                      ) : dur}
+                    </td>
                     <td>{Math.round(ROUTE_EFFEKT_ANTEIL[route] * 100)} %</td>
                     <td>
                       {chance == null
@@ -257,7 +290,9 @@ export function AgendaCardActions({
                         type="button"
                         className={styles.btn}
                         disabled={!canRoute}
-                        onClick={() => actions.startRoute(law.id, route)}
+                        onClick={() => (euBew
+                          ? actions.startRoute(law.id, route, euRechtsform)
+                          : actions.startRoute(law.id, route))}
                       >
                         {t('game:agenda.routeStarten')}
                       </button>

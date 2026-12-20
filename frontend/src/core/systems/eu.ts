@@ -1,7 +1,7 @@
 /**
  * EU-Engine (SMA-269): Klima-System, 3-Phasen-Ausweichroute, reaktive Richtlinien, Ratsvorsitz.
  */
-import type { GameState, Verband, ContentBundle, EUEventContent } from '../types';
+import type { GameState, Verband, ContentBundle, EUEventContent, EURechtsform } from '../types';
 import { withPause, getAutoPauseLevel } from '../eventPause';
 import { addLog } from '../log';
 import { verbrauchePK } from '../pk';
@@ -106,27 +106,64 @@ export function tickEUKlima(
   return { ...state, eu: { ...state.eu, klima } };
 }
 
-/** Bewertung für EU-Route (PK-Kosten, Dauer, Erfolgschance) */
+/**
+ * #462: Rechtsform der EU-Route. Die Richtlinie lässt den Mitgliedstaaten Spielraum und ist
+ * im Rat leichter durchzusetzen, wirkt aber erst nach nationaler Umsetzung (Umsetzungsfrist,
+ * bei Versäumnis droht ein Vertragsverletzungsverfahren). Die Verordnung gilt unmittelbar in
+ * allen Mitgliedstaaten — keine Umsetzung, keine Frist —, findet im Rat aber schwerer eine Mehrheit.
+ */
+export const EU_RECHTSFORM_PARAMETER: Record<
+  EURechtsform,
+  { erfolgschanceMod: number; dauerMod: number; umsetzungsMonate: number }
+> = {
+  richtlinie: { erfolgschanceMod: 0.05, dauerMod: 0, umsetzungsMonate: 4 },
+  verordnung: { erfolgschanceMod: -0.15, dauerMod: 0, umsetzungsMonate: 0 },
+};
+
+/** Rechtsform, wenn keine gewählt wurde (Altstände, Sim, Startknopf ohne Auswahl) */
+export const EU_RECHTSFORM_STANDARD: EURechtsform = 'richtlinie';
+
+/** Grenzen der Erfolgschance einer EU-Route (gleiche Obergrenze wie Lobbying/Kompromiss) */
+const EU_ERFOLGSCHANCE_MIN = 0.05;
+const EU_ERFOLGSCHANCE_MAX = 0.85;
+
+export interface EURoutenBewertung {
+  pkKosten: number;
+  /** Monate bis zur Abstimmung im Rat */
+  dauer: number;
+  erfolgschance: number;
+  /** Monate zwischen Beschluss und Wirkung (nationale Umsetzung, nur Richtlinie) */
+  umsetzungsMonate: number;
+}
+
+/** Bewertung für EU-Route (PK-Kosten, Dauer, Erfolgschance, Umsetzung) je Rechtsform */
 export function bewerteEURoute(
   state: GameState,
   gesetzId: string,
   _verbaende: Verband[],
   complexity: number,
-): { pkKosten: number; dauer: number; erfolgschance: number } {
+  rechtsform: EURechtsform = EU_RECHTSFORM_STANDARD,
+): EURoutenBewertung {
+  const param = EU_RECHTSFORM_PARAMETER[rechtsform];
   const law = state.gesetze.find(g => g.id === gesetzId);
-  if (!law) return { pkKosten: 28, dauer: 8, erfolgschance: 0.5 };
+  if (!law) {
+    return { pkKosten: 28, dauer: 8, erfolgschance: 0.5, umsetzungsMonate: param.umsetzungsMonate };
+  }
 
   const feldId = law.politikfeldId ?? 'wirtschaft_finanzen';
   const klima = state.eu?.klima?.[feldId] ?? 50;
   const baseCost = 28;
   const baseDauer = 8;
-  const erfolgschance = 0.4 + (klima / 100) * 0.35;
+  const erfolgschance = Math.min(
+    EU_ERFOLGSCHANCE_MAX,
+    Math.max(EU_ERFOLGSCHANCE_MIN, 0.4 + (klima / 100) * 0.35 + param.erfolgschanceMod),
+  );
 
   const mod = getRatsvorsitzModifikator(state, complexity);
   const pkKosten = Math.max(1, Math.round(baseCost * (1 - mod.pkRabatt)));
-  const dauer = Math.max(2, baseDauer + mod.dauerBonus);
+  const dauer = Math.max(2, baseDauer + param.dauerMod + mod.dauerBonus);
 
-  return { pkKosten, dauer, erfolgschance };
+  return { pkKosten, dauer, erfolgschance, umsetzungsMonate: param.umsetzungsMonate };
 }
 
 function getStarksterEUVerband(
@@ -157,6 +194,7 @@ export function startEURoute(
   option: 'direkt' | 'verband' | 'bilateral',
   content: ContentBundle,
   complexity: number,
+  rechtsform: EURechtsform = EU_RECHTSFORM_STANDARD,
 ): GameState {
   if (!featureActive(complexity, 'eu_route')) return state;
   let s = ensureEUState(state);
@@ -171,7 +209,7 @@ export function startEURoute(
   if (gesperrtBis != null && s.month <= gesperrtBis) return s;
 
   const verbaende = content.verbaende ?? [];
-  let bewertung = bewerteEURoute(s, gesetzId, verbaende, complexity);
+  let bewertung = bewerteEURoute(s, gesetzId, verbaende, complexity, rechtsform);
   let pkKosten = bewertung.pkKosten;
   let dauer = bewertung.dauer;
 
@@ -184,7 +222,7 @@ export function startEURoute(
     }
   } else if (option === 'bilateral') {
     dauer += 3;
-    bewertung = { ...bewertung, erfolgschance: Math.min(0.85, bewertung.erfolgschance + 0.15) };
+    bewertung = { ...bewertung, erfolgschance: Math.min(EU_ERFOLGSCHANCE_MAX, bewertung.erfolgschance + 0.15) };
   }
 
   const next = verbrauchePK(s, pkKosten);
@@ -203,15 +241,21 @@ export function startEURoute(
       dauer,
       erfolgschance: bewertung.erfolgschance,
       verwässert: false,
+      rechtsform,
     },
   };
 
   return addLog(
     { ...next, gesetze, eu: newEu },
-    `EU-Route gestartet: ${law.kurz} — Ergebnis in ${dauer} Monaten`,
+    `EU-Route gestartet (${RECHTSFORM_LABEL[rechtsform]}): ${law.kurz} — Ergebnis in ${dauer} Monaten`,
     'g',
   );
 }
+
+const RECHTSFORM_LABEL: Record<EURechtsform, string> = {
+  richtlinie: 'Richtlinie',
+  verordnung: 'Verordnung',
+};
 
 /** Phase 2: Optionale Intervention während Ratsdebatte (10 PK → Klima +8, Erfolgschance +5%) */
 export function euLobbyingRunde(
@@ -230,7 +274,7 @@ export function euLobbyingRunde(
   const klima = { ...(next.eu!.klima ?? {}), [feldId]: Math.min(100, (next.eu!.klima[feldId] ?? 50) + 8) };
   const route = {
     ...next.eu!.aktiveRoute!,
-    erfolgschance: Math.min(0.85, next.eu!.aktiveRoute!.erfolgschance + 0.05),
+    erfolgschance: Math.min(EU_ERFOLGSCHANCE_MAX, next.eu!.aktiveRoute!.erfolgschance + 0.05),
   };
 
   return addLog(
@@ -251,7 +295,7 @@ export function euKompromissAnbieten(state: GameState, gesetzId: string, complex
   const route = {
     ...state.eu.aktiveRoute,
     verwässert: true,
-    erfolgschance: Math.min(0.85, state.eu.aktiveRoute.erfolgschance + 0.2),
+    erfolgschance: Math.min(EU_ERFOLGSCHANCE_MAX, state.eu.aktiveRoute.erfolgschance + 0.2),
   };
 
   return addLog(
@@ -292,21 +336,28 @@ export function resolveEURoute(
   const umsetzungsfristen = [...(s.eu!.umsetzungsfristen ?? [])];
 
   if (erfolg) {
+    const rechtsform = route.rechtsform ?? EU_RECHTSFORM_STANDARD;
+    const { umsetzungsMonate } = EU_RECHTSFORM_PARAMETER[rechtsform];
     const kofinanzierung = berechneKofinanzierung(feldId, s);
     // Belohnung fürs Risiko: volle Wirkung, bei Kompromiss leicht verwässert (levels.ts)
     const effektAnteil = route.verwässert ? EU_ROUTE_EFFEKT_VERWAESSERT : ROUTE_EFFEKT_ANTEIL.eu;
     const effekte = skaliereEffekte(gesetz.effekte, effektAnteil);
-    const lawForEffects = { effekte, lag: gesetz.lag, kurz: gesetz.kurz, gesetzId: route.gesetzId };
+    // #462: Eine Richtlinie wirkt erst nach nationaler Umsetzung, eine Verordnung unmittelbar
+    const lawForEffects = {
+      effekte, lag: gesetz.lag + umsetzungsMonate, kurz: gesetz.kurz, gesetzId: route.gesetzId,
+    };
     s = scheduleEffects(s, lawForEffects);
     s = applyEUKofinanzierung(s, kofinanzierung);
 
     klima[feldId] = Math.min(100, (klima[feldId] ?? 50) + 10);
-    umsetzungsfristen.push({
-      gesetzId: route.gesetzId,
-      feldId,
-      fristMonat: s.month + 4,
-      umgesetzt: false,
-    });
+    if (umsetzungsMonate > 0) {
+      umsetzungsfristen.push({
+        gesetzId: route.gesetzId,
+        feldId,
+        fristMonat: s.month + umsetzungsMonate,
+        umgesetzt: false,
+      });
+    }
 
     const gesetze = s.gesetze.map(g =>
       g.id === route.gesetzId ? { ...g, status: 'beschlossen' as const } : g,
@@ -321,7 +372,9 @@ export function resolveEURoute(
     }
     s = addLog(
       s,
-      `EU-Richtlinie beschlossen. Kofinanzierung: ${(kofinanzierung * 100).toFixed(0)}%`,
+      umsetzungsMonate > 0
+        ? `EU-Richtlinie beschlossen — Umsetzungsfrist ${umsetzungsMonate} Monate. Kofinanzierung: ${(kofinanzierung * 100).toFixed(0)}%`
+        : `EU-Verordnung beschlossen — gilt unmittelbar. Kofinanzierung: ${(kofinanzierung * 100).toFixed(0)}%`,
       'g',
     );
   } else {

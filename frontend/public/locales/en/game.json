@@ -3368,5 +3368,14 @@
       "laenderanteil": "Constitutional compromise on {{kurz}}: states included, opposition agrees",
       "gegengeschaeft": "Constitutional compromise on {{kurz}}: opposition project in the package, coalition −8"
     }
+  },
+  "euRechtsform": {
+    "label": "Legal instrument",
+    "richtlinie": "Directive",
+    "verordnung": "Regulation",
+    "richtlinieTooltip": "EU directive: sets the goal, member states transpose it into national law themselves. Easier to pass in the Council (+5% chance of success), but only takes effect after the transposition deadline. Missing the deadline risks infringement proceedings.",
+    "verordnungTooltip": "EU regulation: applies directly and uniformly in all member states, with no national transposition and no deadline. Because it leaves no leeway, it is harder to get a Council majority (−15% chance of success).",
+    "umsetzungTooltip": "Months until the Council decision + {{monate}} months of national transposition until the directive takes effect",
+    "aktiv": "Instrument: {{rechtsform}}"
   }
 }
