@@ -14,15 +14,52 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--text3);
+  color: var(--text2);
 }
 
 .klimaBar {
+  position: relative;
   height: 8px;
   background: var(--bg2);
   border-radius: 4px;
   overflow: hidden;
 }
+
+/* Schwellenmarken bei 40 und 60 */
+.klimaBar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--text2), var(--text2)) calc(40% - 0.5px) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--text2), var(--text2)) calc(60% - 0.5px) 0 / 1px 100% no-repeat;
+  opacity: 0.75;
+}
+
+.wertRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.status {
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.trendUp,
+.trendDown,
+.trendFlat {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.trendUp   { color: var(--green); }
+.trendDown { color: var(--red); }
+.trendFlat { color: var(--text2); }
 
 .klimaFill {
   height: 100%;
@@ -30,15 +67,123 @@
   transition: width 0.2s ease;
 }
 
-.klimaBar.positiv .klimaFill {
+.klimaBar.positiv /* Schwellenmarken bei 40 und 60 */
+.klimaBar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--text2), var(--text2)) calc(40% - 0.5px) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--text2), var(--text2)) calc(60% - 0.5px) 0 / 1px 100% no-repeat;
+  opacity: 0.75;
+}
+
+.wertRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.status {
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.trendUp,
+.trendDown,
+.trendFlat {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.trendUp   { color: var(--green); }
+.trendDown { color: var(--red); }
+.trendFlat { color: var(--text2); }
+
+.klimaFill {
   background: var(--green);
 }
 
-.klimaBar.neutral .klimaFill {
+.klimaBar.neutral /* Schwellenmarken bei 40 und 60 */
+.klimaBar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--text2), var(--text2)) calc(40% - 0.5px) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--text2), var(--text2)) calc(60% - 0.5px) 0 / 1px 100% no-repeat;
+  opacity: 0.75;
+}
+
+.wertRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.status {
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.trendUp,
+.trendDown,
+.trendFlat {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.trendUp   { color: var(--green); }
+.trendDown { color: var(--red); }
+.trendFlat { color: var(--text2); }
+
+.klimaFill {
   background: var(--warn);
 }
 
-.klimaBar.negativ .klimaFill {
+.klimaBar.negativ /* Schwellenmarken bei 40 und 60 */
+.klimaBar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--text2), var(--text2)) calc(40% - 0.5px) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--text2), var(--text2)) calc(60% - 0.5px) 0 / 1px 100% no-repeat;
+  opacity: 0.75;
+}
+
+.wertRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.status {
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.trendUp,
+.trendDown,
+.trendFlat {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.trendUp   { color: var(--green); }
+.trendDown { color: var(--red); }
+.trendFlat { color: var(--text2); }
+
+.klimaFill {
   background: var(--red);
 }
 
@@ -50,5 +195,5 @@
 
 .oppositionStaerke {
   font-size: 11px;
-  color: var(--text3);
+  color: var(--text2);
 }

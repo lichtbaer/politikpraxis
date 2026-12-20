@@ -1676,7 +1676,11 @@
     },
     "mehrheitBei": "Majority at {{sitze}}",
     "koalitionMehrheit": "Coalition: {{sitze}} seats — majority",
-    "koalitionKeineMehrheit": "Coalition: {{sitze}} seats — no majority"
+    "koalitionKeineMehrheit": "Coalition: {{sitze}} seats — no majority",
+    "koalitionSitze": "Coalition: {{sitze}} seats",
+    "mehrheitUeberschuss": "✓ Majority (+{{count}} seats buffer)",
+    "mehrheitFehlt": "✗ No majority ({{count}} seats short)",
+    "mehrheitErklaerung": "Dashed line: absolute majority ({{sitze}} of {{gesamt}} seats, the 'chancellor majority'). Open rings: group without cooperation — its seats count, but are not available for any majority."
   },
   "media": {
     "title": "Media",
@@ -2374,7 +2378,9 @@
     "oppositionAktiv": "Active",
     "oppositionSchwach": "Weak",
     "verlaufAriaLabel": "Media climate trend, last {{count}} months. Currently {{value}} out of 100 ({{status}}). Trend: {{trend}}.",
-    "sektionChartAriaLabel": "Media climate trend, last {{count}} months. Currently {{value}} out of 100."
+    "sektionChartAriaLabel": "Media climate trend, last {{count}} months. Currently {{value}} out of 100.",
+    "schwellenLegende": "Marks: critical below {{kritisch}}, positive from {{positiv}}",
+    "ggueVormonat": "compared with last month"
   },
   "koalition": {
     "partner": "Coalition partner",
@@ -2864,7 +2870,14 @@
     "targetLineLabel": "Election target {{percent}}%",
     "current": "Current:",
     "ariaLabel": "Election forecast trend, last {{count}} months. Currently {{value}}%, target threshold {{threshold}}%. Trend: {{trend}}.",
-    "nochKeinVerlauf": "Trend appears from month two"
+    "nochKeinVerlauf": "Trend appears from month two",
+    "monatKurz": "M{{month}}",
+    "tooltipVormonat": "{{delta}} pts vs. previous month",
+    "tooltipUeberZiel": "{{delta}} pts above the election target ({{threshold}}%)",
+    "tooltipUnterZiel": "{{delta}} pts below the election target ({{threshold}}%)",
+    "deltaVormonat": "{{delta}} vs. last month",
+    "ueberZiel": "{{delta}} pts above the election target ({{threshold}}%)",
+    "unterZiel": "{{delta}} pts short of the election target ({{threshold}}%)"
   },
   "vorstufeBadge": {
     "restMonate": "({{count}} mo left)"
@@ -3044,7 +3057,11 @@
     "zf": {
       "label": "Satisfaction",
       "desc": "Population satisfaction — higher is better"
-    }
+    },
+    "richtungNiedrig": "↓ lower is better",
+    "richtungHoch": "↑ higher is better",
+    "hilft": "✓ helps",
+    "schadet": "✗ hurts"
   },
   "bewertungRadar": {
     "hint": "Hover for details on each dimension",
@@ -3103,7 +3120,8 @@
     "crisis": "Coalition crisis looming",
     "atLimit": "Coalition at the limit",
     "collapseWarning": "Coalition collapse imminent!",
-    "ariaLabel": "Coalition stability: {{value}}%, {{status}}."
+    "ariaLabel": "Coalition stability: {{value}}%, {{status}}.",
+    "zonenLegende": "Crisis < 35 · tensions 35–59 · stable ≥ 60"
   },
   "bundesratMap": {
     "koalition": "Coalition",
@@ -3112,7 +3130,11 @@
     "votes": "{{count}} votes",
     "ariaLabel": "Bundesrat composition: {{koalition}} coalition votes, {{neutral}} neutral votes, {{opposition}} opposition votes, {{total}} states in total.",
     "detailsLabel": "Vote distribution by state",
-    "landItem": "{{name}}: {{votes}} votes, {{mp}} ({{party}}), {{alignment}}"
+    "landItem": "{{name}}: {{votes}} votes, {{mp}} ({{party}}), {{alignment}}",
+    "stimmung": "Mood towards the federal government: {{mood}}/5",
+    "mehrheitErreicht": "Majority from {{mehrheit}} of {{gesamt}} votes — coalition states alone: {{koalition}} ✓",
+    "mehrheitFehlt": "Majority from {{mehrheit}} of {{gesamt}} votes — coalition states: {{koalition}}, {{fehlen}} short",
+    "stimmungHinweis": "Stronger fill = better mood in the state · number = votes in the Bundesrat"
   },
   "begriffe": {
     "gini_index": {
@@ -3425,6 +3447,23 @@
       "organstreitNiederlage": "Constitutional Court sides with the Federal President — {{gesetz}} fails",
       "druckErfolg": "Federal President signs {{gesetz}} under protest",
       "druckMisserfolg": "Federal President stands firm — {{gesetz}} fails and must be reintroduced"
+    }
+  },
+  "milieuSidebar": {
+    "ampel": {
+      "gut": "High approval",
+      "mittel": "Approval wavering",
+      "kritisch": "Approval critical"
+    },
+    "legende": "Approval per milieu · marks at {{mittel}}% (critical below) and {{gut}}% (high from here)"
+  },
+  "politikfeldGrid": {
+    "druck": "Pressure",
+    "druckAria": "Pressure to act {{value}} of 100 ({{stufe}})",
+    "stufe": {
+      "hoch": "high",
+      "mittel": "medium",
+      "niedrig": "low"
     }
   }
 }

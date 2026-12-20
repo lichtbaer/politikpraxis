@@ -15,8 +15,8 @@
   font-family: var(--sans);
   font-size: 11px;
   text-align: center;
-  margin-top: -4px;
-  padding-bottom: 4px;
+  margin-top: 2px;
+  padding-bottom: 2px;
   transition: color 0.3s ease;
   display: flex;
   align-items: center;
@@ -26,6 +26,30 @@
 
 .warningIcon {
   font-size: 14px;
+}
+
+.statusIcon {
+  font-size: 12px;
+}
+
+.valueRow {
+  margin-top: -6px;
+  line-height: 1;
+}
+
+.value {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Schwellen der Stufen — erklärt, wofür die drei Bogenabschnitte stehen. */
+.zonen {
+  font-size: 10px;
+  color: var(--text2);
+  text-align: center;
+  padding-bottom: 4px;
 }
 
 .collapseWarning {
