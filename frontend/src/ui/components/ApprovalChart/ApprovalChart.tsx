@@ -195,7 +195,10 @@ export function ApprovalChart({ history, threshold, currentMonth }: ApprovalChar
             ? t('approvalChart.aufZiel', { threshold })
             : abstandZiel > 0
               ? t('approvalChart.ueberZiel', { delta: formatDelta(abstandZiel, 1, locale), threshold })
-              : t('approvalChart.unterZiel', { delta: formatDelta(abstandZiel, 1, locale), threshold })}
+              : t('approvalChart.unterZiel', {
+                  delta: Math.abs(abstandZiel).toLocaleString(locale, { maximumFractionDigits: 1 }),
+                  threshold,
+                })}
         </p>
       )}
       {history.length < 2 ? (

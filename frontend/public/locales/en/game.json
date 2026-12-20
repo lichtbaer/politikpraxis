@@ -2883,7 +2883,7 @@
     "tooltipUnterZiel": "{{delta}} pts below the election target ({{threshold}}%)",
     "deltaVormonat": "{{delta}} vs. last month",
     "ueberZiel": "{{delta}} pts above the election target ({{threshold}}%)",
-    "unterZiel": "{{delta}} pts short of the election target ({{threshold}}%)",
+    "unterZiel": "{{delta}} pts below the election target ({{threshold}}%)",
     "aufZiel": "Exactly at the election target ({{threshold}}%) — every point counts"
   },
   "vorstufeBadge": {

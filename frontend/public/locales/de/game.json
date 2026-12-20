@@ -2881,7 +2881,7 @@
     "tooltipUnterZiel": "{{delta}} Pkt. unter dem Wahlziel ({{threshold}} %)",
     "deltaVormonat": "{{delta}} ggü. Vormonat",
     "ueberZiel": "{{delta}} Pkt. über dem Wahlziel ({{threshold}} %)",
-    "unterZiel": "{{delta}} Pkt. bis zum Wahlziel ({{threshold}} %)",
+    "unterZiel": "{{delta}} Pkt. unter dem Wahlziel ({{threshold}} %)",
     "aufZiel": "Genau auf dem Wahlziel ({{threshold}} %) — jeder Punkt zählt"
   },
   "vorstufeBadge": {
