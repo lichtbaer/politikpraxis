@@ -142,7 +142,7 @@ Zusätzlich zur App-Deployment-Pipeline gibt es einen separaten Docs-Workflow:
 - Workflow: `.github/workflows/docs.yml`
 - Trigger: Push auf `main` (deploy) und Pull Requests (Build-Check)
 - Build: `pip install -r docs/requirements.txt` → `mkdocs build --strict`
-- Veröffentlichung: GitHub Pages
+- Veröffentlichung: GitHub Pages, nur wenn die Repo-Variable `DOCS_PAGES_ENABLED=true` gesetzt ist (siehe [CI/CD](ci-cd.md))
 
 Die öffentliche Docs-URL ist in `mkdocs.yml` als `site_url` hinterlegt (GitHub Pages).
 

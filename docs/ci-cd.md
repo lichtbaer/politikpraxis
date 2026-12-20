@@ -14,7 +14,7 @@ Die Workflows liegen unter `.github/workflows/`:
 | `lint.yml` | Push auf `main`, PRs | Lint/Format/Typecheck, Tests mit Coverage, Content-Validierung, Security-Scans, API-Typ-Drift, Migrationen gegen Postgres |
 | `deploy.yml` | `workflow_run` nach **erfolgreichem** `lint.yml` auf `main` | Frontend-Build, dann SSH-Deploy über `scripts/deploy.sh` (Health-Gate + Rollback) |
 | `balance-check.yml` | Änderungen an `frontend/src/core/**`, `backend/app/content/**`, `frontend/scripts/**` | Balance-Simulation (Monte-Carlo über die echte Engine) + Report-Artefakt |
-| `docs.yml` | Push auf `main`, PRs | `mkdocs build --strict`; Deploy nach GitHub Pages bei Push |
+| `docs.yml` | Push auf `main`, PRs | `mkdocs build --strict`; Deploy nach GitHub Pages bei Push, nur mit Repo-Variable `DOCS_PAGES_ENABLED=true` |
 
 Ein roter `lint.yml`-Lauf auf `main` bedeutet: **kein Deploy**. `deploy.yml` startet nur
 nach `conclusion == success`.
@@ -145,8 +145,10 @@ DB-Schema (siehe Qualitätsplan, Phase 3).
 ## `docs.yml` (MkDocs)
 
 `mkdocs build --strict` bei jedem Push/PR; Deploy nach GitHub Pages nur bei Push auf `main`.
-Voraussetzung für den Deploy-Job: GitHub Pages ist in den Repo-Settings mit Source
-„GitHub Actions“ aktiviert — sonst schlägt `actions/deploy-pages` mit 404 fehl.
+Der Deploy-Job läuft nur, wenn die Repo-Variable `DOCS_PAGES_ENABLED` auf `true` steht
+(Settings → Secrets and variables → Actions → Variables). Vorher muss GitHub Pages in den
+Repo-Settings mit Source „GitHub Actions“ aktiviert sein, sonst schlägt `actions/deploy-pages`
+mit 404 fehl. Ohne die Variable wird der Job übersprungen und `main` bleibt grün.
 
 ---
 
