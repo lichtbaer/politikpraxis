@@ -32,6 +32,7 @@ import { clamp, ROUTE_EFFEKT_ANTEIL, SCHULDENBREMSE_SPIELRAUM_BASIS } from './co
 import { featureActive } from './systems/features';
 import { getKoalitionsStanz } from './gesetzAgenda';
 import { berechneKongruenz } from './ideologie';
+import { wertungsBeschlosseneGesetze } from './gesetz';
 
 const NEUTRAL = { wirtschaft: 0, gesellschaft: 0, staat: 0 };
 import { buildKoalitionspartnerContent } from '../data/defaults/koalitionspartner';
@@ -272,7 +273,7 @@ export function berechneFinanzierung(state: GameState, beschlossen: Law[]): numb
  * Gesetze des States.
  */
 export function nettoHaushaltswirkung(state: GameState, beschlossen?: Law[]): number {
-  const liste = beschlossen ?? state.gesetze.filter((g) => g.status === 'beschlossen');
+  const liste = beschlossen ?? wertungsBeschlosseneGesetze(state);
   let netto = 0;
   for (const g of liste) {
     const w = haushaltsWirkung(g);
@@ -439,7 +440,7 @@ export function urteilKurve(summe: number): number {
  * Ohne beschlossene Gesetze: URTEIL_OHNE_GESETZE, keine Teilpunkte.
  */
 export function berechneHistorischesUrteil(state: GameState, content: ContentBundle): HistorischesUrteilErgebnis {
-  const beschlossen = state.gesetze.filter((g) => g.status === 'beschlossen');
+  const beschlossen = wertungsBeschlosseneGesetze(state);
   if (beschlossen.length === 0) {
     return { punkte: URTEIL_OHNE_GESETZE, anzahl: 0, teilpunkte: null, detail: null };
   }
