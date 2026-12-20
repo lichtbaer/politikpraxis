@@ -156,7 +156,12 @@ export function WahlnachtScreen() {
       {anzeigeBeat === 2 && !sturzGrund && (
         <div className={styles.content}>
           <h1 className={legislaturErfolg ? styles.titleWon : styles.titleLost}>
-            {legislaturErfolg ? t('game:endScreen.won') : t('game:endScreen.lost')}
+            {legislaturErfolg
+              ? t('game:endScreen.won')
+              : wahlUeberHuerde
+                // Über der Wahlhürde, aber Gesamtwertung/Agenda verfehlt: „Abgewählt“ wäre sachlich falsch
+                ? t('game:endScreen.zielVerfehlt', 'Ziel verfehlt')
+                : t('game:endScreen.lost')}
           </h1>
           <p className={styles.subtitle}>
             {legislaturErfolg

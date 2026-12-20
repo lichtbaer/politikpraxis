@@ -44,6 +44,16 @@ type Props = {
   vorzeitigesEnde?: boolean;
 };
 
+/**
+ * berechneTitel liefert „Die Klimakanzlerin / Der Klimakanzler“ — angezeigt wird die Form,
+ * die zur gewählten Anrede passt (they/them: beide Formen).
+ */
+function titelFuerAnrede(titel: string, geschlecht: 'sie' | 'er' | 'they' | undefined): string {
+  const teile = titel.split(' / ');
+  if (teile.length !== 2 || geschlecht === 'they') return titel;
+  return geschlecht === 'er' ? teile[1] : teile[0];
+}
+
 export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorzeitigesEnde = false }: Props) {
   const { t } = useTranslation(['game', 'common']);
   const { state, complexity, spielerPartei, content, resetGame } = useGameStore();
@@ -216,7 +226,7 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
         <div className={styles.grade}>
           {spielziel ? spielziel.gesamtnote : bewertung.gesamtnote}
         </div>
-        <div className={styles.titel}>{titel}</div>
+        <div className={styles.titel}>{titelFuerAnrede(titel, state.kanzlerGeschlecht)}</div>
         {spielziel ? (
           <>
             <p className={styles.muted}>

@@ -2371,7 +2371,8 @@
       "budgetPositive": "Haushalt im Plus",
       "debtBrakeBreached": "Schuldenbremse gerissen",
       "campaignCompleted": "Wahlkampf durchlaufen"
-    }
+    },
+    "zielVerfehlt": "Ziel verfehlt"
   },
   "auswertung": {
     "achievementUnlockedToast": "🏆 Erfolg freigeschaltet: {{title}}",

@@ -2342,7 +2342,8 @@
       "budgetPositive": "Budget in surplus",
       "debtBrakeBreached": "Debt brake breached",
       "campaignCompleted": "Campaign completed"
-    }
+    },
+    "zielVerfehlt": "Goal missed"
   },
   "auswertung": {
     "achievementUnlockedToast": "🏆 Achievement unlocked: {{title}}",

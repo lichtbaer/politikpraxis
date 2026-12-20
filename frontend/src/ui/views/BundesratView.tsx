@@ -256,7 +256,14 @@ function getLandBeziehung(state: { landBeziehungen?: Record<string, number> }, l
 }
 
 export function BundesratView() {
-  const { t } = useTranslation('game');
+  const { t, i18n } = useTranslation('game');
+  // Themen sind teils Politikfeld-IDs, teils eigene Schlagworte. Kein defaultValue-Fallback:
+  // der parseMissingKeyHandler in i18n.ts verwirft ihn (Produktion: leerer String).
+  const themaLabel = (th: string): string => {
+    if (i18n.exists(`game:politikfeld.${th}`)) return t(`game:politikfeld.${th}`);
+    if (i18n.exists(`game:bundesrat.thema.${th}`)) return t(`game:bundesrat.thema.${th}`);
+    return th.replace(/_/g, ' ');
+  };
   const state = useGameStore((s) => s.state);
   const complexity = useGameStore((s) => s.complexity);
   const doBundeslandGespraech = useGameStore((s) => s.doBundeslandGespraech);
@@ -326,9 +333,7 @@ export function BundesratView() {
                   <div className={styles.themenWrap}>
                     {(land.themen ?? []).slice(0, 4).map((th) => (
                       <span key={th} className={styles.themaBadge}>
-                        {t(`game:politikfeld.${th}`, {
-                          defaultValue: t(`game:bundesrat.thema.${th}`, { defaultValue: th.replace(/_/g, ' ') }),
-                        })}
+                        {themaLabel(th)}
                       </span>
                     ))}
                   </div>

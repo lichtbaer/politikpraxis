@@ -178,14 +178,11 @@ export function MonatszusammenfassungModal({
               {diff.beschlosseneGesetze.map((id) => {
                 const meta = getGesetzMeta(laws, id);
                 const name = meta?.kurz ?? id;
-                const pct = meta?.ja != null ? Math.round(meta.ja) : null;
-                const key =
-                  pct != null
-                    ? 'monatszusammenfassung.gesetzBeschlossenBt'
-                    : 'monatszusammenfassung.gesetzBeschlossen';
+                // law.ja ist die Grundzustimmung, nicht das Abstimmungsergebnis — „beschlossen (BT: 50 %)“
+                // las sich wie eine verfehlte Mehrheit. Daher ohne Prozentangabe.
                 return (
                   <p key={id} className={`${styles.line} ${styles.linePositiv}`}>
-                    {pct != null ? t(key, { name, pct }) : t(key, { name })}
+                    {t('monatszusammenfassung.gesetzBeschlossen', { name })}
                   </p>
                 );
               })}
