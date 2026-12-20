@@ -108,7 +108,10 @@ Entwurf → [optional: Vorstufen] → eingebracht (Ausschuss-Lag)
 Bei Blockade öffnen sich drei Ausweichrouten:
 
 **EU-Lobbyismus** (28 PK, 8 Monate)
-- Richtlinie in Brüssel anstoßen
+- Rechtsakt in Brüssel anstoßen, Rechtsform beim Start wählbar (#462):
+  - **Richtlinie:** im Rat leichter durchsetzbar (+5 % Erfolgschance), wirkt aber erst nach 4 Monaten nationaler Umsetzung; nur sie erzeugt eine Umsetzungsfrist (Vertragsverletzungsverfahren bei Versäumnis)
+  - **Verordnung:** gilt unmittelbar, keine Umsetzung und keine Frist, aber schwerer durchsetzbar (−15 % Erfolgschance)
+  - Parameter in `EU_RECHTSFORM_PARAMETER` (`frontend/src/core/systems/eu.ts`); Standard ohne Wahl (Sim, alte Spielstände) ist die Richtlinie
 - Risiko: EU macht daraus etwas anderes
 - Vorteil: überrollt Bundesrat komplett
 - Zugehörige Ebene: EU-Panel mit aktivem Fortschrittsbalken
