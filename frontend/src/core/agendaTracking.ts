@@ -10,6 +10,7 @@ import type {
   KoalitionsZielContent,
 } from './types';
 import { AGENDA_TRACKING_MEDIENKLIMA_SCHWELLE } from './constants';
+import { zaehltAlsBeschlossen } from './gesetz';
 
 export type AgendaAmpel = 'green' | 'yellow' | 'red';
 
@@ -67,16 +68,16 @@ function ampelCountTowardsTarget(current: number, target: number): AgendaAmpel {
 
 function countBeschlosseneImPolitikfeld(state: GameState, politikfeldId: string): number {
   return state.gesetze.filter(
-    (g) => g.status === 'beschlossen' && g.politikfeldId === politikfeldId,
+    (g) => zaehltAlsBeschlossen(state, g) && g.politikfeldId === politikfeldId,
   ).length;
 }
 
 function countBeschlosseneGesamt(state: GameState): number {
-  return state.gesetze.filter((g) => g.status === 'beschlossen').length;
+  return state.gesetze.filter((g) => zaehltAlsBeschlossen(state, g)).length;
 }
 
 function countBeschlosseneInvestiv(state: GameState): number {
-  return state.gesetze.filter((g) => g.status === 'beschlossen' && g.investiv).length;
+  return state.gesetze.filter((g) => zaehltAlsBeschlossen(state, g) && g.investiv).length;
 }
 
 function milieuAktuell(state: GameState, milieuId: string): number {
