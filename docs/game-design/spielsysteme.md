@@ -381,6 +381,19 @@ Ruft der Bundesrat den Ausschuss an, verschiebt sich die Abstimmung um 2 Monate.
 
 **Medienklima & Akteure:** Index mit Drift; mehrere Medienakteure (öffentlich, Boulevard, Social, …) mit stufenweise wachsender Differenzierung; Gesetze können Akteure und Reaktionen auslösen.
 
+**Medienklima-Schwellen** (Skala 0–100, einzige Quelle: `frontend/src/core/systems/medien/medienklimaSchwellen.ts`, auch für die Anzeige):
+
+| Schwelle | Wirkung |
+|---|---|
+| unter 20 | Einbringen eines Gesetzes kostet 3 PK mehr |
+| unter 25 | Wahlergebnis −3 Prozentpunkte |
+| unter 30 | Medienaktionen wirken halb; Regierungserklärung scheitert (bis einschließlich 30) — Anzeige „kritisch“ |
+| über 50 | Regierungserklärung gelingt |
+| über 65 | Wahlergebnis +2 Prozentpunkte — Anzeige „positiv“ |
+| über 75 | beschlossene Gesetze wirken 20 % stärker auf Milieus |
+
+Unabhängig davon wirkt das Medienklima stufenlos als Multiplikator auf KPI- und Milieu-Effekte (0 → 0,7; 50 → 1,0; 100 → 1,3).
+
 **Spieleraktionen (Auszug):** Framing beim Einbringen (ab Stufe 2), Pressemitteilung (Cooldown, PK), weitere Medienaktionen ab höheren Stufen; Opposition und Skandal-Mechaniken sind angebunden.
 
 **Ticker:** Laufender Nachrichtentext im Center-Panel, aktualisiert bei Events und wichtigen Entscheidungen.

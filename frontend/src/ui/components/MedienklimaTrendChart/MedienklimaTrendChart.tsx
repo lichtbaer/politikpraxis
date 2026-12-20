@@ -10,7 +10,8 @@ import type { EChartsOption } from 'echarts';
 import { echarts } from '../../lib/echarts';
 import { useChartTheme } from '../../hooks/useChartTheme';
 import { withAlpha, type ChartTokens } from '../../lib/chartTokens';
-import { formatDelta } from '../../lib/chartTheme';
+import { formatDelta, MK_SCHWELLE_KRITISCH, MK_SCHWELLE_POSITIV, MK_STATUS_KEY } from '../../lib/chartTheme';
+import { medienklimaZone } from '../../../core/systems/medien/medienklimaSchwellen';
 import { formatMedienklima } from '../../lib/medienDisplay';
 import styles from './MedienklimaTrendChart.module.css';
 
@@ -20,15 +21,14 @@ interface MedienklimaTrendChartProps {
 }
 
 function getMKStatusColor(value: number, tokens: ChartTokens): string {
-  if (value >= 60) return tokens.green;
-  if (value >= 40) return tokens.warn;
+  const zone = medienklimaZone(value);
+  if (zone === 'positiv') return tokens.green;
+  if (zone === 'neutral') return tokens.warn;
   return tokens.red;
 }
 
 function getMKStatusKey(value: number): string {
-  if (value >= 60) return 'statusPositiv';
-  if (value >= 40) return 'statusNeutral';
-  return 'statusKritisch';
+  return MK_STATUS_KEY[medienklimaZone(value)];
 }
 
 /** Standalone trend calc (mirrors the visual trend indicator) for the chart's aria-label. */
@@ -137,8 +137,8 @@ export function MedienklimaTrendChart({ history, current }: MedienklimaTrendChar
           markArea: {
             silent: true,
             data: [
-              [{ yAxis: 0, itemStyle: { color: withAlpha(tokens.red, 0.07) } }, { yAxis: 40 }],
-              [{ yAxis: 60, itemStyle: { color: withAlpha(tokens.green, 0.07) } }, { yAxis: 100 }],
+              [{ yAxis: 0, itemStyle: { color: withAlpha(tokens.red, 0.07) } }, { yAxis: MK_SCHWELLE_KRITISCH }],
+              [{ yAxis: MK_SCHWELLE_POSITIV, itemStyle: { color: withAlpha(tokens.green, 0.07) } }, { yAxis: 100 }],
             ],
           },
           markLine: {
@@ -146,24 +146,24 @@ export function MedienklimaTrendChart({ history, current }: MedienklimaTrendChar
             symbol: 'none',
             data: [
               {
-                yAxis: 60,
+                yAxis: MK_SCHWELLE_POSITIV,
                 lineStyle: { color: tokens.text2, type: 'dashed', width: 1, opacity: 0.7 },
                 label: {
                   show: true,
                   position: 'insideEndTop',
-                  formatter: t('medienklima.markPositiv'),
+                  formatter: t('medienklima.markPositiv', { wert: MK_SCHWELLE_POSITIV }),
                   color: tokens.text2,
                   fontSize: 9,
                   fontFamily: tokens.sans,
                 },
               },
               {
-                yAxis: 40,
+                yAxis: MK_SCHWELLE_KRITISCH,
                 lineStyle: { color: tokens.text2, type: 'dashed', width: 1, opacity: 0.7 },
                 label: {
                   show: true,
                   position: 'insideEndBottom',
-                  formatter: t('medienklima.markKritisch'),
+                  formatter: t('medienklima.markKritisch', { wert: MK_SCHWELLE_KRITISCH }),
                   color: tokens.text2,
                   fontSize: 9,
                   fontFamily: tokens.sans,

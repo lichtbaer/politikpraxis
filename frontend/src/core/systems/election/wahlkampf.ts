@@ -21,6 +21,7 @@ import {
 } from '../../constants';
 import { berechneSpielzielErgebnis, berechneWahlbonus, istLegislaturErfolg } from '../../spielziel';
 import { nettoHaushaltswirkung } from '../../urteil';
+import { MEDIENKLIMA_SCHWELLEN } from '../medien/medienklimaSchwellen';
 
 /** Opposition-Stärke aus Bundesrat (Anteil Opposition-Stimmen in %) */
 function berechneOppositionStaerke(state: GameState): number {
@@ -787,8 +788,8 @@ export function berechneWahlergebnis(state: GameState): number {
   if (kp && koalitionsvertragErfuellung(state) >= 0.8) ergebnis += 2;
 
   const medienKlima = state.medienKlima ?? 50;
-  if (medienKlima > 65) ergebnis += 2;
-  else if (medienKlima < 25) ergebnis -= 3;
+  if (medienKlima > MEDIENKLIMA_SCHWELLEN.positiv) ergebnis += 2;
+  else if (medienKlima < MEDIENKLIMA_SCHWELLEN.wahlMalus) ergebnis -= 3;
 
   const oppositionStaerke = berechneOppositionStaerke(state);
   if (oppositionStaerke > 70) ergebnis -= 2;

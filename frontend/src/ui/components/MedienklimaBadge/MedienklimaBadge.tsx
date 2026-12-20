@@ -7,7 +7,8 @@ import { featureActive } from '../../../core/systems/features';
 import { Zap, Circle } from '../../icons';
 import { Erklaerung } from '../Erklaerung/Erklaerung';
 import { formatMedienklima } from '../../lib/medienDisplay';
-import { formatDelta, MK_SCHWELLE_KRITISCH, MK_SCHWELLE_POSITIV } from '../../lib/chartTheme';
+import { formatDelta, MK_STATUS_KEY } from '../../lib/chartTheme';
+import { medienklimaZone } from '../../../core/systems/medien/medienklimaSchwellen';
 import styles from './MedienklimaBadge.module.css';
 
 export function MedienklimaBadge() {
@@ -20,11 +21,10 @@ export function MedienklimaBadge() {
 
   const medienKlimaRaw = state.medienKlima ?? 55;
   const mkRounded = Math.round(medienKlimaRaw);
-  // Gleiche Zonen wie im Medien-Tab (40 / 60), als Marken auf dem Balken sichtbar.
-  const klimaClass =
-    mkRounded >= MK_SCHWELLE_POSITIV ? styles.positiv : mkRounded >= MK_SCHWELLE_KRITISCH ? styles.neutral : styles.negativ;
-  const statusKey =
-    mkRounded >= MK_SCHWELLE_POSITIV ? 'statusPositiv' : mkRounded >= MK_SCHWELLE_KRITISCH ? 'statusNeutral' : 'statusKritisch';
+  // Gleiche Zonen wie Medien-Tab und Engine (kritisch < 30, positiv > 65).
+  const zone = medienklimaZone(mkRounded);
+  const klimaClass = zone === 'positiv' ? styles.positiv : zone === 'neutral' ? styles.neutral : styles.negativ;
+  const statusKey = MK_STATUS_KEY[zone];
   const history = state.medienKlimaHistory ?? [];
   const vormonat = history.length >= 2 ? Math.round(history[history.length - 2]) : null;
   const delta = vormonat !== null ? mkRounded - vormonat : null;

@@ -8,6 +8,7 @@ import type { GameState, ContentBundle, MedienAkteurBuffState } from '../../type
 import { DEFAULT_MEDIEN_AKTEURE, type MedienAkteurContent } from '../../../data/defaults/medienAkteure';
 import { featureActive } from '../features';
 import { clamp } from '../../constants';
+import { MEDIENKLIMA_SCHWELLEN } from './medienklimaSchwellen';
 
 /** SMA-409: Index 0–100 ganzzahlig für State, Historie und Anzeige (keine Float-Artefakte). */
 export function roundMedienKlimaIndex(v: number): number {
@@ -276,7 +277,7 @@ export function getMedienMultiplikator(medienKlima: number): number {
   return +(0.7 + (clamped / 100) * 0.6).toFixed(4);
 }
 
-/** Zusätzliche PK-Kosten bei schlechtem Medienklima (< 20) */
+/** Zusätzliche PK-Kosten bei schlechtem Medienklima (< MEDIENKLIMA_SCHWELLEN.pkAufschlag) */
 export function getMedienPkZusatzkosten(medienKlima: number): number {
-  return medienKlima < 20 ? 3 : 0;
+  return medienKlima < MEDIENKLIMA_SCHWELLEN.pkAufschlag ? 3 : 0;
 }

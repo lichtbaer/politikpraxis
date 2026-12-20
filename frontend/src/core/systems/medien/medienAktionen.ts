@@ -18,6 +18,7 @@ import {
   expireMedienAkteurBuffs,
   mergeStimmungsBuff,
 } from './medienAkteure';
+import { MEDIENKLIMA_SCHWELLEN } from './medienklimaSchwellen';
 
 /** SMA-392: Spieler-Medien-Aktionen (Cooldown-Schlüssel in medienAktionenGenutzt) */
 export type MedienSpielerAktionKey =
@@ -112,7 +113,7 @@ export function pressemitteilung(
       },
     };
   } else {
-    const wirkung = (s.medienKlima ?? 55) < 30 ? 0.5 : 1.0;
+    const wirkung = (s.medienKlima ?? 55) < MEDIENKLIMA_SCHWELLEN.kritisch ? 0.5 : 1.0;
     const mk = s.medienKlima ?? 55;
     switch (thema) {
       case 'haushalt':

@@ -21,6 +21,7 @@ import { adjustMedienKlimaGlobal } from '../medien/medienAkteure';
 import { applyMoodChange } from '../kabinett/characters';
 import { recalcApproval } from '../economics/economy';
 import { nextRandom } from '../../rng';
+import { MEDIENKLIMA_SCHWELLEN } from '../medien/medienklimaSchwellen';
 
 const PK_REGIERUNGSERKLAERUNG = 30;
 const PK_VERTRAUENSFRAGE = 40;
@@ -82,14 +83,14 @@ export function regierungserklaerung(state: GameState, complexity: number): Game
   let logType: string;
   let logMsg: string;
 
-  if (medienKlima > 50) {
+  if (medienKlima > MEDIENKLIMA_SCHWELLEN.regierungserklaerungErfolg) {
     // Erfolg: +8 bis +15 (proportional zum Medienklima)
-    zustDelta = 8 + Math.round((medienKlima - 50) * 0.14);
+    zustDelta = 8 + Math.round((medienKlima - MEDIENKLIMA_SCHWELLEN.regierungserklaerungErfolg) * 0.14);
     logType = 'g';
     logMsg = `Regierungserklärung: Breite Zustimmung — +${zustDelta}% Zustimmung`;
-  } else if (medienKlima > 30) {
+  } else if (medienKlima > MEDIENKLIMA_SCHWELLEN.kritisch) {
     // Mäßig: +2 bis +5
-    zustDelta = 2 + Math.round((medienKlima - 30) * 0.15);
+    zustDelta = 2 + Math.round((medienKlima - MEDIENKLIMA_SCHWELLEN.kritisch) * 0.15);
     logType = 'info';
     logMsg = `Regierungserklärung: Verhaltene Reaktion — +${zustDelta}% Zustimmung`;
   } else {
@@ -107,9 +108,9 @@ export function regierungserklaerung(state: GameState, complexity: number): Game
     zust: { ...newZust, g: newG },
     letzteRegierungserklaerungMonat: next.month,
   };
-  if (medienKlima > 50) {
+  if (medienKlima > MEDIENKLIMA_SCHWELLEN.regierungserklaerungErfolg) {
     out = adjustMedienKlimaGlobal(out, 5, complexity);
-  } else if (medienKlima <= 30) {
+  } else if (medienKlima <= MEDIENKLIMA_SCHWELLEN.kritisch) {
     out = adjustMedienKlimaGlobal(out, -3, complexity);
   }
   return addLog(out, logMsg, logType);

@@ -7,7 +7,8 @@ import { useGameStore } from '../../../store/gameStore';
 import { featureActive } from '../../../core/systems/features';
 import { AlertTriangle } from '../../icons';
 import { formatMedienklima } from '../../lib/medienDisplay';
-import { formatDelta, MK_SCHWELLE_KRITISCH, MK_SCHWELLE_POSITIV } from '../../lib/chartTheme';
+import { formatDelta, MK_SCHWELLE_KRITISCH, MK_SCHWELLE_POSITIV, MK_STATUS_KEY } from '../../lib/chartTheme';
+import { medienklimaZone } from '../../../core/systems/medien/medienklimaSchwellen';
 import styles from './MedienklimaSektion.module.css';
 
 /** Stabile Fallback-Referenz — vermeidet neues `[]` pro Render. */
@@ -30,10 +31,9 @@ export function MedienklimaSektion() {
   const vormonat = history.length >= 2 ? Math.round(history[history.length - 2]) : null;
   const deltaVormonat = vormonat !== null ? mkRounded - vormonat : null;
 
-  const klimaClass =
-    mkRounded >= MK_SCHWELLE_POSITIV ? styles.positiv : mkRounded >= MK_SCHWELLE_KRITISCH ? styles.neutral : styles.negativ;
-  const statusKey =
-    mkRounded >= MK_SCHWELLE_POSITIV ? 'statusPositiv' : mkRounded >= MK_SCHWELLE_KRITISCH ? 'statusNeutral' : 'statusKritisch';
+  const zone = medienklimaZone(mkRounded);
+  const klimaClass = zone === 'positiv' ? styles.positiv : zone === 'neutral' ? styles.neutral : styles.negativ;
+  const statusKey = MK_STATUS_KEY[zone];
 
   const oppositionStaerke = state.opposition?.staerke ?? 0;
   const oppositionLabel =
