@@ -127,12 +127,11 @@ jobs:
           fetch-depth: 0
 
       - name: Gitleaks (secret scanning)
-        # TODO(#262): pin to a specific gitleaks release tag instead of `:latest`
-        # once a session with unrestricted network access can verify the current
-        # release — this sandbox's network policy only allows GitHub API access
-        # to this repo, so no tag/digest could be looked up here.
+        # Gepinnt auf ein Release aus ghcr.io statt `zricethezav/gitleaks:latest`
+        # von Docker Hub: reproduzierbar (#262) und unabhängig von Docker-Hub-
+        # Ausfällen (502 am 19.12.2026 hat den Job rot gemacht).
         run: |
-          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
             detect --source /repo --no-git -v --redact
 
   container-scan:
