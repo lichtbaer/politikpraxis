@@ -12,6 +12,9 @@
  *   npm run balance:report -- --json             # zusätzlich JSON neben dem Markdown
  *   npm run balance:report -- --out=../report.md # eigener Ausgabepfad (relativ zu cwd)
  *   npm run balance:report -- --content=test     # Test-Fixture statt DB-Snapshot (Vergleich)
+ *   npm run balance:report -- --konstellationen=3,4  # #466: Konstellations-Abschnitt (Default: 4)
+ *   npm run balance:report -- --konstellationen=     # ohne Konstellations-Abschnitt
+ *   npm run balance:report -- --konstellation-n=50   # Läufe je Konstellation (Default: --n)
  *
  * Reproduzierbarkeit: `Math.random` wird vor dem Lauf global durch einen seedbaren
  * Mulberry32-PRNG ersetzt. Dadurch werden createInitialState (rngSeed) und die
@@ -36,6 +39,8 @@ function parseArgs(argv: string[]): {
   out: string;
   json: boolean;
   inhalt: 'echt' | 'test';
+  konstellationStufen: number[];
+  konstellationN?: number;
 } {
   const get = (flag: string): string | undefined => {
     const entry = argv.find(a => a === `--${flag}` || a.startsWith(`--${flag}=`));
@@ -53,6 +58,8 @@ function parseArgs(argv: string[]): {
   const complexityRaw = get('complexity');
   const strategiesRaw = get('strategies');
   const outRaw = get('out');
+  const konstellationenRaw = get('konstellationen');
+  const konstellationNRaw = get('konstellation-n');
 
   return {
     n: nRaw ? Math.max(1, Number(nRaw)) : 200,
@@ -64,6 +71,10 @@ function parseArgs(argv: string[]): {
     out: outRaw ? resolve(process.cwd(), outRaw) : defaultOut,
     json: get('json') !== undefined,
     inhalt: get('content') === 'test' ? 'test' : 'echt',
+    konstellationStufen: konstellationenRaw === undefined
+      ? [4]
+      : konstellationenRaw.split(',').map(s => s.trim()).filter(Boolean).map(Number).filter(Number.isFinite),
+    konstellationN: konstellationNRaw ? Math.max(1, Number(konstellationNRaw)) : undefined,
   };
 }
 
@@ -90,6 +101,8 @@ function main(): void {
       seed: args.seed,
       strategies: args.strategies,
       inhalt: args.inhalt,
+      konstellationStufen: args.konstellationStufen,
+      konstellationN: args.konstellationN,
     }));
   } finally {
     Object.assign(console, original);
