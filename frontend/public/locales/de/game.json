@@ -2030,7 +2030,13 @@
     "steuerquoteErhoehen": "+2 Mrd./Jahr Einnahmen",
     "steuerquoteSenken": "-3 Mrd./Jahr Einnahmen",
     "steuerquotePk": "15 PK benötigt",
-    "verbandsForderungen": "Verbands-Haushaltsforderungen"
+    "verbandsForderungen": "Verbands-Haushaltsforderungen",
+    "direkteSteuern": "Direkte Steuern",
+    "indirekteSteuern": "Indirekte Steuern",
+    "kpiVerlauf": "KPI-Entwicklung",
+    "schuldenbremse": "Schuldenbremse",
+    "steuereinnahmen": "Steuereinnahmen",
+    "steuereinnahmenGesamt": "Steuereinnahmen gesamt"
   },
   "politikfeldTooltip": {
     "druck": "Politikfeld-Druck: {{value}}/100",
@@ -2156,7 +2162,9 @@
       "digital": "Digital"
     },
     "ministerStimmung": "Ministerstimmung {{delta}}",
-    "milieus": "Milieus"
+    "milieus": "Milieus",
+    "nochNichtAusreichend": "noch nicht ausreichend",
+    "steuerSumme": "Gewählte Einnahmen: {{summe}} Mrd. (Bedarf: {{bedarf}} Mrd.)"
   },
   "agenda": {
     "title": "Gesetzliche Agenda",
@@ -2344,7 +2352,8 @@
       "landwirtschaft": "Landwirtschaft",
       "migration": "Migration",
       "strukturwandel": "Strukturwandel"
-    }
+    },
+    "lobbyingRunde": "Bundesrat-Lobbying"
   },
   "endScreen": {
     "won": "Wiedergewählt",
@@ -2445,7 +2454,9 @@
     "commGewinnrate": "Community-Gewinnrate",
     "commWahl": "Community-Ø Wahlprognose",
     "legislaturErfolgNeinOhneGesetz": "Ohne ein einziges beschlossenes Gesetz gilt keine Legislatur als erfolgreich.",
-    "legislaturErfolgNeinAgenda": "Auf dieser Stufe zählt die Legislatur nur als Erfolg, wenn alle deine Agenda-Ziele erfüllt sind — erreicht: {{erfuellt}} von {{gesamt}}."
+    "legislaturErfolgNeinAgenda": "Auf dieser Stufe zählt die Legislatur nur als Erfolg, wenn alle deine Agenda-Ziele erfüllt sind — erreicht: {{erfuellt}} von {{gesamt}}.",
+    "achievementLocked": "Noch nicht freigeschaltet",
+    "blockAchievements": "Errungenschaften"
   },
   "charDetail": {
     "close": "Schließen",
@@ -2467,15 +2478,15 @@
     "tooltipMonat": "Monat {{month}}",
     "tooltipLabel": "Medienklima",
     "tooltipHint": "Beeinflusst Wahlchancen und Kommunikationsaktionen",
-    "caption": "Das Medienklima beeinflusst Ihre Wahlchancen und die Wirkung von Kommunikationsaktionen. Werte ≥ 60 stärken die Wahlprognose, Werte < 40 gefährden sie.",
-    "markPositiv": "Positiv 60",
-    "markKritisch": "Kritisch 40",
+    "caption": "Das Medienklima wirkt an festen Schwellen: Unter 20 kostet das Einbringen eines Gesetzes 3 PK mehr, unter 25 verliert Ihre Partei im Wahlergebnis 3 Prozentpunkte, unter 30 wirken Medienaktionen nur halb und Regierungserklärungen scheitern. Über 50 gelingen Regierungserklärungen, über 65 bringt das Wahlergebnis 2 Prozentpunkte mehr, über 75 wirken beschlossene Gesetze stärker auf die Milieus.",
+    "markPositiv": "Positiv über {{wert}}",
+    "markKritisch": "Kritisch unter {{wert}}",
     "oppositionStark": "Stark",
     "oppositionAktiv": "Aktiv",
     "oppositionSchwach": "Schwach",
     "verlaufAriaLabel": "Medienklima-Verlauf, letzte {{count}} Monate. Aktuell {{value}} von 100 ({{status}}). Trend: {{trend}}.",
     "sektionChartAriaLabel": "Medienklima-Verlauf, letzte {{count}} Monate. Aktuell {{value}} von 100.",
-    "schwellenLegende": "Marken: kritisch unter {{kritisch}}, positiv ab {{positiv}}",
+    "schwellenLegende": "Marken: kritisch unter {{kritisch}}, positiv über {{positiv}}",
     "ggueVormonat": "gegenüber dem Vormonat"
   },
   "glossar": {
@@ -3119,10 +3130,10 @@
       "target": "Vollbeschäftigung 5%"
     },
     "hh": {
-      "label": "Haushaltssaldo",
-      "desc": "Differenz aus Staatseinnahmen und -ausgaben.",
+      "label": "Haushaltslage (Index)",
+      "desc": "Index der Haushaltslage (Start 0, Spanne −10 bis +10), verändert durch Gesetze und Ereignisse. Er fließt in die Zustimmung ein. Der tatsächliche Haushaltssaldo in Mrd. € steht weiter oben.",
       "impact": "Ein dauerhaftes Defizit verletzt die Schuldenbremse und reduziert zukünftige Handlungsfähigkeit.",
-      "target": "Ausgeglichen"
+      "target": "Neutral"
     },
     "gi": {
       "label": "Gini-Koeffizient",
@@ -3153,7 +3164,7 @@
     "chartAriaLabel": "{{label}}: geplante Gesamtwirkung über {{count}} Monate: {{total}}.",
     "unit": {
       "al": "%",
-      "hh": " Mrd. €",
+      "hh": "",
       "gi": "",
       "zf": ""
     },
@@ -3163,7 +3174,7 @@
     },
     "hh": {
       "label": "Haushalt",
-      "desc": "Haushaltssaldo in Mrd. € — positiv ist besser"
+      "desc": "Haushaltslage (Index) — positiv ist besser"
     },
     "gi": {
       "label": "Gini",

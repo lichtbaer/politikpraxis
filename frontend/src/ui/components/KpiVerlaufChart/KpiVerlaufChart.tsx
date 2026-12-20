@@ -10,6 +10,7 @@ import type { TFunction } from 'i18next';
 import { echarts } from '../../lib/echarts';
 import { useChartTheme } from '../../hooks/useChartTheme';
 import type { ChartTokens } from '../../lib/chartTokens';
+import { KPI_HH_BOUNDS } from '../../../core/constants';
 import styles from './KpiVerlaufChart.module.css';
 
 interface KpiHistory {
@@ -56,15 +57,17 @@ const KPI_CONFIGS: KpiConfig[] = [
     targetLine: 5,
   },
   {
+    // kpi.hh ist ein Index der Haushaltslage (Start 0, Spanne KPI_HH_BOUNDS),
+    // kein Saldo in Mrd. € — der echte Saldo steht in state.haushalt.saldo.
     key: 'hh',
-    unit: ' Mrd. €',
+    unit: '',
     lowerBetter: false,
     color: 'green',
     warnColor: 'red',
     goodThreshold: 0,
     goodDir: 'above',
-    min: -60,
-    max: 20,
+    min: KPI_HH_BOUNDS[0],
+    max: KPI_HH_BOUNDS[1],
     targetLine: 0,
   },
   {
