@@ -139,7 +139,7 @@ mkdocs build          # Static build to site/
 | `lint.yml` | Push to main, PRs | Ruff check/format + MyPy + pip-audit + Bandit + content validation (backend), pytest with coverage gate against Postgres, ESLint + build + Vitest with coverage thresholds + npm audit (frontend), API-types-drift, gitleaks secret scan, Trivy container image scan |
 | `deploy.yml` | After a green `lint.yml` run on main | npm build, then SSH deploy via `scripts/deploy.sh` (health gate + rollback) |
 | `balance-check.yml` | Changes to content/core/scripts/workflow | Monte Carlo simulation (`npm run test:balance`, N=200) + balance report artifact |
-| `docs.yml` | Push to main, PRs | `mkdocs build --strict`, deploy to GitHub Pages on push |
+| `docs.yml` | Push to main, PRs | `mkdocs build --strict`, deploy to GitHub Pages on push (only if repo variable `DOCS_PAGES_ENABLED=true`) |
 
 ## Environment Variables
 
