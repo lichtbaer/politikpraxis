@@ -41,7 +41,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.1.0",
+    version="0.6.0",
     docs_url="/api/docs" if settings.debug else None,
     openapi_url="/api/openapi.json" if settings.debug else None,
     redoc_url=None,
@@ -111,4 +111,4 @@ app.include_router(usertest_feedback.router, prefix="/api", tags=["usertest-feed
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "version": "0.1.0"}
+    return {"status": "ok", "version": "0.6.0"}
