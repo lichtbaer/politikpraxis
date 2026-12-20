@@ -45,8 +45,8 @@ jobs:
   deploy:
     # Pages ist im Repo noch nicht aktiviert (#485), deploy-pages scheitert dann
     # mit 404 und färbt jeden main-Push rot. Aktivieren: Settings → Pages →
-    # Source „GitHub Actions“ und Repo-Variable PAGES_ENABLED=true setzen.
-    if: github.event_name == 'push' && vars.PAGES_ENABLED == 'true'
+    # Source „GitHub Actions“ und Repo-Variable DOCS_PAGES_ENABLED=true setzen.
+    if: github.event_name == 'push' && vars.DOCS_PAGES_ENABLED == 'true'
     needs: build
     runs-on: ubuntu-latest
     environment:
