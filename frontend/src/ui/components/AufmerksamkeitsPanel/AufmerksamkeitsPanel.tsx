@@ -8,7 +8,7 @@
 import { useTranslation } from 'react-i18next';
 import { berechneAufmerksamkeit } from '../../../core/aufmerksamkeit';
 import { useGameStore } from '../../../store/gameStore';
-import { AlertTriangle } from '../../icons';
+import { AlertTriangle, CircleAlert } from '../../icons';
 import styles from './AufmerksamkeitsPanel.module.css';
 
 export function AufmerksamkeitsPanel() {
@@ -36,6 +36,13 @@ export function AufmerksamkeitsPanel() {
               onClick={() => setView(alert.view)}
               title={t('aufmerksamkeit.zumTab')}
             >
+              {/* Stufe auch als Symbol + Wort: Rot und Orange sind kaum zu unterscheiden. */}
+              <span className={styles.icon} aria-hidden="true">
+                {alert.stufe === 'kritisch' ? <CircleAlert size={12} /> : <AlertTriangle size={12} />}
+              </span>
+              <span className="visually-hidden">
+                {t(alert.stufe === 'kritisch' ? 'aufmerksamkeit.stufeKritisch' : 'aufmerksamkeit.stufeWarnung')}:{' '}
+              </span>
               <span className={styles.text}>{t(alert.i18nKey, alert.params)}</span>
             </button>
           </li>

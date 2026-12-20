@@ -1604,7 +1604,13 @@
       "anteil": "Anteil: {{percent}}% der Bevölkerung",
       "reaktionen": "Reaktionen auf deine Politik",
       "trend": "Trend",
-      "ideologie": "Ideologie"
+      "ideologie": "Ideologie",
+      "achse": {
+        "wirtschaft": "Wirtschaft",
+        "gesellschaft": "Gesellschaft",
+        "staat": "Staat"
+      },
+      "ideologieHinweis": "Abstand des Milieus zu deiner Ausrichtung je Achse (±0 = deckungsgleich, je größer, desto weiter entfernt)"
     }
   },
   "kabinett": {
@@ -1667,7 +1673,11 @@
     },
     "mehrheitBei": "Mehrheit ab {{sitze}}",
     "koalitionMehrheit": "Koalition: {{sitze}} Sitze — Mehrheit",
-    "koalitionKeineMehrheit": "Koalition: {{sitze}} Sitze — keine Mehrheit"
+    "koalitionKeineMehrheit": "Koalition: {{sitze}} Sitze — keine Mehrheit",
+    "koalitionSitze": "Koalition: {{sitze}} Sitze",
+    "mehrheitUeberschuss": "✓ Mehrheit (+{{count}} Sitze Puffer)",
+    "mehrheitFehlt": "✗ keine Mehrheit ({{count}} Sitze fehlen)",
+    "mehrheitErklaerung": "Gestrichelte Linie: absolute Mehrheit ({{sitze}} von {{gesamt}} Sitzen, „Kanzlermehrheit“). Offene Ringe: Fraktion ohne Kooperation — ihre Sitze zählen mit, stehen aber für keine Mehrheit zur Verfügung."
   },
   "media": {
     "title": "Medien",
@@ -2401,7 +2411,9 @@
     "oppositionAktiv": "Aktiv",
     "oppositionSchwach": "Schwach",
     "verlaufAriaLabel": "Medienklima-Verlauf, letzte {{count}} Monate. Aktuell {{value}} von 100 ({{status}}). Trend: {{trend}}.",
-    "sektionChartAriaLabel": "Medienklima-Verlauf, letzte {{count}} Monate. Aktuell {{value}} von 100."
+    "sektionChartAriaLabel": "Medienklima-Verlauf, letzte {{count}} Monate. Aktuell {{value}} von 100.",
+    "schwellenLegende": "Marken: kritisch unter {{kritisch}}, positiv ab {{positiv}}",
+    "ggueVormonat": "gegenüber dem Vormonat"
   },
   "glossar": {
     "title": "Glossar",
@@ -2864,7 +2876,15 @@
     "targetLineLabel": "Wahlziel {{percent}}%",
     "current": "Aktuell:",
     "ariaLabel": "Wahlprognose-Verlauf, letzte {{count}} Monate. Aktuell {{value}}%, Zielschwelle {{threshold}}%. Trend: {{trend}}.",
-    "nochKeinVerlauf": "Verlauf ab dem zweiten Monat"
+    "nochKeinVerlauf": "Verlauf ab dem zweiten Monat",
+    "monatKurz": "M{{month}}",
+    "tooltipVormonat": "{{delta}} Pkt. ggü. Vormonat",
+    "tooltipUeberZiel": "{{delta}} Pkt. über dem Wahlziel ({{threshold}} %)",
+    "tooltipUnterZiel": "{{delta}} Pkt. unter dem Wahlziel ({{threshold}} %)",
+    "deltaVormonat": "{{delta}} ggü. Vormonat",
+    "ueberZiel": "{{delta}} Pkt. über dem Wahlziel ({{threshold}} %)",
+    "unterZiel": "{{delta}} Pkt. unter dem Wahlziel ({{threshold}} %)",
+    "aufZiel": "Genau auf dem Wahlziel ({{threshold}} %) — jeder Punkt zählt"
   },
   "vorstufeBadge": {
     "restMonate": "(noch {{count}} Mo)"
@@ -2914,7 +2934,11 @@
       "nullwachstum": "Nullwachstum",
       "ezb2": "EZB-Ziel 2 %"
     },
-    "chartAriaLabel": "{{label}}-Verlauf über {{count}} Monate: von {{first}} auf {{last}}. Trend: {{trend}}."
+    "chartAriaLabel": "{{label}}-Verlauf über {{count}} Monate: von {{first}} auf {{last}}. Trend: {{trend}}.",
+    "delta": {
+      "besser": "Veränderung zum Vormonat: Verbesserung",
+      "schlechter": "Veränderung zum Vormonat: Verschlechterung"
+    }
   },
   "haushaltView": {
     "mrdUnit": "Mrd.",
@@ -3044,7 +3068,11 @@
     "zf": {
       "label": "Zufriedenheit",
       "desc": "Bevölkerungszufriedenheit — hoch ist besser"
-    }
+    },
+    "richtungNiedrig": "↓ niedriger ist besser",
+    "richtungHoch": "↑ höher ist besser",
+    "hilft": "✓ hilft",
+    "schadet": "✗ schadet"
   },
   "bewertungRadar": {
     "hint": "Hover für Details zu jeder Dimension",
@@ -3105,7 +3133,8 @@
     "crisis": "Koalitionskrise droht",
     "atLimit": "Koalition am Limit",
     "collapseWarning": "Koalitionsbruch droht!",
-    "ariaLabel": "Koalitionsstabilität: {{value}}%, {{status}}."
+    "ariaLabel": "Koalitionsstabilität: {{value}}%, {{status}}.",
+    "zonenLegende": "Krise < 35 · Spannungen 35–59 · stabil ≥ 60"
   },
   "bundesratMap": {
     "koalition": "Koalition",
@@ -3114,7 +3143,11 @@
     "votes": "{{count}} Stimmen",
     "ariaLabel": "Bundesrat-Zusammensetzung: {{koalition}} Stimmen Koalition, {{neutral}} Stimmen neutral, {{opposition}} Stimmen Opposition, insgesamt {{total}} Länder.",
     "detailsLabel": "Stimmenverteilung nach Bundesland",
-    "landItem": "{{name}}: {{votes}} Stimmen, {{mp}} ({{party}}), {{alignment}}"
+    "landItem": "{{name}}: {{votes}} Stimmen, {{mp}} ({{party}}), {{alignment}}",
+    "stimmung": "Stimmung gegenüber dem Bund: {{mood}}/5",
+    "mehrheitErreicht": "Mehrheit ab {{mehrheit}} von {{gesamt}} Stimmen — Koalitionsländer allein: {{koalition}} ✓",
+    "mehrheitFehlt": "Mehrheit ab {{mehrheit}} von {{gesamt}} Stimmen — Koalitionsländer: {{koalition}}, es fehlen {{fehlen}}",
+    "stimmungHinweis": "Kräftigere Fläche = bessere Stimmung des Landes · Zahl = Stimmen im Bundesrat"
   },
   "begriffe": {
     "gini_index": {
@@ -3266,7 +3299,9 @@
       "prognoseKritisch": "„{{gesetz}}“ scheitert bei {{ja}} % Ja in {{monate}} Monaten.",
       "bestandEins": "„{{gesetz}}“ ist blockiert und wartet auf eine Entscheidung.",
       "bestandMehrere": "{{anzahl}} Gesetze sind blockiert, darunter „{{gesetz}}“."
-    }
+    },
+    "stufeKritisch": "Kritisch",
+    "stufeWarnung": "Warnung"
   },
   "fallbackZiele": {
     "ag_gesetz_breit_regieren": {
@@ -3426,6 +3461,23 @@
       "organstreitNiederlage": "BVerfG gibt dem Bundespräsidenten recht — {{gesetz}} gescheitert",
       "druckErfolg": "Bundespräsident unterschreibt {{gesetz}} unter Protest",
       "druckMisserfolg": "Bundespräsident bleibt hart — {{gesetz}} gescheitert, Entwurf muss neu eingebracht werden"
+    }
+  },
+  "milieuSidebar": {
+    "ampel": {
+      "gut": "Zustimmung hoch",
+      "mittel": "Zustimmung wackelt",
+      "kritisch": "Zustimmung kritisch"
+    },
+    "legende": "Zustimmung im Milieu · Marken bei {{mittel}} % (kritisch darunter) und {{gut}} % (hoch ab hier)"
+  },
+  "politikfeldGrid": {
+    "druck": "Druck",
+    "druckAria": "Handlungsdruck {{value}} von 100 ({{stufe}})",
+    "stufe": {
+      "hoch": "hoch",
+      "mittel": "mittel",
+      "niedrig": "niedrig"
     }
   }
 }

@@ -1,10 +1,13 @@
 /* SMA-325: Karte zentriert — flex fill für Parent-Container */
 .mapWrap {
   position: relative;
+  display: flex;
+  gap: 8px;
   width: 100%;
   max-width: 100%;
   height: 100%;
   min-height: 240px;
+  container-type: inline-size;
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
@@ -18,30 +21,118 @@
   border-radius: 6px;
 }
 
+/* Karte links, Legende rechts daneben — vorher lag die Legende über den westlichen
+ * Ländern (NW, RP, SL) und verdeckte deren Kürzel und Stimmen. */
+.map {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+
 .legend {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
+  flex: 0 0 clamp(200px, 36%, 300px);
+  align-self: center;
   display: flex;
-  gap: 10px;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  backdrop-filter: blur(4px);
+  flex-direction: column;
+  gap: 6px;
+  margin-right: 10px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   border-radius: 4px;
-  padding: 4px 8px;
+  padding: 8px 10px 9px;
   border: 1px solid var(--border);
+}
+
+/* Schmale Container: Legende wieder als Overlay unten links. */
+@container (max-width: 520px) {
+  .legend {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    margin: 0;
+    backdrop-filter: blur(4px);
+  }
+}
+
+.legendRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 
 .legendItem {
   font-family: var(--sans);
-  font-size: 10px;
+  font-size: 11px;
+  color: var(--text);
   white-space: nowrap;
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 5px;
 }
 
 .legendVotes {
   font-family: var(--mono);
-  font-size: 9px;
-  opacity: 0.7;
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Gleiche Schraffur wie auf der Karte (Opposition) — zweiter Kanal neben der Farbe. */
+.swatchSchraffur {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--bg) 55%, transparent) 0 1.5px,
+    transparent 1.5px 4px
+  );
+}
+
+/* Stimmenverhältnis als gestapelter Balken mit Marke an der absoluten Mehrheit. */
+.mehrheitsBalken {
+  position: relative;
+  display: flex;
+  height: 8px;
+  gap: 1px;
+  border-radius: 2px;
+  background: var(--bg3);
+}
+
+.mehrheitsBalken > span {
+  height: 100%;
+}
+
+.mehrheitsBalken > span:first-child {
+  border-radius: 2px 0 0 2px;
+}
+
+.mehrheitsBalken > span:last-of-type {
+  border-radius: 0 2px 2px 0;
+}
+
+.mehrheitsMarke {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+}
+
+.mehrheitsText {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.legendHinweis {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--text2);
 }

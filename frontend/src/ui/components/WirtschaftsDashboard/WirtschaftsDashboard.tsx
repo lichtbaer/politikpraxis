@@ -47,6 +47,7 @@ function trendSymbol(key: 'boom' | 'stabil' | 'schwach'): string {
 }
 
 function IndikatorKarte({
+  t,
   label,
   wert,
   delta,
@@ -56,7 +57,9 @@ function IndikatorKarte({
   warnung,
   formatDelta,
   flatEpsilon = 0.05,
+  istGut,
 }: {
+  t: (k: string, opts?: Record<string, unknown>) => string;
   label: string;
   wert: string;
   delta: number;
@@ -67,19 +70,25 @@ function IndikatorKarte({
   formatDelta: (d: number) => string;
   /** Unterhalb gilt Delta als „±0“ (bei Investitionsklima z. B. 0.5) */
   flatEpsilon?: number;
+  /**
+   * Bewertung explizit vorgeben, wenn „mehr“ nicht pauschal gut oder schlecht ist
+   * (Inflation: gut ist die Bewegung zum 2-%-Ziel hin).
+   */
+  istGut?: boolean;
 }) {
   const d = deltaInvertiert ? -delta : delta;
   const flat = Math.abs(delta) < flatEpsilon;
   let deltaCls = styles.deltaFlat;
+  // Pfeil zeigt die Richtung des Werts, die Farbe dessen Bewertung — vorher zeigte der
+  // Pfeil bei invertierten Kennzahlen (Arbeitslosigkeit) die Bewertung: sinkende
+  // Arbeitslosigkeit erschien als ▲.
   let sym = '→';
+  let bewertung: 'besser' | 'schlechter' | null = null;
   if (!flat) {
-    if (d > 0) {
-      deltaCls = styles.deltaUp;
-      sym = '▲';
-    } else {
-      deltaCls = styles.deltaDown;
-      sym = '▼';
-    }
+    sym = delta > 0 ? '▲' : '▼';
+    const gut = istGut ?? d > 0;
+    deltaCls = gut ? styles.deltaUp : styles.deltaDown;
+    bewertung = gut ? 'besser' : 'schlechter';
   }
   return (
     <div className={`${styles.indikatorKarte} ${warnung ? styles.warnBorder : ''}`}>
@@ -88,8 +97,12 @@ function IndikatorKarte({
       </span>
       <div className={styles.indikatorRow}>
         <span className={`${styles.indikatorWert} ${wertClassName ?? ''}`}>{wert}</span>
-        <span className={`${styles.indikatorDelta} ${deltaCls}`}>
-          {sym} {flat ? '±0' : formatDelta(delta)}
+        <span
+          className={`${styles.indikatorDelta} ${deltaCls}`}
+          title={bewertung ? t(`wirtschaft.delta.${bewertung}`) : undefined}
+        >
+          <span aria-hidden="true">{sym}</span> {flat ? '±0' : formatDelta(delta)}
+          {bewertung && <span className="visually-hidden"> ({t(`wirtschaft.delta.${bewertung}`)})</span>}
         </span>
       </div>
     </div>
@@ -349,6 +362,7 @@ export function WirtschaftsDashboard({
         <h3 className={styles.panelTitle}>{t('wirtschaft.indikatorenTitle', 'Wirtschaftsindikatoren')}</h3>
         <div className={styles.indikatorenGrid}>
           <IndikatorKarte
+            t={t}
             label={t('wirtschaft.indikator.bip', 'BIP-Wachstum')}
             wert={`${w.bip_wachstum >= 0 ? '+' : ''}${w.bip_wachstum.toFixed(1)}%`}
             delta={dBip}
@@ -357,14 +371,17 @@ export function WirtschaftsDashboard({
             formatDelta={(d) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}%`}
           />
           <IndikatorKarte
+            t={t}
             label={t('wirtschaft.indikator.inflation', 'Inflation')}
             wert={`${w.inflation.toFixed(1)}%`}
             delta={dInf}
             tooltip={t('wirtschaft.tooltip.inflation')}
             warnung={w.inflation > 4}
+            istGut={Math.abs(w.inflation - 2) < Math.abs(prevSnap.inflation - 2)}
             formatDelta={(d) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}%`}
           />
           <IndikatorKarte
+            t={t}
             label={t('wirtschaft.indikator.arbeitslosigkeit', 'Arbeitslosigkeit')}
             wert={`${w.arbeitslosigkeit.toFixed(1)}%`}
             delta={dAl}
@@ -373,6 +390,7 @@ export function WirtschaftsDashboard({
             formatDelta={(d) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}%`}
           />
           <IndikatorKarte
+            t={t}
             label={t('wirtschaft.indikator.investitionsklima', 'Investitionsklima')}
             wert={`${Math.round(w.investitionsklima)}/100`}
             delta={dInv}

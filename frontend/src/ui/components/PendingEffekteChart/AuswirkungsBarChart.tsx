@@ -7,7 +7,7 @@ import { echarts } from '../../lib/echarts';
 import { useChartTheme } from '../../hooks/useChartTheme';
 import {
   type AuswirkungsChartDaten,
-  tintBarSegmentColor,
+  isGoodEffectForSpieler,
 } from '../../lib/pendingAuswirkungsChartDaten';
 import styles from './AuswirkungsBarChart.module.css';
 
@@ -15,7 +15,7 @@ export interface AuswirkungsBarChartProps {
   effektTyp: keyof KPI;
   effektLabel: string;
   einheit: string;
-  /** AL/GI: Semantik niedrig=besser — Färbung über tintBarSegmentColor */
+  /** AL/GI: niedriger = besser — steht als Richtungshinweis unter dem Titel. */
   invertiert?: boolean;
   daten: AuswirkungsChartDaten;
   currentMonth: number;
@@ -58,12 +58,11 @@ export function AuswirkungsBarChart({
   effektTyp,
   effektLabel,
   einheit,
-  invertiert: _invertiert,
+  invertiert = false,
   daten,
   currentMonth,
   xLabels,
 }: AuswirkungsBarChartProps) {
-  void _invertiert;
   const { t } = useTranslation('game');
   const { theme: chartTheme, tokens } = useChartTheme();
 
@@ -90,10 +89,14 @@ export function AuswirkungsBarChart({
           name: `__pos__${g.id}`,
           type: 'bar',
           stack: 'pos',
+          // Reine Gesetzesfarbe (Identität); ob die Wirkung gut oder schlecht ist, steht
+          // als ✓/✗ am Gesamteffekt und im Tooltip — nicht als Farbmischung.
           data: posData.map((val) => ({
             value: val,
             itemStyle: {
-              color: tintBarSegmentColor(g.farbe, k, val),
+              color: g.farbe,
+              borderColor: tokens.bg2,
+              borderWidth: 1,
               borderRadius: [2, 2, 0, 0],
             },
           })),
@@ -109,7 +112,10 @@ export function AuswirkungsBarChart({
           data: negData.map((val) => ({
             value: val,
             itemStyle: {
-              color: tintBarSegmentColor(g.farbe, k, val),
+              color: g.farbe,
+              borderColor: tokens.bg2,
+              borderWidth: 1,
+              borderRadius: [0, 0, 2, 2],
             },
           })),
           barMaxWidth: 14,
@@ -125,7 +131,8 @@ export function AuswirkungsBarChart({
       {
         name: '__total__',
         type: 'line',
-        data: lineData,
+        // Beschriftung vom Balken weg: über positiven, unter negativen Werten.
+        data: lineData.map((v) => ({ value: v, label: { position: v < 0 ? 'bottom' : 'top' } })),
         smooth: false,
         symbol: 'circle',
         symbolSize: 5,
@@ -133,6 +140,22 @@ export function AuswirkungsBarChart({
         itemStyle: { color: tokens.text, borderColor: tokens.bg2, borderWidth: 1 },
         lineStyle: { color: tokens.text, width: 2 },
         z: 10,
+        // Direktbeschriftung des Gesamteffekts mit Bewertung (✓ hilft / ✗ schadet).
+        label: {
+          show: true,
+          position: 'top',
+          distance: 4,
+          color: tokens.text,
+          fontSize: 10,
+          fontFamily: tokens.sans,
+          textBorderColor: tokens.bg2,
+          textBorderWidth: 2,
+          formatter: (p: unknown) => {
+            const v = (p as { value: number }).value;
+            if (!v) return '';
+            return `${formatValue(v, einheit)} ${isGoodEffectForSpieler(k, v) ? '✓' : '✗'}`;
+          },
+        },
         emphasis: {
           lineStyle: { width: 2.5 },
         },
@@ -155,7 +178,7 @@ export function AuswirkungsBarChart({
       xAxis: {
         type: 'category',
         data: xLabels,
-        axisLabel: { color: tokens.text3, fontSize: 8, fontFamily: tokens.sans },
+        axisLabel: { color: tokens.text2, fontSize: 9, fontFamily: tokens.sans },
         axisLine: { show: false },
         axisTick: { show: false },
       },
@@ -164,12 +187,17 @@ export function AuswirkungsBarChart({
         min: yMin,
         max: yMax,
         axisLabel: {
-          color: tokens.text3,
-          fontSize: 7,
+          color: tokens.text2,
+          fontSize: 9,
+          fontFamily: tokens.sans,
           formatter: (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1)),
+          // Achsenenden liegen auf gepolsterten Zwischenwerten (z. B. 5,8 / −0,8) —
+          // nur die runden Teilstriche beschriften.
+          showMinLabel: false,
+          showMaxLabel: false,
         },
         splitLine: {
-          lineStyle: { color: tokens.border, type: 'dashed', width: 0.5 },
+          lineStyle: { color: tokens.border, type: 'solid', width: 0.5 },
         },
       },
       tooltip: {
@@ -199,7 +227,8 @@ export function AuswirkungsBarChart({
               `<div style="margin-top:2px">` +
                 `<span style="display:inline-block;width:8px;height:8px;background:${g.farbe};border-radius:2px;margin-right:6px;vertical-align:middle"></span>` +
                 `<span style="vertical-align:middle">${g.titel_de}</span>` +
-                `<span style="float:right;margin-left:10px;font-weight:700">${formatValue(v, einheit)}</span>` +
+                `<span style="float:right;margin-left:10px;font-weight:700">${formatValue(v, einheit)} ` +
+                `${isGoodEffectForSpieler(k, v) ? t('pendingEffekte.hilft') : t('pendingEffekte.schadet')}</span>` +
                 `</div>`,
             );
           }
@@ -228,6 +257,9 @@ export function AuswirkungsBarChart({
   return (
     <div className={styles.wrap}>
       <div className={styles.chartTitle}>{effektLabel}</div>
+      <div className={styles.richtung}>
+        {invertiert ? t('pendingEffekte.richtungNiedrig') : t('pendingEffekte.richtungHoch')}
+      </div>
       <div role="img" aria-label={chartAriaLabel} style={{ width: '100%' }}>
         <ReactEChartsCore
           echarts={echarts}

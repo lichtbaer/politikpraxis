@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../../../store/gameStore';
 import { MilieuBar } from '../MilieuBar/MilieuBar';
 import { MILIEU_TO_ZUST } from '../../../core/constants';
+import type { Ampel } from '../../lib/chartTheme';
 import styles from './MilieuSidebar.module.css';
 
 /** SMA-321: Immer 3 aggregierte Gruppen in der Sidebar (nie individuelle Milieus) */
@@ -27,9 +28,21 @@ function gewichtesMittel(
   return count > 0 ? Math.round(sum / count) : 50;
 }
 
+/** Schwellen der Ampel — als Marken auf jedem Balken sichtbar. */
+const SCHWELLE_MITTEL = 35;
+const SCHWELLE_GUT = 55;
+const MARKERS = [SCHWELLE_MITTEL, SCHWELLE_GUT];
+
+function getAmpel(value: number): Ampel {
+  if (value >= SCHWELLE_GUT) return 'gut';
+  if (value >= SCHWELLE_MITTEL) return 'mittel';
+  return 'kritisch';
+}
+
 function getBarColor(value: number): string {
-  if (value >= 55) return 'var(--green)';
-  if (value >= 35) return 'var(--warn)';
+  const ampel = getAmpel(value);
+  if (ampel === 'gut') return 'var(--green)';
+  if (ampel === 'mittel') return 'var(--warn)';
   return 'var(--red)';
 }
 
@@ -42,11 +55,30 @@ export function MilieuSidebar() {
   const konservativ = gewichtesMittel(AGG_KONSERVATIV, milieuZustimmung, zust);
   const arbeit = gewichtesMittel(AGG_ARBEIT, milieuZustimmung, zust);
   const progressiv = gewichtesMittel(AGG_PROGRESSIV, milieuZustimmung, zust);
+  const gruppen = [
+    { key: 'konservativ', value: konservativ },
+    { key: 'arbeit', value: arbeit },
+    { key: 'prog', value: progressiv },
+  ];
   return (
     <div className={styles.milieus}>
-      <MilieuBar name={t('game:milieu.konservativ')} value={konservativ} color={getBarColor(konservativ)} />
-      <MilieuBar name={t('game:milieu.arbeit')} value={arbeit} color={getBarColor(arbeit)} />
-      <MilieuBar name={t('game:milieu.prog')} value={progressiv} color={getBarColor(progressiv)} />
+      {gruppen.map(({ key, value }) => {
+        const ampel = getAmpel(value);
+        return (
+          <MilieuBar
+            key={key}
+            name={t(`game:milieu.${key}`)}
+            value={value}
+            color={getBarColor(value)}
+            markers={MARKERS}
+            ampel={ampel}
+            ampelLabel={t(`game:milieuSidebar.ampel.${ampel}`)}
+          />
+        );
+      })}
+      <p className={styles.legende}>
+        {t('game:milieuSidebar.legende', { mittel: SCHWELLE_MITTEL, gut: SCHWELLE_GUT })}
+      </p>
     </div>
   );
 }

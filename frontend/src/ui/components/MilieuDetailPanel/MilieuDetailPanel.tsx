@@ -92,7 +92,19 @@ export function MilieuDetailPanel({ milieu, onClose }: MilieuDetailPanelProps) {
       {showIdeologie && (
         <div className={styles.ideologie}>
           <span>{t('game:milieu.milieuDetail.ideologie')}:</span>
-          <span>W:{wDiff >= 0 ? '+' : ''}{wDiff} / G:{gDiff >= 0 ? '+' : ''}{gDiff} / S:{sDiff >= 0 ? '+' : ''}{sDiff}</span>
+          {/* Achsen ausgeschrieben statt „W:/G:/S:“ — die Kürzel waren nirgends erklärt. */}
+          <span>
+            {(
+              [
+                ['wirtschaft', wDiff],
+                ['gesellschaft', gDiff],
+                ['staat', sDiff],
+              ] as const
+            )
+              .map(([achse, d]) => `${t(`game:milieu.milieuDetail.achse.${achse}`)} ${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}`)
+              .join(' · ')}
+          </span>
+          <span className={styles.ideologieHinweis}>{t('game:milieu.milieuDetail.ideologieHinweis')}</span>
         </div>
       )}
     </div>

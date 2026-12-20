@@ -3,13 +3,20 @@
  */
 import type { KPI, PendingEffect } from '../../core/types';
 
+/**
+ * Identitätsfarben je Gesetz (nicht wertend). Bewusst ohne Rot und Grün: die stehen im
+ * Spiel für „schlecht“/„gut“ — vorher war Gesetz 1 rot, Gesetz 3 grün, und die Balken
+ * wurden zusätzlich mit Rot/Grün vermischt, sodass weder Gesetz noch Wirkung lesbar war.
+ * Reihenfolge per Farbsehschwäche-Validator geprüft (dunkle Flächen, benachbarte Paare
+ * ΔE ≥ 12,8 bei Deuteranopie/Protanopie, ≥ 3:1 Kontrast).
+ */
 export const GESETZ_FARBEN = [
-  '#e74c3c',
-  '#3498db',
-  '#2ecc71',
-  '#f39c12',
-  '#9b59b6',
-  '#1abc9c',
+  '#338ced',
+  '#e76624',
+  '#00a888',
+  '#9887ef',
+  '#d28e05',
+  '#e24d8b',
 ] as const;
 
 export const KPI_EFFEKT_KEYS = ['al', 'hh', 'gi', 'zf'] as const satisfies readonly (keyof KPI)[];
@@ -134,35 +141,4 @@ export function buildPendingAuswirkungsChartDaten(
 export function isGoodEffectForSpieler(key: keyof KPI, delta: number): boolean {
   if (key === 'al' || key === 'gi') return delta < 0;
   return delta > 0;
-}
-
-/** Mischt Gesetz-Basisfarbe mit semantischem Grün/Rot (AL/GI invertiert). */
-export function tintBarSegmentColor(
-  gesetzHex: string,
-  kpiKey: keyof KPI,
-  delta: number,
-): string {
-  if (delta === 0) return gesetzHex;
-  const good = '#5a9870';
-  const bad = '#c05848';
-  const semantic = isGoodEffectForSpieler(kpiKey, delta) ? good : bad;
-  return blendHex(semantic, gesetzHex, 0.42);
-}
-
-function blendHex(a: string, b: string, t: number): string {
-  const pa = parseRgb(a);
-  const pb = parseRgb(b);
-  if (!pa || !pb) return a;
-  const r = Math.round(pa.r + (pb.r - pa.r) * t);
-  const g = Math.round(pa.g + (pb.g - pa.g) * t);
-  const bl = Math.round(pa.b + (pb.b - pa.b) * t);
-  return `rgb(${r},${g},${bl})`;
-}
-
-function parseRgb(hex: string): { r: number; g: number; b: number } | null {
-  const h = hex.replace('#', '');
-  if (h.length !== 6) return null;
-  const n = parseInt(h, 16);
-  if (Number.isNaN(n)) return null;
-  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
