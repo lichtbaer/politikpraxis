@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useGameStore } from '../../../store/gameStore';
 import { featureActive } from '../../../core/systems/features';
 import { checkSchuldenbremse } from '../../../core/systems/economics/haushalt';
+import { zinslastFuerPflichtausgaben } from '../../../core/systems/economics/haushaltBerechnung';
 import { formatMrdSaldo, normalizeZero } from '../../../utils/format';
 import type { SchuldenbremsenStatus } from '../../../core/types';
 import { Check, AlertTriangle } from '../../icons';
@@ -64,6 +65,7 @@ export function HaushaltsPanel() {
   if (!haushalt || complexity < 2) return null;
 
   const schuldenbremsenStatus = checkSchuldenbremse(state, complexity);
+  const zinsen = zinslastFuerPflichtausgaben(state);
 
   return (
     <div className={styles.panel}>
@@ -77,6 +79,12 @@ export function HaushaltsPanel() {
           <span>{t('haushalt.pflichtausgaben')}</span>
           <span className={styles.negative}>-{haushalt.pflichtausgaben} {t('ui.mrd')}</span>
         </div>
+        {zinsen > 0 && (
+          <div className={styles.row} data-testid="haushalt-zinsen">
+            <span>{t('haushalt.davonZinsenNeuverschuldung')}</span>
+            <span className={styles.negative}>-{zinsen.toFixed(1)} {t('ui.mrd')}</span>
+          </div>
+        )}
         <div className={styles.row}>
           <span>{t('haushalt.laufendeAusgaben')}</span>
           <span className={styles.negative}>

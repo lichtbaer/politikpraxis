@@ -2,7 +2,25 @@
  * SMA-312: Gesetz-Abhängigkeitssystem — requires, excludes, enhances
  */
 
-import type { GameState, GesetzRelation } from './types';
+import type { GameState, GesetzRelation, Law } from './types';
+
+/**
+ * #539: Zählt ein Gesetz für Wertung und Agenda als beschlossen? Eine EU-Richtlinie, die der
+ * Spieler national umsetzen muss (`manuell`), steht nach dem Ratsbeschluss schon auf
+ * `beschlossen`, wirkt aber erst nach der Umsetzung — bis dahin zählt sie nicht für Agenda-Ziele
+ * und Historisches Urteil (sonst lohnt es sich, nie umzusetzen).
+ */
+export function zaehltAlsBeschlossen(state: GameState, law: Pick<Law, 'id' | 'status'>): boolean {
+  if (law.status !== 'beschlossen') return false;
+  return !(state.eu?.umsetzungsfristen ?? []).some(
+    (u) => u.gesetzId === law.id && u.manuell && !u.umgesetzt,
+  );
+}
+
+/** Für Wertung und Agenda beschlossene Gesetze (ohne offene Richtlinien-Umsetzung, #539) */
+export function wertungsBeschlosseneGesetze(state: GameState): Law[] {
+  return state.gesetze.filter((g) => zaehltAlsBeschlossen(state, g));
+}
 
 /** Beschlossene Gesetze (status === 'beschlossen') */
 function getBeschlosseneGesetze(state: GameState): string[] {

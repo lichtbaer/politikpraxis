@@ -5,6 +5,8 @@ import {
   getFehlendeRequires,
   getAusschliessendeExcludes,
   getAktiveEnhances,
+  zaehltAlsBeschlossen,
+  wertungsBeschlosseneGesetze,
 } from './gesetz';
 import { makeState, makeLaw } from './test-helpers';
 import type { GesetzRelation } from './types';
@@ -177,5 +179,39 @@ describe('getAktiveEnhances', () => {
       ],
     };
     expect(getAktiveEnhances(state, 'gesetz', relationen)).toHaveLength(0);
+  });
+});
+
+describe('zaehltAlsBeschlossen (#539: Richtlinie zählt erst ab Umsetzung)', () => {
+  function mitFrist(umgesetzt: boolean, manuell = true) {
+    const base = makeState({ gesetze: [makeLaw({ id: 'rl', status: 'beschlossen' }), makeLaw({ id: 'bt', status: 'beschlossen' })] });
+    return {
+      ...base,
+      eu: {
+        ...base.eu!,
+        umsetzungsfristen: [{ gesetzId: 'rl', feldId: 'umwelt_energie', fristMonat: 20, umgesetzt, manuell }],
+      },
+    };
+  }
+
+  it('nicht umgesetzte Richtlinie (Spieleraktion) zählt nicht', () => {
+    const s = mitFrist(false);
+    expect(zaehltAlsBeschlossen(s, s.gesetze[0])).toBe(false);
+    expect(wertungsBeschlosseneGesetze(s).map((g) => g.id)).toEqual(['bt']);
+  });
+
+  it('umgesetzte Richtlinie zählt', () => {
+    const s = mitFrist(true);
+    expect(zaehltAlsBeschlossen(s, s.gesetze[0])).toBe(true);
+  });
+
+  it('automatische Umsetzung (Stufe 2, nicht manuell) zählt sofort', () => {
+    const s = mitFrist(false, false);
+    expect(zaehltAlsBeschlossen(s, s.gesetze[0])).toBe(true);
+  });
+
+  it('nicht beschlossene Gesetze zählen nie', () => {
+    const s = makeState({ gesetze: [makeLaw({ id: 'x', status: 'eingebracht' })] });
+    expect(zaehltAlsBeschlossen(s, s.gesetze[0])).toBe(false);
   });
 });

@@ -14,7 +14,7 @@
 .headerLabel {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--color-text-secondary, rgba(255, 255, 255, 0.55));
+  color: var(--text2);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -26,27 +26,36 @@
 }
 
 .currentValue {
+  font-family: var(--mono);
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  color: var(--text);
+}
+
+.currentMax {
+  font-size: 0.75rem;
+  color: var(--text2);
 }
 
 .trendIndicator {
-  font-size: 1rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
   line-height: 1;
 }
 
 .trendUp {
-  color: #5a9870;
+  color: var(--green);
 }
 
 .trendDown {
-  color: #c05848;
+  color: var(--red);
 }
 
 .trendFlat {
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--text2);
 }
 
 .statusBadge {
@@ -59,15 +68,15 @@
 }
 
 .caption {
-  font-size: 0.72rem;
-  color: var(--color-text-muted, rgba(255, 255, 255, 0.3));
+  font-size: 0.75rem;
+  color: var(--text2);
   margin: 0.3rem 0 0;
   line-height: 1.4;
 }
 
 .empty {
   font-size: 0.8rem;
-  color: var(--color-text-muted, rgba(255, 255, 255, 0.3));
+  color: var(--text2);
   padding: 0.5rem 0;
   text-align: center;
 }

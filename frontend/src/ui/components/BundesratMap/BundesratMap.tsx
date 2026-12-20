@@ -4,6 +4,7 @@ import ReactEChartsCore from 'echarts-for-react/lib/core';
 import type { EChartsOption } from 'echarts';
 import { echarts } from '../../lib/echarts';
 import { useChartTheme } from '../../hooks/useChartTheme';
+import { withAlpha } from '../../lib/chartTokens';
 import type { BundesratLand } from '../../../core/types';
 import styles from './BundesratMap.module.css';
 
@@ -49,22 +50,35 @@ export function BundesratMap({ laender }: BundesratMapProps) {
   const seriesData = useMemo(() =>
     laender.map((land) => {
       const color = alignColors[land.alignment];
+      const mood = Math.min(5, Math.max(1, land.mood));
       // mood 1-5 → opacity 0.45-1.0
-      const opacity = 0.45 + (Math.min(5, Math.max(1, land.mood)) - 1) * 0.14;
+      const opacity = 0.45 + (mood - 1) * 0.14;
+      // Opposition zusätzlich schraffiert: Grün/Rot ist für Deuteranopie kaum trennbar.
+      const decal = land.alignment === 'opposition'
+        ? { symbol: 'rect', symbolSize: 1, dashArrayX: [1, 0], dashArrayY: [2, 3], rotation: -Math.PI / 4, color: withAlpha(tokens.bg, 0.55) }
+        : undefined;
       return {
-        name: `DE-${land.id}`,
+        // Die Geo-Features tragen „DE-BY“ in properties.id (properties.name ist „Bayern“) —
+        // deshalb nameProperty: 'id' an der Serie. Vorher passte kein Datensatz auf eine
+        // Fläche, und die ganze Karte blieb ungefärbt.
+        name: `DE-${land.id.toUpperCase()}`,
         value: land.votes,
         itemStyle: {
           areaColor: color,
           opacity,
           borderColor: tokens.bg3,
           borderWidth: 0.8,
+          decal,
         },
         emphasis: {
           itemStyle: { areaColor: color, opacity: 1, borderColor: tokens.text, borderWidth: 1.5 },
         },
         tooltip: {
-          formatter: `${land.name}<br/>${land.mp} (${land.party})<br/>${t('bundesratMap.votes', { count: land.votes })}`,
+          formatter:
+            `<strong>${land.name}</strong><br/>` +
+            `${t(`bundesratMap.${land.alignment}`)} · ${t('bundesratMap.votes', { count: land.votes })}<br/>` +
+            `${land.mp} (${land.party})<br/>` +
+            `${t('bundesratMap.stimmung', { mood })}`,
         },
       };
     }),
@@ -88,6 +102,7 @@ export function BundesratMap({ laender }: BundesratMapProps) {
       {
         type: 'map',
         map: MAP_NAME,
+        nameProperty: 'id',
         roam: false,
         selectedMode: false,
         itemStyle: {
@@ -95,18 +110,24 @@ export function BundesratMap({ laender }: BundesratMapProps) {
           borderColor: tokens.border2,
           borderWidth: 0.8,
         },
+        // Kürzel + Stimmenzahl direkt auf der Fläche: das Gewicht eines Landes ist
+        // die Information, die man zum Rechnen braucht.
         label: {
           show: true,
-          fontSize: 8,
-          color: tokens.text2,
+          fontSize: 9,
+          lineHeight: 11,
+          fontFamily: tokens.sans,
+          color: tokens.text,
+          textBorderColor: tokens.bg,
+          textBorderWidth: 2,
           formatter: (params: unknown) => {
-            const p = params as { name: string };
-            // GeoJSON name is like 'DE-BY' → show short code
-            return p.name.replace('DE-', '');
+            const p = params as { name: string; value?: number };
+            const code = p.name.replace('DE-', '');
+            return Number.isFinite(p.value) ? `${code}\n${p.value}` : code;
           },
         },
         emphasis: {
-          label: { show: true, fontSize: 8, color: tokens.text },
+          label: { show: true, fontSize: 10, color: tokens.text },
         },
         data: seriesData,
         zoom: 1,
@@ -124,6 +145,10 @@ export function BundesratMap({ laender }: BundesratMapProps) {
     }
     return totals;
   }, [laender]);
+  const gesamtStimmen = voteTotals.koalition + voteTotals.neutral + voteTotals.opposition;
+  /** Absolute Mehrheit im Bundesrat (bei 69 Stimmen: 35). */
+  const mehrheit = Math.floor(gesamtStimmen / 2) + 1;
+  const pct = (n: number) => (gesamtStimmen > 0 ? (n / gesamtStimmen) * 100 : 0);
 
   const mapAriaLabel = t('bundesratMap.ariaLabel', {
     koalition: voteTotals.koalition,
@@ -136,7 +161,7 @@ export function BundesratMap({ laender }: BundesratMapProps) {
 
   return (
     <div className={styles.mapWrap}>
-      <div role="img" aria-label={mapAriaLabel} style={{ width: '100%', height: '100%' }}>
+      <div role="img" aria-label={mapAriaLabel} className={styles.map}>
         <ReactEChartsCore
           echarts={echarts}
           option={option}
@@ -160,15 +185,42 @@ export function BundesratMap({ laender }: BundesratMapProps) {
         ))}
       </ul>
       <div className={styles.legend}>
-        <span className={styles.legendItem} style={{ color: alignColors.koalition }}>
-          ● {t('bundesratMap.koalition')} {voteTotals.koalition > 0 && <span className={styles.legendVotes}>{voteTotals.koalition}</span>}
-        </span>
-        <span className={styles.legendItem} style={{ color: alignColors.neutral }}>
-          ● {t('bundesratMap.neutral')} {voteTotals.neutral > 0 && <span className={styles.legendVotes}>{voteTotals.neutral}</span>}
-        </span>
-        <span className={styles.legendItem} style={{ color: alignColors.opposition }}>
-          ● {t('bundesratMap.opposition')} {voteTotals.opposition > 0 && <span className={styles.legendVotes}>{voteTotals.opposition}</span>}
-        </span>
+        <div className={styles.legendRow}>
+          {(['koalition', 'neutral', 'opposition'] as const).map((a) => (
+            <span key={a} className={styles.legendItem}>
+              <span
+                className={`${styles.swatch} ${a === 'opposition' ? styles.swatchSchraffur : ''}`}
+                style={{ backgroundColor: alignColors[a] }}
+                aria-hidden="true"
+              />
+              {t(`bundesratMap.${a}`)} <span className={styles.legendVotes}>{voteTotals[a]}</span>
+            </span>
+          ))}
+        </div>
+        {gesamtStimmen > 0 && (
+          <>
+            <div className={styles.mehrheitsBalken} aria-hidden="true">
+              <span style={{ width: `${pct(voteTotals.koalition)}%`, backgroundColor: alignColors.koalition }} />
+              <span style={{ width: `${pct(voteTotals.neutral)}%`, backgroundColor: alignColors.neutral }} />
+              <span
+                className={styles.swatchSchraffur}
+                style={{ width: `${pct(voteTotals.opposition)}%`, backgroundColor: alignColors.opposition }}
+              />
+              <i className={styles.mehrheitsMarke} style={{ left: `${pct(mehrheit - 0.5)}%` }} />
+            </div>
+            <p className={styles.mehrheitsText}>
+              {voteTotals.koalition >= mehrheit
+                ? t('bundesratMap.mehrheitErreicht', { mehrheit, gesamt: gesamtStimmen, koalition: voteTotals.koalition })
+                : t('bundesratMap.mehrheitFehlt', {
+                    mehrheit,
+                    gesamt: gesamtStimmen,
+                    koalition: voteTotals.koalition,
+                    fehlen: mehrheit - voteTotals.koalition,
+                  })}
+            </p>
+            <p className={styles.legendHinweis}>{t('bundesratMap.stimmungHinweis')}</p>
+          </>
+        )}
       </div>
     </div>
   );

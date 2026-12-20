@@ -41,8 +41,8 @@
 
 .feldName {
   font-family: var(--sans);
-  font-size: 10px;
-  color: var(--text2);
+  font-size: 12px;
+  color: var(--text);
 }
 
 .feldItem.clickable {
@@ -56,9 +56,14 @@
   background: var(--bg3);
 }
 
+.feldItem.clickable:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .feldItem.selected {
   border-color: var(--gold);
-  background: rgba(234, 179, 8, 0.1);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
 }
 
 .check {
@@ -84,7 +89,12 @@
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 10px;
+  font-size: 11px;
+}
+
+.druckLabel {
+  font-weight: 400;
+  color: var(--text2);
 }
 
 .druckZahl {
@@ -108,8 +118,8 @@
 }
 
 .verbandBadge {
-  font-size: 9px;
-  color: var(--text3);
+  font-size: 10px;
+  color: var(--text2);
 }
 
 .tooltip {

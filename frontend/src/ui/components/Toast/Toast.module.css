@@ -1,28 +1,33 @@
+/* Meldungsstapel unten rechts. Vorher unten mittig mit festen bottom-Abständen je
+ * Index: mehrzeilige Meldungen überlappten sich und deckten den Spieltipp
+ * („Verstanden“-Button) zu. Rechts liegen sie über den ältesten Protokolleinträgen,
+ * nicht über den neuesten und nicht über Event-Optionen. */
 .container {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: 24px;
+  right: 16px;
   z-index: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: min(380px, calc(100vw - 32px));
   pointer-events: none;
 }
 
 .root {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 400;
-  font-family: var(--mono);
-  font-size: 12px;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.4;
   padding: 10px 16px;
   background: var(--bg3);
   border: 1px solid var(--border2);
-  border-left: 3px solid var(--border2);
+  border-left: 4px solid var(--border2);
   border-radius: 6px;
   color: var(--text);
   pointer-events: none;
   animation: toastLife 2.8s ease both;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 .success {
@@ -40,10 +45,11 @@
 /* #284: großer Moment (Gesetzesbeschluss, Achievement) — auffälliger und länger sichtbar,
    Dauer muss zu TOAST_DURATION_MAJOR in uiStore.ts passen */
 .major {
-  font-size: 14px;
-  padding: 14px 22px;
-  border-left-width: 5px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 14px 20px;
+  border-left-width: 6px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
   animation-name: toastLifeMajor;
   animation-duration: 5.2s;
 }
@@ -51,37 +57,60 @@
 @keyframes toastLifeMajor {
   0% {
     opacity: 0;
-    transform: translateX(-50%) translateY(8px) scale(0.96);
+    transform: translateX(12px) scale(0.97);
   }
   6% {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
+    transform: translateX(0) scale(1);
   }
   92% {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
+    transform: translateX(0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translateX(-50%) translateY(-4px) scale(1);
+    transform: translateX(0) scale(1);
   }
 }
 
 @keyframes toastLife {
   0% {
     opacity: 0;
-    transform: translateX(-50%) translateY(8px);
+    transform: translateX(12px);
   }
   8% {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translateX(0);
   }
   85% {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translateX(0);
   }
   100% {
     opacity: 0;
-    transform: translateX(-50%) translateY(-4px);
+    transform: translateX(0);
+  }
+}
+
+/* Drawer-Buttons (unten rechts) freihalten */
+@media (max-width: 1100px) {
+  .container {
+    bottom: 80px;
+  }
+}
+
+/* Steht ein Spieltipp unten mittig, weicht der Stapel nach oben aus, sobald sich
+ * beide horizontal überschneiden könnten. */
+@media (max-width: 1366px) {
+  :global(body:has([data-game-tip])) .container {
+    bottom: 170px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    right: 50%;
+    transform: translateX(50%);
+    align-items: center;
   }
 }

@@ -33,7 +33,9 @@
     "monthFormat": "Monat {{month}}/48 · {{year}}",
     "pkTooltip": "Politisches Kapital — deine Handlungsressource",
     "playtestFeedback": "Feedback geben",
-    "paused": "PAUSIERT"
+    "paused": "PAUSIERT",
+    "timeControls": "Zeitsteuerung",
+    "accountMenu": "Konto"
   },
   "menu": {
     "newGame": "Neues Spiel",

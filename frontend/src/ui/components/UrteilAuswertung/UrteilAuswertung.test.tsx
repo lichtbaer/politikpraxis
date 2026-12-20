@@ -70,7 +70,7 @@ describe('UrteilTeilpunkteListe', () => {
     expect(screen.getByText(/urteil\.aussagekraft/)).toBeTruthy();
   });
 
-  it('zeigt Rohsumme mit Staffelungs-Hinweis und Haushaltsdämpfung, Altstände ohne', () => {
+  it('zeigt Rohsumme mit Staffelungs-Hinweis, Altstände ohne; keine Haushaltsdämpfung mehr (#526)', () => {
     const { unmount } = render(
       <UrteilTeilpunkteListe
         teilpunkte={{ wirksamkeit: 18, soliditaet: 10, legitimation: 20, kohaerenz: 12 }}
@@ -78,7 +78,7 @@ describe('UrteilTeilpunkteListe', () => {
       />,
     );
     expect(screen.getByTestId('urteil-staffelung')).toBeTruthy();
-    expect(screen.getByText(/urteil\.haushaltslage/)).toBeTruthy();
+    expect(screen.queryByText(/urteil\.haushaltslage/)).toBeNull();
     unmount();
     render(
       <UrteilTeilpunkteListe

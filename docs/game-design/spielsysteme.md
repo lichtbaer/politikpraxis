@@ -113,6 +113,7 @@ Bei Blockade öffnen sich drei Ausweichrouten:
     - Stufe 2: Umsetzung automatisch, Wirkung nach Lag + 4 Monaten
     - ab Stufe 3 (#539): Umsetzung ist Spieleraktion auf der EU-Ebene („Nationale Umsetzung“, 12 PK); die Wirkung tritt erst danach mit dem normalen Lag ein. Frist 12 Monate (`EU_UMSETZUNGSFRIST_MONATE`)
     - Verpasste Frist → **Vertragsverletzungsverfahren** in Stufen (`EU_VERFAHRENSSTUFEN`): 1 Monat danach Mahnschreiben (EU-Klima des Felds −5), nach 4 Monaten begründete Stellungnahme (EU-Klima −5, Medienklima −3), nach 10 Monaten EuGH-Urteil (EU-Klima −10, Medienklima −5, Zwangsgeld 0,5 Mrd. €/Jahr als laufende Ausgabe). Die Umsetzung beendet das Verfahren und streicht das Zwangsgeld
+    - Wertung: Bis zur Umsetzung zählt die Richtlinie nicht für Agenda-Ziele und Historisches Urteil (`zaehltAlsBeschlossen` in `core/gesetz.ts`), obwohl sie nach dem Ratsbeschluss als beschlossen angezeigt wird. Sonst lohnt es sich, nie umzusetzen (Release-Check 0.6: das Zwangsgeld allein greift in der Wertung kaum)
   - **Verordnung:** gilt unmittelbar, keine Umsetzung und keine Frist, aber schwerer durchsetzbar (−15 % Erfolgschance)
   - Parameter in `EU_RECHTSFORM_PARAMETER` (`frontend/src/core/systems/eu.ts`); Standard ohne Wahl (Sim, alte Spielstände) ist die Richtlinie
 - Risiko: EU macht daraus etwas anderes
@@ -442,3 +443,16 @@ Im aktuellen Content liegen die riskantesten Gesetze bei r = 0,8 (z. B. Klimasch
 | Öffentlich Druck machen | 0 PK | Medienklima −6, Traditionelle −3, Etablierte −2, Bürgerliche Mitte −2. Der Bundespräsident lenkt mit Wahrscheinlichkeit 1 − r ein (bei r = 0,8: 20 %); dann tritt das Gesetz voll in Kraft, eine Normenkontrolle bleibt möglich. Sonst ist es gescheitert. |
 
 Ein gescheitertes Gesetz fällt in den Entwurf zurück und kann neu eingebracht werden. Laufende Verfahren stehen in `ausfertigungsVerfahren` und werden monatlich in `tickAusfertigung` (`institutions/ausfertigung.ts`) abgeschlossen. Weil der Beschluss erst mit der Ausfertigung zählt, verkürzt jede Verzögerung die Wirkdauer im Historischen Urteil.
+
+### 3.9.3 Reale Folgen von Defiziten (#526)
+
+Defizite werden in der Wertung nicht bestraft: Es gibt keinen Defizit-Malus und keinen Haushaltsfaktor im Historischen Urteil mehr. Die Solidität bewertet weiterhin die selbst verursachte Belastung (Kriterium Finanzierung). Defizite haben stattdessen Folgen im Spiel, die sich an realen Mechanismen orientieren (`core/systems/economics/defizitFolgen.ts`, ab Stufe 2):
+
+| Mechanismus | Auslöser | Folge |
+|---|---|---|
+| Zinslast | Neue Schulden seit Legislaturbeginn (negativer kumulierter Saldo) | 3,3 % Zinsen pro Jahr (Rendite 10-jährige Bundesanleihe, Dez. 2026) als Pflichtausgaben; im Haushalt als „davon Zinsen auf neue Schulden“ sichtbar. Kein Risikoaufschlag, Bundesanleihen gelten als sicherer Hafen. |
+| Bundesrechnungshof / Sachverständigenrat | November, selbst verursachte Belastung nach Gegenfinanzierung über 10 / 13 / 25 Mrd. pro Jahr | mahnend: Medienklima −1; deutlich (eigene Maßnahmen überschreiten den Kreditspielraum der Schuldenbremse): −3 und Zustimmung bürgerliche Mitte, Leistungsträger, Etablierte; scharf: −6 und stärkere Milieu-Verluste. Konjunkturdefizite lösen keine Kritik aus. |
+| Stabilitätsrat | Dezember, eigene Belastung über 13 Mrd. | Feststellung der Überschreitung, Medienklima −1. Gegenüber dem Bund keine Sanktion. |
+| EU-Defizitverfahren (Art. 126 AEUV) | Mai ab dem zweiten Jahr, geschätztes gesamtstaatliches Defizit über 3 % BIP (Bundessaldo plus 70 Mrd. übrige Ebenen, BIP 4.500 Mrd.; Schwelle etwa bei Bundessaldo −65 Mrd.), ab Stufe 3 | Eröffnung (Medienklima −4, EU-Klima −5), Verschärfung bei fortbestehender Überschreitung (−5 / −8), Einstellung nach Korrektur (+2). Geldbußen werden nicht verhängt, wie bisher in der Realität. |
+
+Dazu kommen die bestehenden Haushaltsmechaniken: Gegenfinanzierungspflicht, Kreditspielraum der Schuldenbremse, Sparvorschlag des Finanzministers (Saldo unter −15), Haushaltskrise (unter −30) und Verbandsreaktionen. Alle neuen Prüfungen sind deterministisch und verschieben den Zufallsstrom der Simulation nicht.

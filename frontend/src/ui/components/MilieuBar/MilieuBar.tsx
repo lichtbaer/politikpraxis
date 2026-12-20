@@ -4,6 +4,8 @@ import type { EChartsOption } from 'echarts';
 import { echarts } from '../../lib/echarts';
 import { useChartTheme } from '../../hooks/useChartTheme';
 import { withAlpha } from '../../lib/chartTokens';
+import { resolveColor, type Ampel } from '../../lib/chartTheme';
+import { AlertTriangle, Check, CircleAlert } from '../../icons';
 import styles from './MilieuBar.module.css';
 
 interface MilieuBarProps {
@@ -16,6 +18,21 @@ interface MilieuBarProps {
   showHeaderValue?: boolean;
   /** Monats-Delta unter dem Balken (▲/▼); nur gesetzt wenn sinnvoll, sonst weglassen */
   footerDelta?: number | null;
+  /**
+   * Schwellen als feine Marken auf der Spur (z. B. 35 / 55 bei Milieus). Macht sichtbar,
+   * ab wann die Balkenfarbe wechselt — ohne dass man Orange von Rot unterscheiden muss.
+   */
+  markers?: number[];
+  /** Ampelstufe: Symbol neben dem Wert, damit die Stufe nicht nur an der Farbe hängt. */
+  ampel?: Ampel;
+  /** Ausgeschriebene Bedeutung der Stufe für Screenreader und Tooltip. */
+  ampelLabel?: string;
+}
+
+function AmpelIcon({ ampel }: { ampel: Ampel }) {
+  if (ampel === 'gut') return <Check size={11} strokeWidth={2.5} />;
+  if (ampel === 'mittel') return <AlertTriangle size={11} strokeWidth={2.25} />;
+  return <CircleAlert size={11} strokeWidth={2.25} />;
 }
 
 function sparklineOption(history: number[], color: string): EChartsOption {
@@ -53,8 +70,11 @@ export function MilieuBar({
   history,
   showHeaderValue = true,
   footerDelta,
+  markers,
+  ampel,
+  ampelLabel,
 }: MilieuBarProps) {
-  const { theme: chartTheme } = useChartTheme();
+  const { theme: chartTheme, tokens } = useChartTheme();
   const clamped = Math.min(100, Math.max(0, value));
   const showSparkline = history && history.length > 2;
   const showFooter = typeof footerDelta === 'number';
@@ -82,8 +102,9 @@ export function MilieuBar({
     Boolean(name) || showHeaderValue || showTrendInHeader;
 
   const sparklineOpt = useMemo(
-    () => (showSparkline ? sparklineOption(history!, color) : null),
-    [showSparkline, history, color],
+    // Aufrufer geben oft `var(--green)` o. ä.; Canvas-Verläufe brauchen echte Farbwerte.
+    () => (showSparkline ? sparklineOption(history!, resolveColor(color, tokens)) : null),
+    [showSparkline, history, color, tokens],
   );
 
   return (
@@ -92,7 +113,15 @@ export function MilieuBar({
         <div className={styles.header}>
           <span className={styles.name}>{name}</span>
           {showHeaderValue && (
-            <span className={styles.value}>{Math.round(clamped)}%</span>
+            <span className={styles.value} title={ampelLabel}>
+              {ampel && (
+                <span className={`${styles.ampelIcon} ${styles[`ampel_${ampel}`]}`} aria-hidden="true">
+                  <AmpelIcon ampel={ampel} />
+                </span>
+              )}
+              {Math.round(clamped)}%
+              {ampelLabel && <span className="visually-hidden"> — {ampelLabel}</span>}
+            </span>
           )}
           {showTrendInHeader && (
             <span className={`${styles.trend} ${trendClass}`} aria-hidden="true">
@@ -107,6 +136,9 @@ export function MilieuBar({
             className={styles.fill}
             style={{ width: `${clamped}%`, backgroundColor: color }}
           />
+          {markers?.map((m) => (
+            <span key={m} className={styles.marker} style={{ left: `${m}%` }} aria-hidden="true" />
+          ))}
         </div>
         {showSparkline && sparklineOpt && (
           <div aria-hidden="true">

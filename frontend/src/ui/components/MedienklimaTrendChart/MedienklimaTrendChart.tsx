@@ -10,6 +10,7 @@ import type { EChartsOption } from 'echarts';
 import { echarts } from '../../lib/echarts';
 import { useChartTheme } from '../../hooks/useChartTheme';
 import { withAlpha, type ChartTokens } from '../../lib/chartTokens';
+import { formatDelta } from '../../lib/chartTheme';
 import { formatMedienklima } from '../../lib/medienDisplay';
 import styles from './MedienklimaTrendChart.module.css';
 
@@ -41,7 +42,8 @@ function getMKTrendKey(history: number[], current: number): 'trendUp' | 'trendDo
 }
 
 export function MedienklimaTrendChart({ history, current }: MedienklimaTrendChartProps) {
-  const { t } = useTranslation('game');
+  const { t, i18n } = useTranslation('game');
+  const locale = i18n?.language === 'en' ? 'en-US' : 'de-DE';
   const { theme: chartTheme, tokens } = useChartTheme();
   const historyRounded = useMemo(() => history.map((v) => Math.round(v)), [history]);
   const currentRounded = Math.round(current);
@@ -54,21 +56,36 @@ export function MedienklimaTrendChart({ history, current }: MedienklimaTrendChar
     return {
       animation: true,
       animationDuration: 600,
-      grid: { top: 28, right: 8, bottom: 20, left: 32, containLabel: false },
+      grid: { top: 16, right: 8, bottom: 20, left: 30, containLabel: false },
+      // Linie wechselt die Farbe an den Schwellen (40 / 60) — vorher war der ganze
+      // Verlauf in der Farbe des *aktuellen* Status, auch Monate in einer anderen Zone.
+      visualMap: {
+        show: false,
+        type: 'piecewise',
+        dimension: 1,
+        seriesIndex: 0,
+        // Beidseitig begrenzt — offene Stücke bringen den Linienverlauf zum Absturz.
+        pieces: [
+          { gte: 0, lt: 40, color: tokens.red },
+          { gte: 40, lt: 60, color: tokens.warn },
+          { gte: 60, lte: 100, color: tokens.green },
+        ],
+      },
       xAxis: {
         type: 'category',
         data: months,
         boundaryGap: false,
         axisLabel: {
-          color: tokens.text3,
-          fontSize: 8,
+          color: tokens.text2,
+          fontSize: 9,
+          fontFamily: tokens.sans,
           interval: (_index: number, value: string) => {
             const n = Number(value);
-            return n === 1 || n % 4 === 0;
+            return n === 1 || n % 4 === 0 || n === months.length;
           },
-          formatter: (v: string) => `Mo.${v}`,
+          formatter: (v: string) => t('approvalChart.monatKurz', { month: v }),
         },
-        axisLine: { show: false },
+        axisLine: { show: true, lineStyle: { color: tokens.border } },
         axisTick: { show: false },
         splitLine: { show: false },
       },
@@ -78,11 +95,12 @@ export function MedienklimaTrendChart({ history, current }: MedienklimaTrendChar
         max: 100,
         interval: 20,
         axisLabel: {
-          color: tokens.text3,
-          fontSize: 8,
+          color: tokens.text2,
+          fontSize: 9,
+          fontFamily: tokens.sans,
           formatter: '{value}',
         },
-        splitLine: { lineStyle: { color: tokens.border, type: 'dashed', width: 0.5 } },
+        splitLine: { lineStyle: { color: tokens.border, type: 'solid', width: 0.5 } },
       },
       tooltip: {
         trigger: 'axis',
@@ -96,12 +114,13 @@ export function MedienklimaTrendChart({ history, current }: MedienklimaTrendChar
           const first = p.find((x) => x.value != null);
           if (!first) return '';
           const val = Math.round(first.value as number);
-          const sColor = getMKStatusColor(val, tokens);
           const sLabel = t(`medienklima.${getMKStatusKey(val)}`);
+          const prev = first.dataIndex > 0 ? historyRounded[first.dataIndex - 1] : null;
           return (
             `<strong>${t('medienklima.tooltipMonat', { month: first.dataIndex + 1 })}</strong><br/>` +
-            `${t('medienklima.tooltipLabel')}: <strong style="color:${sColor}">${formatMedienklima(val)} — ${sLabel}</strong><br/>` +
-            `<span style="color:#888;font-size:10px">` +
+            `${t('medienklima.tooltipLabel')}: <strong>${formatMedienklima(val)}/100 — ${sLabel}</strong><br/>` +
+            (prev !== null ? `${t('approvalChart.deltaVormonat', { delta: formatDelta(val - prev, 0, locale) })}<br/>` : '') +
+            `<span style="color:${tokens.text2};font-size:10px">` +
             `${t('medienklima.tooltipHint')}` +
             `</span>`
           );
@@ -113,19 +132,14 @@ export function MedienklimaTrendChart({ history, current }: MedienklimaTrendChar
           data: historyRounded,
           smooth: 0.3,
           symbol: 'none',
-          lineStyle: { color: statusColor, width: 2 },
-          areaStyle: {
-            color: {
-              type: 'linear' as const,
-              x: 0,
-              y: 0,
-              x2: 0,
-              y2: 1,
-              colorStops: [
-                { offset: 0, color: `${statusColor}55` },
-                { offset: 1, color: `${statusColor}08` },
-              ],
-            },
+          lineStyle: { width: 2 },
+          // Zonen als ruhige Hintergrundbänder statt einer Fläche unter der Linie.
+          markArea: {
+            silent: true,
+            data: [
+              [{ yAxis: 0, itemStyle: { color: withAlpha(tokens.red, 0.07) } }, { yAxis: 40 }],
+              [{ yAxis: 60, itemStyle: { color: withAlpha(tokens.green, 0.07) } }, { yAxis: 100 }],
+            ],
           },
           markLine: {
             silent: true,
@@ -133,24 +147,26 @@ export function MedienklimaTrendChart({ history, current }: MedienklimaTrendChar
             data: [
               {
                 yAxis: 60,
-                lineStyle: { color: tokens.green, type: 'dashed', width: 1, opacity: 0.4 },
+                lineStyle: { color: tokens.text2, type: 'dashed', width: 1, opacity: 0.7 },
                 label: {
                   show: true,
                   position: 'insideEndTop',
                   formatter: t('medienklima.markPositiv'),
-                  color: withAlpha(tokens.green, 0.53),
-                  fontSize: 8,
+                  color: tokens.text2,
+                  fontSize: 9,
+                  fontFamily: tokens.sans,
                 },
               },
               {
                 yAxis: 40,
-                lineStyle: { color: tokens.red, type: 'dashed', width: 1, opacity: 0.4 },
+                lineStyle: { color: tokens.text2, type: 'dashed', width: 1, opacity: 0.7 },
                 label: {
                   show: true,
                   position: 'insideEndBottom',
                   formatter: t('medienklima.markKritisch'),
-                  color: withAlpha(tokens.red, 0.53),
-                  fontSize: 8,
+                  color: tokens.text2,
+                  fontSize: 9,
+                  fontFamily: tokens.sans,
                 },
               },
             ],
@@ -158,17 +174,16 @@ export function MedienklimaTrendChart({ history, current }: MedienklimaTrendChar
         },
       ],
     };
-  }, [historyRounded, statusColor, t, tokens]);
+  }, [historyRounded, t, tokens, locale]);
 
-  // Trend
+  // Trend: Veränderung zum Vormonat (die Zahl, auf die Spieler reagieren können)
   let trendSymbol = '→';
   let trendClass = styles.trendFlat;
-  if (historyRounded.length >= 2) {
-    const lookback = Math.min(3, historyRounded.length - 1);
-    const prev = historyRounded[historyRounded.length - 1 - lookback];
-    const diff = currentRounded - prev;
-    if (diff > 2) { trendSymbol = '↑'; trendClass = styles.trendUp; }
-    else if (diff < -2) { trendSymbol = '↓'; trendClass = styles.trendDown; }
+  const vormonat = historyRounded.length >= 2 ? historyRounded[historyRounded.length - 2] : null;
+  const deltaVormonat = vormonat !== null ? currentRounded - vormonat : null;
+  if (deltaVormonat !== null) {
+    if (deltaVormonat > 0) { trendSymbol = '▲'; trendClass = styles.trendUp; }
+    else if (deltaVormonat < 0) { trendSymbol = '▼'; trendClass = styles.trendDown; }
   }
 
   if (historyRounded.length === 0) {
@@ -184,12 +199,16 @@ export function MedienklimaTrendChart({ history, current }: MedienklimaTrendChar
       <div className={styles.header}>
         <span className={styles.headerLabel}>{t('medienklima.verlaufTitle')}</span>
         <div className={styles.currentRow}>
-          <span className={styles.currentValue} style={{ color: statusColor }}>
+          <span className={styles.currentValue}>
             {formatMedienklima(current)}
+            <span className={styles.currentMax}>/100</span>
           </span>
-          <span className={`${styles.trendIndicator} ${trendClass}`} aria-hidden="true">
-            {trendSymbol}
-          </span>
+          {deltaVormonat !== null && (
+            <span className={`${styles.trendIndicator} ${trendClass}`}>
+              <span aria-hidden="true">{trendSymbol}</span>{' '}
+              {t('approvalChart.deltaVormonat', { delta: formatDelta(deltaVormonat, 0, locale) })}
+            </span>
+          )}
           <span className={styles.statusBadge} style={{ backgroundColor: `${statusColor}22`, color: statusColor }}>
             {statusLabel}
           </span>

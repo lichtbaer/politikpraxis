@@ -47,6 +47,7 @@ export function VorstufeBadge({ typ, projekt, month = 0, onAbbrechen }: Vorstufe
           className={styles.progress}
           value={vorstufe.fortschritt}
           max={100}
+          aria-label={`${t(`game:vorstufen.${typ}`) ?? VORSTUFE_FALLBACKS[typ]}: ${Math.round(vorstufe.fortschritt)} %`}
         />
         {onAbbrechen && projekt && (
           <button

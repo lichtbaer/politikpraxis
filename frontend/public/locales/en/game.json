@@ -1465,6 +1465,7 @@
     "saldoVerlauf": "Balance trend (last 12 months)",
     "einnahmen": "Revenue",
     "pflichtausgaben": "Mandatory spending",
+    "davonZinsenNeuverschuldung": "of which interest on new debt",
     "laufendeAusgaben": "Laws (ongoing)",
     "saldo": "Balance",
     "schuldenbremseAusgeglichen": "Debt brake complied",
@@ -1645,7 +1646,13 @@
       "anteil": "Share: {{percent}}% of population",
       "reaktionen": "Reactions to your policy",
       "trend": "Trend",
-      "ideologie": "Ideology"
+      "ideologie": "Ideology",
+      "achse": {
+        "wirtschaft": "Economy",
+        "gesellschaft": "Society",
+        "staat": "State"
+      },
+      "ideologieHinweis": "Distance between the milieu and your stance per axis (±0 = identical, larger = further apart)"
     }
   },
   "kabinett": {
@@ -1711,7 +1718,11 @@
     },
     "mehrheitBei": "Majority at {{sitze}}",
     "koalitionMehrheit": "Coalition: {{sitze}} seats — majority",
-    "koalitionKeineMehrheit": "Coalition: {{sitze}} seats — no majority"
+    "koalitionKeineMehrheit": "Coalition: {{sitze}} seats — no majority",
+    "koalitionSitze": "Coalition: {{sitze}} seats",
+    "mehrheitUeberschuss": "✓ Majority (+{{count}} seats buffer)",
+    "mehrheitFehlt": "✗ No majority ({{count}} seats short)",
+    "mehrheitErklaerung": "Dashed line: absolute majority ({{sitze}} of {{gesamt}} seats, the 'chancellor majority'). Open rings: group without cooperation — its seats count, but are not available for any majority."
   },
   "media": {
     "title": "Media",
@@ -2434,7 +2445,9 @@
     "oppositionAktiv": "Active",
     "oppositionSchwach": "Weak",
     "verlaufAriaLabel": "Media climate trend, last {{count}} months. Currently {{value}} out of 100 ({{status}}). Trend: {{trend}}.",
-    "sektionChartAriaLabel": "Media climate trend, last {{count}} months. Currently {{value}} out of 100."
+    "sektionChartAriaLabel": "Media climate trend, last {{count}} months. Currently {{value}} out of 100.",
+    "schwellenLegende": "Marks: critical below {{kritisch}}, positive from {{positiv}}",
+    "ggueVormonat": "compared with last month"
   },
   "koalition": {
     "partner": "Coalition partner",
@@ -2895,6 +2908,7 @@
       "text": "“Keep this up and I'm resigning.” Your chief of staff warns: ultimatums appear when a minister stays unhappy for too long. Respond, or you'll lose the minister — and the rest of the cabinet's trust."
     },
     "openGlossar": "→ Look up in glossary",
+    "goToView": "→ Go to “{{view}}”",
     "settingHintsEnabled": "Show in-game hints",
     "haushaltErklaerung": {
       "title": "The budget",
@@ -2960,7 +2974,15 @@
     "targetLineLabel": "Election target {{percent}}%",
     "current": "Current:",
     "ariaLabel": "Election forecast trend, last {{count}} months. Currently {{value}}%, target threshold {{threshold}}%. Trend: {{trend}}.",
-    "nochKeinVerlauf": "Trend appears from month two"
+    "nochKeinVerlauf": "Trend appears from month two",
+    "monatKurz": "M{{month}}",
+    "tooltipVormonat": "{{delta}} pts vs. previous month",
+    "tooltipUeberZiel": "{{delta}} pts above the election target ({{threshold}}%)",
+    "tooltipUnterZiel": "{{delta}} pts below the election target ({{threshold}}%)",
+    "deltaVormonat": "{{delta}} vs. last month",
+    "ueberZiel": "{{delta}} pts above the election target ({{threshold}}%)",
+    "unterZiel": "{{delta}} pts below the election target ({{threshold}}%)",
+    "aufZiel": "Exactly at the election target ({{threshold}}%) — every point counts"
   },
   "vorstufeBadge": {
     "restMonate": "({{count}} mo left)"
@@ -3010,7 +3032,11 @@
       "nullwachstum": "Zero growth",
       "ezb2": "ECB target 2%"
     },
-    "chartAriaLabel": "{{label}} trend over {{count}} months: from {{first}} to {{last}}. Trend: {{trend}}."
+    "chartAriaLabel": "{{label}} trend over {{count}} months: from {{first}} to {{last}}. Trend: {{trend}}.",
+    "delta": {
+      "besser": "Change vs. last month: improvement",
+      "schlechter": "Change vs. last month: deterioration"
+    }
   },
   "haushaltView": {
     "mrdUnit": "bn",
@@ -3148,7 +3174,11 @@
     "zf": {
       "label": "Satisfaction",
       "desc": "Population satisfaction — higher is better"
-    }
+    },
+    "richtungNiedrig": "↓ lower is better",
+    "richtungHoch": "↑ higher is better",
+    "hilft": "✓ helps",
+    "schadet": "✗ hurts"
   },
   "bewertungRadar": {
     "hint": "Hover for details on each dimension",
@@ -3189,7 +3219,9 @@
     "showHelp": "Show this help",
     "close": "Close",
     "showAgenda": "Show agenda",
-    "showKabinett": "Show cabinet"
+    "showKabinett": "Show cabinet",
+    "toggleKennzahlen": "Show/hide key figures panel",
+    "toggleProtokoll": "Show/hide event log"
   },
   "fastForward": {
     "stopped": {
@@ -3207,7 +3239,8 @@
     "crisis": "Coalition crisis looming",
     "atLimit": "Coalition at the limit",
     "collapseWarning": "Coalition collapse imminent!",
-    "ariaLabel": "Coalition stability: {{value}}%, {{status}}."
+    "ariaLabel": "Coalition stability: {{value}}%, {{status}}.",
+    "zonenLegende": "Crisis < 35 · tensions 35–59 · stable ≥ 60"
   },
   "bundesratMap": {
     "koalition": "Coalition",
@@ -3216,7 +3249,11 @@
     "votes": "{{count}} votes",
     "ariaLabel": "Bundesrat composition: {{koalition}} coalition votes, {{neutral}} neutral votes, {{opposition}} opposition votes, {{total}} states in total.",
     "detailsLabel": "Vote distribution by state",
-    "landItem": "{{name}}: {{votes}} votes, {{mp}} ({{party}}), {{alignment}}"
+    "landItem": "{{name}}: {{votes}} votes, {{mp}} ({{party}}), {{alignment}}",
+    "stimmung": "Mood towards the federal government: {{mood}}/5",
+    "mehrheitErreicht": "Majority from {{mehrheit}} of {{gesamt}} votes — coalition states alone: {{koalition}} ✓",
+    "mehrheitFehlt": "Majority from {{mehrheit}} of {{gesamt}} votes — coalition states: {{koalition}}, {{fehlen}} short",
+    "stimmungHinweis": "Stronger fill = better mood in the state · number = votes in the Bundesrat"
   },
   "begriffe": {
     "gini_index": {
@@ -3396,7 +3433,9 @@
       "prognoseKritisch": "“{{gesetz}}” fails at {{ja}}% yes in {{monate}} months.",
       "bestandEins": "“{{gesetz}}” is blocked and awaiting a decision.",
       "bestandMehrere": "{{anzahl}} bills are blocked, among them “{{gesetz}}”."
-    }
+    },
+    "stufeKritisch": "Critical",
+    "stufeWarnung": "Warning"
   },
   "fallbackZiele": {
     "ag_gesetz_breit_regieren": {
@@ -3462,7 +3501,6 @@
       "kohaerenz": "{{treu}} of {{gesetze}} laws serve your agenda or the coalition agreement. What counts is commitment to your promises, not the political direction."
     },
     "aussagekraft": "With fewer than {{n}} laws, soundness, legitimacy and coherence are damped (factor {{f}}).",
-    "haushaltslage": "The budget deficit at the end of the term lowers soundness (factor {{f}}).",
     "staffelung": "Sum of criteria: {{summe}}/100. The verdict scales this sum progressively: mediocrity counts less, top performance remains fully achievable.",
     "perspektivenTitel": "Voices on your laws",
     "perspektivenHinweis": "The voices show typical positions of social groups. They do not count towards the score.",
@@ -3484,7 +3522,8 @@
       "positiv": "positive",
       "gemischt": "mixed",
       "kritisch": "critical"
-    }
+    },
+    "haushaltslage": "The budget deficit at the end of the term lowers soundness (factor {{f}})."
   },
   "verfassungskompromiss": {
     "titel": "Constitutional compromise with the opposition",
@@ -3557,6 +3596,23 @@
       "organstreitNiederlage": "Constitutional Court sides with the Federal President — {{gesetz}} fails",
       "druckErfolg": "Federal President signs {{gesetz}} under protest",
       "druckMisserfolg": "Federal President stands firm — {{gesetz}} fails and must be reintroduced"
+    }
+  },
+  "milieuSidebar": {
+    "ampel": {
+      "gut": "High approval",
+      "mittel": "Approval wavering",
+      "kritisch": "Approval critical"
+    },
+    "legende": "Approval per milieu · marks at {{mittel}}% (critical below) and {{gut}}% (high from here)"
+  },
+  "politikfeldGrid": {
+    "druck": "Pressure",
+    "druckAria": "Pressure to act {{value}} of 100 ({{stufe}})",
+    "stufe": {
+      "hoch": "high",
+      "mittel": "medium",
+      "niedrig": "low"
     }
   },
   "confirm": {

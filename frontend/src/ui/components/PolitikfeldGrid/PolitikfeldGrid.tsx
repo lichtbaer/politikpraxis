@@ -96,6 +96,8 @@ export function PolitikfeldGrid(props?: PolitikfeldGridProps) {
         const druckVal = druck[feld.id] ?? 0;
         const druckClass =
           druckVal > 70 ? styles.kritisch : druckVal > 40 ? styles.warn : styles.ok;
+        const druckStufe = druckVal > 70 ? 'hoch' : druckVal > 40 ? 'mittel' : 'niedrig';
+        const feldName = t(`politikfeld.${feld.id}`, feld.id);
         const isSelected = selectedIds.includes(feld.id);
         const fullFeld = contentPolitikfelder.find((p) => p.id === feld.id) ?? feld;
         const verbandId = 'verbandId' in fullFeld ? fullFeld.verbandId : null;
@@ -115,15 +117,24 @@ export function PolitikfeldGrid(props?: PolitikfeldGridProps) {
             onMouseLeave={() => setTooltipFeld(null)}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => e.key === 'Enter' && handleClick(feld.id)}
-            title={t(`politikfeld.${feld.id}`, feld.id)}
+            aria-pressed={selectable ? isSelected : undefined}
+            aria-label={`${feldName} — ${t('politikfeldGrid.druckAria', { value: Math.round(druckVal), stufe: t(`politikfeldGrid.stufe.${druckStufe}`) })}${verbandKurz ? ` · ${verbandKurz}` : ''}`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleClick(feld.id);
+              }
+            }}
+            onFocus={() => setTooltipFeld(feld.id)}
+            onBlur={() => setTooltipFeld(null)}
+            title={feldName}
           >
             <div className={styles.feldRow}>
               <span className={styles.feldIcon}>
                 <PolitikfeldIcon feldId={feld.id} size={16} />
               </span>
               <span className={styles.feldName}>
-                {t(`politikfeld.${feld.id}`, feld.id)}
+                {feldName}
               </span>
             </div>
             <div className={styles.druckBar}>
@@ -135,6 +146,7 @@ export function PolitikfeldGrid(props?: PolitikfeldGridProps) {
             <div className={styles.feldMeta}>
               {showDruckZahl && (
                 <span className={`${styles.druckZahl} ${druckClass}`}>
+                  <span className={styles.druckLabel}>{t('politikfeldGrid.druck')}</span>{' '}
                   {Math.round(druckVal)}
                   {druckVal > 70 && <span className={styles.druckWarn}> <CircleAlert size={12} /></span>}
                   {druckVal > 40 && druckVal <= 70 && <span className={styles.druckWarn}> <AlertTriangle size={12} /></span>}

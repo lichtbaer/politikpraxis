@@ -12,6 +12,7 @@ import { withAlpha } from '../lib/chartTokens';
 import { useGameStore } from '../../store/gameStore';
 import { featureActive } from '../../core/systems/features';
 import { berechneSchuldenbremseVerbrauchtMrd, checkSchuldenbremse } from '../../core/systems/economics/haushalt';
+import { zinsenNeuverschuldung } from '../../core/systems/economics/haushaltBerechnung';
 import { SCHULDENBREMSE_SPIELRAUM_BASIS } from '../../core/constants';
 import { formatMrdSaldo, normalizeZero } from '../../utils/format';
 import type { SchuldenbremsenStatus, Verband, Haushalt, SteuerContent } from '../../core/types';
@@ -369,6 +370,13 @@ export function HaushaltView() {
             </div>
             <span className={styles.balkenValue}>-{haushalt.pflichtausgaben} {t('ui.mrd')}</span>
           </div>
+          {zinsenNeuverschuldung(haushalt) > 0 && (
+            <div className={styles.balkenRow} data-testid="haushalt-zinsen">
+              <span className={styles.balkenLabel}>{t('haushalt.davonZinsenNeuverschuldung')}</span>
+              <div className={styles.balkenTrack} />
+              <span className={styles.balkenValue}>-{zinsenNeuverschuldung(haushalt).toFixed(1)} {t('ui.mrd')}</span>
+            </div>
+          )}
           {haushalt.laufendeAusgaben !== 0 ? (
             <div className={styles.balkenRow}>
               <span className={styles.balkenLabel}>{t('haushalt.laufendeAusgaben')}</span>

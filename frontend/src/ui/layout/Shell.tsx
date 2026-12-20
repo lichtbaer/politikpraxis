@@ -17,7 +17,8 @@ import { useChromeHeight } from '../hooks/useChromeHeight';
 import { useGameStore } from '../../store/gameStore';
 import { useUIStore } from '../../store/uiStore';
 import type { ViewName } from '../../core/types';
-import { Users, Menu } from '../icons';
+import { Menu } from '../icons';
+import { ScrollText } from 'lucide-react';
 import { MonatszusammenfassungModal } from '../components/MonatszusammenfassungModal/MonatszusammenfassungModal';
 import { Modal } from '../components/Modal/Modal';
 import styles from './Shell.module.css';
@@ -69,7 +70,20 @@ export function Shell() {
   // SMA-295: Keyboard-Shortcuts für Zeitsteuerung + Event-Auswahl
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const target = e.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) return;
+      // Leertaste/Enter auf einem fokussierten Bedienelement gehören dem Element: sonst
+      // pausierte die Leertaste das Spiel, statt den per Tab angesteuerten Button
+      // („Einbringen“, Event-Option …) auszulösen — Tastaturbedienung war so blockiert.
+      const onControl =
+        target instanceof HTMLElement &&
+        !!target.closest('button, a[href], summary, [role="button"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"]');
+      if (onControl && (e.code === 'Space' || e.key === 'Enter')) return;
 
       // Escape: Drawers schließen
       if (e.key === 'Escape') {
@@ -148,11 +162,11 @@ export function Shell() {
         {speed === 0 && (
           <div className={styles.pauseOverlay} aria-hidden="true" />
         )}
-        <div className={`${styles.left} ${leftOpen ? styles.open : ''}`}>
+        <div id="shell-left-panel" className={`${styles.left} ${leftOpen ? styles.open : ''}`}>
           <LeftPanel />
         </div>
         <CenterPanel />
-        <div className={`${styles.right} ${rightOpen ? styles.open : ''}`}>
+        <div id="shell-right-panel" className={`${styles.right} ${rightOpen ? styles.open : ''}`}>
           <RightPanel />
         </div>
       </div>
@@ -167,7 +181,10 @@ export function Shell() {
         type="button"
         className={`${styles.drawerToggle} ${styles.toggleLeft}`}
         onClick={() => { setLeftOpen(!leftOpen); setRightOpen(false); }}
-        aria-label={t('shortcuts.showAgenda')}
+        aria-label={t('shortcuts.toggleKennzahlen')}
+        title={t('shortcuts.toggleKennzahlen')}
+        aria-expanded={leftOpen}
+        aria-controls="shell-left-panel"
       >
         <Menu size={18} aria-hidden />
       </button>
@@ -175,9 +192,12 @@ export function Shell() {
         type="button"
         className={`${styles.drawerToggle} ${styles.toggleRight}`}
         onClick={() => { setRightOpen(!rightOpen); setLeftOpen(false); }}
-        aria-label={t('shortcuts.showKabinett')}
+        aria-label={t('shortcuts.toggleProtokoll')}
+        title={t('shortcuts.toggleProtokoll')}
+        aria-expanded={rightOpen}
+        aria-controls="shell-right-panel"
       >
-        <Users size={18} />
+        <ScrollText size={18} aria-hidden />
       </button>
 
       <CharacterDetail />

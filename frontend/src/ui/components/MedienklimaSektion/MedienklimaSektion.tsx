@@ -2,88 +2,38 @@
  * SMA-324: Medienklima-Sektion für Medien-Tab
  * Zeigt Wert, Verlauf-Chart (letzte 12 Monate), Opposition, ggf. aktive Skandale
  */
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import ReactEChartsCore from 'echarts-for-react/lib/core';
-import type { EChartsOption } from 'echarts';
-import { echarts } from '../../lib/echarts';
-import { useChartTheme } from '../../hooks/useChartTheme';
-import { withAlpha, type ChartTokens } from '../../lib/chartTokens';
 import { useGameStore } from '../../../store/gameStore';
 import { featureActive } from '../../../core/systems/features';
 import { AlertTriangle } from '../../icons';
 import { formatMedienklima } from '../../lib/medienDisplay';
+import { formatDelta, MK_SCHWELLE_KRITISCH, MK_SCHWELLE_POSITIV } from '../../lib/chartTheme';
 import styles from './MedienklimaSektion.module.css';
 
-/** Stabile Fallback-Referenz — vermeidet neues `[]` pro Render (exhaustive-deps / useMemo). */
+/** Stabile Fallback-Referenz — vermeidet neues `[]` pro Render. */
 const EMPTY_MEDIEN_HISTORY: number[] = [];
 
-function medienklimaChartOption(history: number[], tokens: ChartTokens): EChartsOption {
-  const data = history.slice(-12).map((v) => Math.round(v));
-  const months = data.map((_, i) => i + 1);
-  return {
-    animation: false,
-    grid: { top: 4, right: 4, bottom: 16, left: 28, containLabel: false },
-    xAxis: {
-      type: 'category',
-      data: months,
-      boundaryGap: false,
-      axisLabel: { color: tokens.text3, fontSize: 9, fontFamily: tokens.sans },
-      axisLine: { show: false },
-      axisTick: { show: false },
-    },
-    yAxis: {
-      type: 'value',
-      min: 0,
-      max: 100,
-      show: true,
-      axisLabel: { color: tokens.text3, fontSize: 9, fontFamily: tokens.sans, formatter: '{value}' },
-      splitLine: { show: false },
-      axisLine: { show: false },
-      axisTick: { show: false },
-    },
-    series: [
-      {
-        type: 'line',
-        data,
-        smooth: 0.3,
-        symbol: 'circle',
-        symbolSize: 4,
-        lineStyle: { color: tokens.gold, width: 2 },
-        itemStyle: { color: tokens.gold },
-        areaStyle: {
-          color: {
-            type: 'linear',
-            x: 0, y: 0, x2: 0, y2: 1,
-            colorStops: [
-              { offset: 0, color: withAlpha(tokens.gold, 0.28) },
-              { offset: 1, color: withAlpha(tokens.gold, 0.02) },
-            ],
-          },
-        },
-      },
-    ],
-  };
-}
-
 export function MedienklimaSektion() {
-  const { t } = useTranslation('game');
-  const { theme: chartTheme, tokens } = useChartTheme();
+  const { t, i18n } = useTranslation('game');
+  const locale = i18n?.language === 'en' ? 'en-US' : 'de-DE';
   const complexity = useGameStore((s) => s.complexity);
   const state = useGameStore((s) => s.state);
 
   const history = state.medienKlimaHistory ?? EMPTY_MEDIEN_HISTORY;
-  const chartOption = useMemo(() => medienklimaChartOption(history, tokens), [history, tokens]);
 
   if (!featureActive(complexity, 'medienklima')) return null;
 
   const medienKlimaRaw = state.medienKlima ?? 55;
   const mkRounded = Math.round(medienKlimaRaw);
-  const verlauf = history.slice(-12);
-  const showChart = featureActive(complexity, 'milieus_4') && verlauf.length >= 1;
+  // Der Verlauf selbst steht im Medienklima-Verlauf direkt darunter (mit Schwellen
+  // und Tooltip). Die frühere zweite Linie hier zeigte dieselben Werte noch einmal.
+  const vormonat = history.length >= 2 ? Math.round(history[history.length - 2]) : null;
+  const deltaVormonat = vormonat !== null ? mkRounded - vormonat : null;
 
   const klimaClass =
-    mkRounded > 65 ? styles.positiv : mkRounded > 35 ? styles.neutral : styles.negativ;
+    mkRounded >= MK_SCHWELLE_POSITIV ? styles.positiv : mkRounded >= MK_SCHWELLE_KRITISCH ? styles.neutral : styles.negativ;
+  const statusKey =
+    mkRounded >= MK_SCHWELLE_POSITIV ? 'statusPositiv' : mkRounded >= MK_SCHWELLE_KRITISCH ? 'statusNeutral' : 'statusKritisch';
 
   const oppositionStaerke = state.opposition?.staerke ?? 0;
   const oppositionLabel =
@@ -101,22 +51,18 @@ export function MedienklimaSektion() {
           </div>
           <span className={styles.wert}>{formatMedienklima(medienKlimaRaw)}/100</span>
         </div>
-        {showChart && (
-          <div
-            className={styles.chartWrap}
-            role="img"
-            aria-label={t('game:medienklima.sektionChartAriaLabel', { count: verlauf.length, value: mkRounded })}
-          >
-            <ReactEChartsCore
-              echarts={echarts}
-              option={chartOption}
-              theme={chartTheme}
-              style={{ width: '100%', height: 80 }}
-              opts={{ renderer: 'canvas' }}
-              notMerge={false}
-            />
-          </div>
-        )}
+        <div className={styles.metaRow}>
+          <span className={styles.status}>{t(`game:medienklima.${statusKey}`)}</span>
+          {deltaVormonat !== null && (
+            <span className={deltaVormonat > 0 ? styles.trendUp : deltaVormonat < 0 ? styles.trendDown : styles.trendFlat}>
+              <span aria-hidden="true">{deltaVormonat > 0 ? '▲' : deltaVormonat < 0 ? '▼' : '→'}</span>{' '}
+              {t('game:approvalChart.deltaVormonat', { delta: formatDelta(deltaVormonat, 0, locale) })}
+            </span>
+          )}
+          <span className={styles.schwellen}>
+            {t('game:medienklima.schwellenLegende', { kritisch: MK_SCHWELLE_KRITISCH, positiv: MK_SCHWELLE_POSITIV })}
+          </span>
+        </div>
         {featureActive(complexity, 'opposition') && (
           <span className={styles.opposition}>
             {t('game:medienklima.opposition')}:{' '}

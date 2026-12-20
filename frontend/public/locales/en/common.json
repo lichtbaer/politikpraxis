@@ -33,7 +33,9 @@
     "monthFormat": "Month {{month}}/48 · {{year}}",
     "pkTooltip": "Political capital — your action resource",
     "playtestFeedback": "Give feedback",
-    "paused": "PAUSED"
+    "paused": "PAUSED",
+    "timeControls": "Time controls",
+    "accountMenu": "Account"
   },
   "menu": {
     "newGame": "New Game",

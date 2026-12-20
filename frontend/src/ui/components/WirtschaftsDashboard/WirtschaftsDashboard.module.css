@@ -58,6 +58,7 @@
 }
 
 .indikatorDelta {
+  position: relative; /* Anker für .visually-hidden — sonst verlängert er die Seite */
   font-family: var(--mono);
   font-size: 12px;
   white-space: nowrap;

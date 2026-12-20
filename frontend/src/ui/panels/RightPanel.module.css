@@ -29,7 +29,7 @@
 
 .sectionLabel {
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -58,7 +58,7 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
 }
 
 .oppositionAngriff {
@@ -66,7 +66,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  background: rgba(192, 57, 43, 0.15);
+  background: color-mix(in srgb, var(--red) 14%, transparent);
   border: 1px solid var(--red);
   border-radius: 8px;
   margin-bottom: 12px;
@@ -105,23 +105,45 @@
   margin: 0;
 }
 
-.logEntry {
+.logGroup {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 6px 8px;
-  background: var(--bg3);
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  animation: slideIn 0.4s ease-out;
+  gap: 4px;
 }
 
 .logTime {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 4px 0;
+  background: var(--bg2);
   font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text3);
-}
-
-.logMsg {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text2);
 }
+
+.logList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.logEntry {
+  padding: 7px 10px;
+  background: var(--bg3);
+  border-left: 3px solid var(--border2);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+  animation: slideIn 0.4s ease-out;
+}
+
+.logGood { border-left-color: var(--green); }
+.logBad { border-left-color: var(--red); }
+.logHighlight { border-left-color: var(--gold); }
+.logWarn { border-left-color: var(--warn); }
+.logInfo { border-left-color: var(--blue); }
