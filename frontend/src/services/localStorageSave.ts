@@ -1,7 +1,11 @@
 import type { GameState, SpielerParteiState } from '../core/types';
 import type { Ausrichtung } from '../core/systems/ausrichtung';
 
-/** Kompatibel mit v0.5.x */
+/**
+ * Version des Spielstand-Formats, nicht der App: Nur bei inkompatiblen
+ * Änderungen anheben (Major.Minor), sonst sind alte Spielstände nicht mehr ladbar.
+ * App 0.6.0 lädt Spielstände im Format 0.5.x weiter.
+ */
 export const SAVE_VERSION = '0.5.0';
 
 export const SAVE_KEY = 'politikpraxis_save' as const;
