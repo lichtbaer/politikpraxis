@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
-import React from 'react';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -21,10 +20,6 @@ vi.mock('../../services/stats', () => ({
   getOrCreateStatsSessionId: vi.fn(() => 'session-test'),
 }));
 vi.mock('../../core/auswertung', () => ({
-  berechneLegislaturBewertung: vi.fn(() => ({
-    gesamtnote: 'B',
-    dimensionen: { demokratie: 70, wirtschaft: 65, gesellschaft: 72, kommunikation: 68, effizienz: 60 },
-  })),
   berechneMilieuBilanz: vi.fn(() => ({ gewinner: [], verlierer: [] })),
   berechneTitel: vi.fn(() => 'Kanzler der Mitte'),
   berechneTop3Gesetze: vi.fn(() => []),
@@ -36,9 +31,6 @@ vi.mock('../../core/systems/koalition', () => ({
 vi.mock('../../core/systems/achievements', () => ({
   checkAchievements: vi.fn(),
   getAllAchievements: vi.fn(() => []),
-}));
-vi.mock('../components/BewertungRadarChart/BewertungRadarChart', () => ({
-  BewertungRadarChart: () => React.createElement('div', { 'data-testid': 'radar-chart' }),
 }));
 vi.mock('../components/UserTestFeedbackModal/UserTestFeedbackModal', () => ({
   UserTestFeedbackModal: () => null,
@@ -126,9 +118,16 @@ describe('SpielauswertungScreen — Rendering', () => {
     expect(screen.getByText('Kanzler der Mitte')).toBeInTheDocument();
   });
 
-  it('zeigt Note aus Legislatur-Bewertung', () => {
+  it('zeigt nur die Note aus dem Spielziel', () => {
+    setupMocks({ state: { spielziel: { gesamtpunkte: 70, gesamtnote: 'B', wahlbonus: 0 } } });
     render(<SpielauswertungScreen {...defaultProps} />);
     expect(screen.getByText('B')).toBeInTheDocument();
+  });
+
+  it('ohne Spielziel (vorzeitiges Ende): keine Note, sondern eine Erklärung (#561)', () => {
+    render(<SpielauswertungScreen {...defaultProps} gewonnen={false} vorzeitigesEnde />);
+    expect(screen.queryByText(/^[A-F]$/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Keine Gesamtnote/)).toBeInTheDocument();
   });
 
   it('zeigt Bilanz-Werte (Gesetze beschlossen/gescheitert)', () => {

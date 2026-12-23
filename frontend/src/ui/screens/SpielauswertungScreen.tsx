@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
-  berechneLegislaturBewertung,
   berechneMilieuBilanz,
   berechneTitel,
   berechneTop3Gesetze,
@@ -23,7 +22,6 @@ import { legislaturMisserfolgGrund } from '../../core/spielziel';
 import { useAuthStore } from '../../store/authStore';
 import { useContentStore } from '../../store/contentStore';
 import type { Milieu } from '../../core/types';
-import { BewertungRadarChart } from '../components/BewertungRadarChart/BewertungRadarChart';
 
 const EMPTY_MILIEUS: Milieu[] = [];
 import { fetchCommunityStats, getOrCreateStatsSessionId, postGameStats } from '../../services/stats';
@@ -76,7 +74,6 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
     return getAllAchievements();
   }, [state]);
 
-  const bewertung = berechneLegislaturBewertung(state);
   const titel = berechneTitel(state);
   const spielziel = state.spielziel;
   const wahlUeberHuerde = state.wahlUeberHuerde ?? (wahlergebnis >= threshold);
@@ -132,13 +129,12 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
       skandale_gesamt: state.skandaleGesamt ?? 0,
       pk_verbraucht: state.pkVerbrauchtGesamt ?? 0,
       top_politikfeld: topPf,
-      bewertung_gesamt: spielziel?.gesamtnote ?? bewertung.gesamtnote,
+      bewertung_gesamt: spielziel?.gesamtnote,
       spielziel_gesamtpunkte: spielziel?.gesamtpunkte,
       titel,
     };
   }, [
     beschlossen,
-    bewertung.gesamtnote,
     spielziel,
     complexity,
     gescheitert,
@@ -223,9 +219,7 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
   return (
     <div className={styles.wrap}>
       <div className={styles.block}>
-        <div className={styles.grade}>
-          {spielziel ? spielziel.gesamtnote : bewertung.gesamtnote}
-        </div>
+        {spielziel && <div className={styles.grade}>{spielziel.gesamtnote}</div>}
         <div className={styles.titel}>{titelFuerAnrede(titel, state.kanzlerGeschlecht)}</div>
         {spielziel ? (
           <>
@@ -283,28 +277,12 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
           </>
         ) : (
           <p className={styles.muted}>
-            {t('game:auswertung.noteHint', 'Note aus fünf Dimensionen (Demokratie, Wirtschaft, …).')}
+            {t(
+              'game:auswertung.ohneNote',
+              'Keine Gesamtnote: Deine Regierung endete vor der Wahl, die Legislatur wird deshalb nicht bepunktet.',
+            )}
           </p>
         )}
-        <p className={styles.muted}>
-          {t('game:auswertung.profilHint', 'Zusätzliche Profil-Einordnung (fünf Dimensionen):')}
-        </p>
-        <BewertungRadarChart dimensionen={bewertung.dimensionen} />
-        <div className={styles.dimGrid}>
-          {(
-            [
-              ['demokratie', bewertung.dimensionen.demokratie],
-              ['wirtschaft', bewertung.dimensionen.wirtschaft],
-              ['gesellschaft', bewertung.dimensionen.gesellschaft],
-              ['kommunikation', bewertung.dimensionen.kommunikation],
-              ['effizienz', bewertung.dimensionen.effizienz],
-            ] as const
-          ).map(([key, val]) => (
-            <div key={key} className={styles.dimItem}>
-              {t(`game:auswertung.dim.${key}`, key)}: {val}
-            </div>
-          ))}
-        </div>
       </div>
 
       {!vorzeitigesEnde && (
