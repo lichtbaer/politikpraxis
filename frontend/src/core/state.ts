@@ -27,6 +27,7 @@ import {
   DEFAULT_ELECTION_THRESHOLD,
   ZUST_OFFSET_MAX,
 } from './constants';
+import { validiereEntscheidungen } from './systems/events/entscheidungsprotokoll';
 import { selectEventPool, eigenstaendigeEvents } from './systems/events/eventPoolSelection';
 import { instanziiereGesetz } from './systems/legislation/gesetzInstanz';
 import {
@@ -660,6 +661,7 @@ export function validateGameState(raw: unknown): GameState {
     bundesrat: Array.isArray(get('bundesrat', [])) ? (get('bundesrat', []) as GameState['bundesrat']) : [],
     bundesratFraktionen: Array.isArray(get('bundesratFraktionen', [])) ? (get('bundesratFraktionen', []) as GameState['bundesratFraktionen']) : [],
     activeEvent: get('activeEvent', null) as GameState['activeEvent'],
+    eventEntscheidungen: validiereEntscheidungen(get('eventEntscheidungen', [])),
     firedEvents,
     ausgeloesteEvents: ausgeloesteEventsRaw.length ? ausgeloesteEventsRaw : undefined,
     firedCharEvents,

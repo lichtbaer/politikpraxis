@@ -1,4 +1,4 @@
-import type { GameEvent } from './types';
+import type { EventNamespace, GameEvent } from './types';
 
 export const BR_IDS = new Set([
   'laenderfinanzausgleich', 'landtagswahl', 'kohl_eskaliert',
@@ -25,7 +25,7 @@ export const CHAR_IDS = new Set([
   'lehmann_defizit_start', 'haushaltskrise',
 ]);
 
-export type EventNamespace = 'events' | 'charEvents' | 'bundesratEvents' | 'kommunalEvents' | 'vorstufenEvents';
+export type { EventNamespace };
 
 export function getEventNamespace(event: GameEvent): EventNamespace {
   if (event.charId || CHAR_IDS.has(event.id)) return 'charEvents';

@@ -4,7 +4,7 @@ import type { Approval, EngineDiagnosticEntry, Ideologie, KPI, LogEntry, Pending
 import type { AgendaZielContent, KoalitionsZielContent } from './agenda';
 import type { AgendaStatus, Character, MinisterAgendaState } from './character';
 import type { EingebrachteGesetz, GesetzProjekt, GesetzRelation, Law, SteuerContent } from './law';
-import type { GameEvent, MedienEventContent } from './event';
+import type { EventNamespace, GameEvent, MedienEventContent } from './event';
 import type {
   BundesratFraktion,
   BundesratLand,
@@ -198,6 +198,24 @@ export interface LegislaturBilanz {
 }
 
 /**
+ * #560: Eine Entscheidung bei einem Ereignis mit mindestens zwei Optionen. Titel und Option sind
+ * Momentaufnahmen, weil dynamische Ereignisse (z. B. Initiativen zu einem Gesetz) später nicht
+ * mehr rekonstruierbar sind. Sind sie leer, liegt der Text in der Übersetzung unter
+ * `<namespace>.<eventId>`.
+ */
+export interface EventEntscheidung {
+  monat: number;
+  eventId: string;
+  namespace: EventNamespace;
+  titel: string;
+  /** Position der gewählten Option in `GameEvent.choices` */
+  optionIndex: number;
+  optionKey?: string;
+  option: string;
+  lawId?: string;
+}
+
+/**
  * Mehrperspektiven-Urteil: Verlauf je Gesetz, den das historische Urteil auswertet
  * (gepflegt von `aktualisiereUrteilVerlauf` in `core/urteil.ts`).
  */
@@ -333,6 +351,8 @@ export interface GameState {
   pendingBundesratLandEvent?: string;
 
   activeEvent: GameEvent | null;
+  /** #560: Entscheidungen des Spielers bei Ereignissen, älteste zuerst (für die Nachbesprechung) */
+  eventEntscheidungen?: EventEntscheidung[];
   firedEvents: string[];
   /** SMA-394: IDs dynamisch ausgelöster Events (zusätzlich zu firedEvents für Kompatibilität) */
   ausgeloesteEvents?: string[];
