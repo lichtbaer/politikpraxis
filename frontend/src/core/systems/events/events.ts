@@ -19,6 +19,7 @@ import { applyMedienChoiceDelta } from '../medien/medienEvents';
 import { adjustMedienKlimaGlobal } from '../medien/medienAkteure';
 import { applyMilieuDelta } from './dynamischeEvents';
 import { resolveDynamicEvent } from './dynamischeEvents';
+import { protokolliereEntscheidung } from './entscheidungsprotokoll';
 import { featureActive } from '../features';
 import {
   clamp,
@@ -559,7 +560,19 @@ const BUNDESRAT_LAND_EVENT_IDS = new Set([
   'ostlaender_abhaengung',
 ]);
 
+/** Wendet die gewählte Option an und hält die Entscheidung im Protokoll fest (#560). */
 export function resolveEvent(
+  state: GameState,
+  event: GameEvent,
+  choice: EventChoice,
+  options?: ResolveEventOptions,
+): GameState {
+  const next = wendeEventOptionAn(state, event, choice, options);
+  // Unveränderter State heißt: Option abgelehnt (z. B. zu wenig PK)
+  return next === state ? state : protokolliereEntscheidung(next, event, choice, state.month);
+}
+
+function wendeEventOptionAn(
   state: GameState,
   event: GameEvent,
   choice: EventChoice,

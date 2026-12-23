@@ -266,6 +266,8 @@ export const AGENDA_TRACKING_CHAR_MOOD_MAX = 1;
 // --- State-Array-Bounds (Schutz vor localStorage-Manipulation) ---
 /** Max. Einträge in firedEvents, firedCharEvents, ausgeloesteEvents etc. */
 export const MAX_FIRED_EVENTS = 200;
+/** #560: Max. protokollierte Ereignis-Entscheidungen (die neuesten bleiben) */
+export const MAX_EVENT_ENTSCHEIDUNGEN = 200;
 /** Max. ausstehende PendingEffects */
 export const MAX_PENDING = 100;
 /** Max. Einträge im Validierungs-Log (großzügiger als Engine MAX_LOG_ENTRIES=60) */

@@ -1,5 +1,8 @@
 /** Event-related types. */
 
+/** i18n-Bereich, in dem die Texte eines Ereignisses liegen */
+export type EventNamespace = 'events' | 'charEvents' | 'bundesratEvents' | 'kommunalEvents' | 'vorstufenEvents';
+
 export type EventType = 'danger' | 'warn' | 'good' | 'info' | 'crisis';
 
 /** SMA-394: Trigger für zustandsabhängige (dynamic) Events — kommt aus DB trigger_typ + trigger_params */
