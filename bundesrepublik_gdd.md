@@ -13,6 +13,8 @@ Bundesrepublik ist eine browserbasierte Echtzeit-Politiksimulation mit Pause. De
 
 Das Spiel soll *gespielt* werden, nicht studiert. Komplexität entsteht durch dramatische Situationen, nicht durch Zahlentabellen. Jede mechanische Tiefe — Wirtschaftsindikatoren, Bundesrat-Mehrheiten, EU-Richtlinien — wird durch Charaktere, Narrative und Event-Cards vermittelt. Die Oberfläche zeigt Drama, die Tiefe öffnet sich auf Abruf.
 
+Das gilt auch für das Lernen: Einordnung und Reflexion folgen nach der Partie und in wählbarer Tiefe (Kapitel 10).
+
 **Vergleichbare Spiele:** Crusader Kings III (Charakterdrama + Systemtiefe), Democracy 4 (Policy-Kausalitäten), 80 Days (narrative Entscheidungsketten), Suzerain (politische Moral-Dilemmas).
 
 ### 1.3 Alleinstellungsmerkmal: Multilevel Governance
@@ -766,6 +768,37 @@ Nicht der Spieler sucht Probleme. Events unterbrechen, Charaktere fordern, der T
 
 **3. Scheitern ist ein Werkzeug.**
 Ein blockiertes Gesetz ist kein Fehler — es ist der Beginn der Ebenenmechanik. Die interessantesten Züge entstehen wenn normale Wege versperrt sind.
+
+---
+
+## 10. Didaktische Rahmung
+
+**Status: Konzept beschlossen, Umsetzung offen (#527).** Ausführlich in `docs/game-design/didaktik.md`.
+
+### 10.1 Leitgedanke und Nutzergruppen
+
+Die Rahmung setzt nach der Partie an und unterbricht sie nicht. Sie zeigt, wie Regieren unter Einschränkungen funktioniert, und nicht, welche Politik richtig ist. Fünf Gruppen nutzen dasselbe Spiel mit denselben Regeln: Freizeitspielende, Selbstlernende, Schule (Sek II mit Lehrkraft), außerschulische politische Bildung und Hochschule.
+
+### 10.2 Drei Schichten statt eigener Modi
+
+1. **Für alle:** nach der Wahlnacht und vor den Punkten die Karten „Deine Legislatur“ und „Was dieses Spiel belohnt“ — unter einer Minute, überspringbar.
+2. **Vertiefung auf Wunsch:** „Deine Entscheidungen“, „Im Spiel, in echt“, „Ein Gesetz, viele Sichten“ und ein Glossar mit Quellen — per Knopf nach dem Spiel oder dauerhaft in den Einstellungen.
+3. **Moderierte Runde per Link:** alle fünf Karten, Druckansicht, kein Highscore-Upload, optionaler Halbzeit-Stopp — ohne Konto und ohne Klassencode.
+
+### 10.3 Lernziele
+
+Wer gespielt hat, kann:
+
+1. den Weg eines Bundesgesetzes beschreiben und erklären, woran es scheitert,
+2. erklären, warum Koalitionen Kompromisse erzwingen,
+3. Zuständigkeiten von Bund, Ländern, Kommunen und EU unterscheiden und Ausweichrouten beurteilen,
+4. Zielkonflikte benennen: wer gewinnt, wer verliert, wer bezahlt,
+5. ein Gesetz aus mehreren Perspektiven betrachten und ein eigenes Urteil begründen,
+6. benennen, wo das Spiel vereinfacht und was seine Wertung voraussetzt.
+
+### 10.4 Haltung zur eigenen Wertung
+
+Das Spiel legt offen, was es belohnt, und lädt zum Widerspruch ein. Es behauptet nicht, neutral zu sein. Maßstab ist der Beutelsbacher Konsens (Überwältigungsverbot, Kontroversitätsgebot, Schülerorientierung). Die ältere Fünf-Dimensionen-Note entfällt, weil Spielziel und Historisches Urteil sie ersetzt haben und ihre Dimension „Demokratie“ nur Koalitionsklima und Nähe zur Mitte misst.
 
 ---
 
