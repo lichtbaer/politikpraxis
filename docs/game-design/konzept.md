@@ -14,6 +14,8 @@ Bundesrepublik ist eine browserbasierte Echtzeit-Politiksimulation mit Pause. De
 
 Das Spiel soll *gespielt* werden, nicht studiert. Komplexität entsteht durch dramatische Situationen, nicht durch Zahlentabellen. Jede mechanische Tiefe — Wirtschaftsindikatoren, Bundesrat-Mehrheiten, EU-Richtlinien — wird durch Charaktere, Narrative und Event-Cards vermittelt. Die Oberfläche zeigt Drama, die Tiefe öffnet sich auf Abruf.
 
+Das gilt auch für das Lernen: Einordnung und Reflexion folgen nach der Partie und in wählbarer Tiefe (siehe [Didaktische Rahmung](didaktik.md)).
+
 **Vergleichbare Spiele:** Crusader Kings III (Charakterdrama + Systemtiefe), Democracy 4 (Policy-Kausalitäten), 80 Days (narrative Entscheidungsketten), Suzerain (politische Moral-Dilemmas).
 
 ---
