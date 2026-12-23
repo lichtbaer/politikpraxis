@@ -2367,7 +2367,6 @@
   },
   "auswertung": {
     "achievementUnlockedToast": "🏆 Achievement unlocked: {{title}}",
-    "noteHint": "Overall grade from five dimensions (democracy, economy, society, communication, efficiency).",
     "spielzielHint": "Overall grade combines legislative balance (30%), agenda (35%), and the long-term impact of passed laws (35%). The election result acts as a bonus or penalty: up to +15 points above, up to −15 points below the election threshold.",
     "spielzielPunkte": "{{pts}} out of 100 points",
     "spielzielBilanz": "Balance (30%)",
@@ -2377,18 +2376,10 @@
     "spielzielWahlmalus": "Election penalty",
     "spielzielAgendaDetail": "Agenda fulfilled: player {{sE}}/{{sG}}, coalition {{kE}}/{{kG}}",
     "spielzielUrteilDetail": "Historical verdict on {{n}} passed laws: effectiveness, soundness, legitimacy and coherence (up to 25 points each).",
-    "profilHint": "Additional profile breakdown (five dimensions):",
     "wahlHuerdeJa": "At {{pct}}%, your result is above the threshold ({{threshold}}%) — {{partei}}.",
     "wahlHuerdeNein": "At {{pct}}%, your result is below the threshold ({{threshold}}%) — {{partei}}.",
     "legislaturErfolgJa": "By balance, agenda, and historical verdict, the game rates this term as successful.",
     "legislaturErfolgNein": "By balance, agenda, and historical verdict, the overall score is not enough for a successful term.",
-    "dim": {
-      "demokratie": "Democracy",
-      "wirtschaft": "Economy",
-      "gesellschaft": "Society",
-      "kommunikation": "Communication",
-      "effizienz": "Efficiency"
-    },
     "blockWahl": "Election result",
     "wonLine": "{{pct}}% — above the threshold ({{threshold}}%) — {{partei}}.",
     "lostLine": "{{pct}}% — below the threshold ({{threshold}}%) — {{partei}}.",
@@ -2427,7 +2418,8 @@
     "legislaturErfolgNeinOhneGesetz": "Without a single law passed, no term counts as successful.",
     "legislaturErfolgNeinAgenda": "At this level, the term only counts as a success if all your agenda goals are met — achieved: {{erfuellt}} of {{gesamt}}.",
     "achievementLocked": "Not yet unlocked",
-    "blockAchievements": "Achievements"
+    "blockAchievements": "Achievements",
+    "ohneNote": "No overall grade: your government ended before the election, so the term is not scored."
   },
   "charDetail": {
     "close": "Close",
@@ -3191,30 +3183,6 @@
     "hilft": "✓ helps",
     "schadet": "✗ hurts"
   },
-  "bewertungRadar": {
-    "hint": "Hover for details on each dimension",
-    "bewertung": "Rating",
-    "demokratie": {
-      "label": "Democracy",
-      "desc": "Coalition stability and fulfilment of the coalition agreement"
-    },
-    "wirtschaft": {
-      "label": "Economy",
-      "desc": "Budget balance, unemployment and economic index"
-    },
-    "gesellschaft": {
-      "label": "Society",
-      "desc": "Milieu approval and Gini coefficient (inequality)"
-    },
-    "kommunikation": {
-      "label": "Communication",
-      "desc": "Media climate and public perception"
-    },
-    "effizienz": {
-      "label": "Efficiency",
-      "desc": "Laws passed relative to political capital spent"
-    }
-  },
   "shortcuts": {
     "title": "Keyboard shortcuts",
     "headerButton": "Show keyboard shortcuts (?)",
@@ -3533,8 +3501,7 @@
       "positiv": "positive",
       "gemischt": "mixed",
       "kritisch": "critical"
-    },
-    "haushaltslage": "The budget deficit at the end of the term lowers soundness (factor {{f}})."
+    }
   },
   "verfassungskompromiss": {
     "titel": "Constitutional compromise with the opposition",
@@ -3629,5 +3596,111 @@
   "confirm": {
     "einbringenMessage": "Introduce “{{name}}” in the Bundestag?",
     "lobbyingMessage": "Lobby for “{{name}}”? This improves the yes share in the Bundestag."
+  },
+  "nachbesprechung": {
+    "modellannahmen": {
+      "gesamtnote": {
+        "titel": "What counts in the end",
+        "regel": "Your total score is {{bilanz}}% term record, {{agenda}}% agenda and {{urteil}}% historical verdict. From {{schwelle}} points, the term counts as a success.",
+        "einwand": "Others would weigh this differently: does it matter more what was promised, or what came of it?"
+      },
+      "wahl": {
+        "titel": "The election is not everything",
+        "regel": "The election result adds up to {{wahl}} points or costs up to {{wahl}}. You can lose the election and still have governed well.",
+        "einwand": "In a democracy, voters are the judges. Should their verdict carry more weight here?"
+      },
+      "zustimmung": {
+        "titel": "Popularity buys room to act",
+        "regel": "The higher your approval, the more political capital you gain each month. Popular governments get more done.",
+        "einwand": "Does politics have to be popular to act? Some decisions only convince people years later."
+      },
+      "gesetze": {
+        "titel": "Governing here means passing laws",
+        "regel": "Many laws across many policy areas earn points. Without a single law passed, success is impossible.",
+        "einwand": "More laws are not automatically better politics. Preserving, simplifying or holding back can be right too."
+      },
+      "wirkung": {
+        "titel": "Early counts for more",
+        "regel": "A law counts in full if it takes effect at least {{monate}} months before the term ends. Late laws count for little or nothing.",
+        "einwand": "Much long-term policy does not show results within four years. Does this rule penalise foresight?"
+      },
+      "finanzen": {
+        "titel": "Funded is better",
+        "regel": "From level 2, laws without a funding source cost points. Using up the room left by the debt brake lowers the verdict too.",
+        "einwand": "Whether borrowing to invest is unsound or sensible is disputed in politics and research."
+      },
+      "legitimation": {
+        "titel": "The direct route and broad majorities",
+        "regel": "Laws count for more if passed without detours and with a broad majority. Mediation, switching levels and overridden objections cost points.",
+        "einwand": "A narrow majority is democratically legitimate too, and mediation can improve a law."
+      },
+      "wort_halten": {
+        "titel": "Keeping your word",
+        "regel": "Laws that fit your agenda or the coalition agreement count for more. The direction you pursue makes no difference.",
+        "einwand": "When circumstances change, dropping a plan can be wiser than sticking to it."
+      },
+      "zusammenhalt": {
+        "titel": "Calm and cohesion",
+        "regel": "A stable government, a content coalition partner and milieus that are similarly satisfied earn points.",
+        "einwand": "Conflict is part of democracy. A reform that upsets many people may still be necessary."
+      }
+    },
+    "modellgrenzen": {
+      "gesetzesinitiative": {
+        "titel": "Who introduces laws",
+        "imSpiel": "You, the government, introduce almost all laws.",
+        "inEcht": "Bills can be introduced by the federal government, the Bundesrat, or members of the Bundestag."
+      },
+      "bundesrat": {
+        "titel": "Bundesrat",
+        "imSpiel": "The 16 states are bundled into four groups, each with one spokesperson.",
+        "inEcht": "There are no parliamentary groups in the Bundesrat. Each state has three to six votes and can only cast them as a block."
+      },
+      "vermittlung": {
+        "titel": "Mediation Committee",
+        "imSpiel": "Whether a compromise succeeds depends on your relations with the state groups and on chance. Afterwards only the Bundesrat votes again.",
+        "inEcht": "In the committee, members of the Bundestag and Bundesrat negotiate the text. If they change the law, the Bundestag must vote again too."
+      },
+      "ebenenwechsel": {
+        "titel": "Switching levels",
+        "imSpiel": "Instead of acting at federal level, you pursue the same idea with states or municipalities, even after the law failed in the Bundesrat.",
+        "inEcht": "The Basic Law determines who may regulate what. States can only legislate where the federation has no power to, and municipalities handle local matters."
+      },
+      "eu_route": {
+        "titel": "EU route",
+        "imSpiel": "Your government sets an EU directive or regulation in motion itself.",
+        "inEcht": "As a rule, only the European Commission can propose EU laws. Member states can ask it to do so in the Council, but it is not obliged to."
+      },
+      "bverfg": {
+        "titel": "Federal Constitutional Court",
+        "imSpiel": "The further a law sits at the political fringe, the likelier a challenge and the likelier it is struck down.",
+        "inEcht": "The court examines whether a law is compatible with the Basic Law, not how radical it is. The federal government, a state government or a quarter of Bundestag members can request this review."
+      },
+      "bundespraesident": {
+        "titel": "Federal President",
+        "imSpiel": "At level 4, the president can refuse to sign. How likely that is depends on the political profile of the law.",
+        "inEcht": "It is undisputed that the president may review the procedure. How far the review of the content may go is disputed; it is often limited to obvious violations of the constitution."
+      },
+      "schuldenbremse": {
+        "titel": "Debt brake",
+        "imSpiel": "You have a fixed amount of room that laws use up.",
+        "inEcht": "The limit depends on economic output (0.35% of GDP) and the business cycle. Exceptions apply to emergencies and to defence spending above 1% of GDP."
+      },
+      "misstrauensvotum": {
+        "titel": "Vote of no confidence",
+        "imSpiel": "If two of three weaknesses persist for months (strong opposition, fragile coalition, very low approval), your government risks being toppled.",
+        "inEcht": "Weakness alone topples no one. The Bundestag must elect a new chancellor at the same time, with a majority of its members."
+      },
+      "vertrauensfrage": {
+        "titel": "Vote of confidence",
+        "imSpiel": "If it fails, a new election follows immediately.",
+        "inEcht": "A new election does not follow automatically. The chancellor can propose it, and the president can dissolve the Bundestag within 21 days unless a new chancellor has been elected."
+      },
+      "wahlhuerde": {
+        "titel": "Election",
+        "imSpiel": "You need a fixed percentage to clear the election threshold.",
+        "inEcht": "No such figure exists. The chancellor is whoever a majority of Bundestag members elects, and that usually takes a coalition."
+      }
+    }
   }
 }

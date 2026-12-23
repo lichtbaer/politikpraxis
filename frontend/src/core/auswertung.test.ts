@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   berechneHistorischesUrteilKontext,
-  berechneLegislaturBewertung,
   berechneTitel,
   berechneTopPolitikfeld,
 } from './auswertung';
@@ -94,13 +93,6 @@ function baseState(over: Partial<GameState> = {}): GameState {
 }
 
 describe('auswertung', () => {
-  it('berechneLegislaturBewertung liefert Note und Dimensionen', () => {
-    const b = berechneLegislaturBewertung(baseState());
-    expect(['A', 'B', 'C', 'D', 'F']).toContain(b.gesamtnote);
-    expect(b.dimensionen.demokratie).toBeGreaterThanOrEqual(0);
-    expect(b.dimensionen.demokratie).toBeLessThanOrEqual(100);
-  });
-
   it('berechneTitel gibt einen String', () => {
     const t = berechneTitel(baseState());
     expect(typeof t).toBe('string');

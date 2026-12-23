@@ -355,7 +355,7 @@ Umsetzung: `core/systems/institutions/gesetzgebungsverfahren.ts`.
   - **Projekt der Opposition** (wie 2025 die 100 Mrd. für den Klimafonds): volle Wirkung, Koalitionsstabilität −8.
   Die Wirkung skaliert Effekte und `wirkungFaktor` wie beim Vermittlungsausschuss. Umsetzung: `core/systems/legislation/verfassungskompromiss.ts`; Anzeige in der Ja-Quoten-Aufschlüsselung (`oppositionsKompromiss`, `ohneOppositionsKompromiss`) und als Buttons auf der Agenda-Karte.
 - **Reform der Schuldenbremse** schafft bei Beschluss +20 Mrd. Schuldenbremsen-Spielraum (`SCHULDENBREMSE_SPIELRAUM_DURCH_GESETZ`, skaliert mit `wirkungFaktor`), nutzbar für die Gegenfinanzierung „Schulden aufnehmen". Bis #528 war das als Einnahmeeffekt +20 Mrd./Jahr modelliert, also als Steuereinnahme (Migration 076).
-- Nach jedem Beschluss über den Bundesrat läuft die Normenkontroll-Prüfung (Art. 93 GG) wie beim Beschluss ohne Bundesrat.
+- Nach jedem Beschluss über den Bundesrat läuft die Normenkontroll-Prüfung (Art. 94 GG) wie beim Beschluss ohne Bundesrat.
 - **Erster Durchgang (Art. 76 Abs. 2 GG, #456):** Beim Einbringen eines Zustimmungsgesetzes ab Stufe 3 (Feature `bundesrat_full`) gibt der Bundesrat eine Stellungnahme ab: **wohlwollend**, **kritisch** oder **ablehnend**. Sie ist ein Frühwarn-Signal und ändert die Abstimmung nicht. Grundlage ist dieselbe Rechnung wie bei der Abstimmung (`calcBundesratMehrheit`): Ja-Anteil an den Gesamtstimmen plus eine Unschärfe von ±8 Pp., verglichen mit dem Quorum (Mehrheit bzw. 2/3 bei Grundgesetzänderung). Ab 6 Pp. über dem Quorum gilt sie als wohlwollend, ab 6 Pp. darunter als ablehnend, dazwischen als kritisch. Die Unschärfe ist je Gesetz und Partie deterministisch (Hash aus Gesetz-ID und Seed) und zieht keine Zufallszahl, damit der Zufallsstrom und die Balance unverändert bleiben. Umsetzung: `core/systems/institutions/bundesratStellungnahme.ts`; Anzeige als Tag auf der Agenda-Karte und im Log.
 
 ### 3.7.6 Vermittlungsausschuss (Art. 77 GG)
@@ -411,7 +411,7 @@ Diese Bereiche sind in der Engine angebunden (`frontend/src/core/engine.ts` und 
 - **Verbände & Politikfelder:** Lobbying, Trade-offs, Druck auf Politikfelder
 - **Szenario & Speicherstand:** Start aus Content-Bundle; Spielstände lokal und optional serverseitig (API)
 
-### 3.9.1 Normenkontrolle (Art. 93 Abs. 1 Nr. 2 GG)
+### 3.9.1 Normenkontrolle (Art. 94 Abs. 1 Nr. 2 GG)
 
 Ab Stufe 3 kann die Opposition (mit mindestens einem Viertel der Sitze) oder eine zerstrittene Landesregierung ein beschlossenes Gesetz in Karlsruhe prüfen lassen. Die Klagewahrscheinlichkeit liegt bei 5–40 % (`berechneKlageWahrscheinlichkeit`), das Urteil fällt nach 4–8 Monaten.
 
@@ -452,7 +452,7 @@ Im aktuellen Content liegen die riskantesten Gesetze bei r = 0,8 (z. B. Klimasch
 | Reaktion | Kosten | Folge |
 |---|---|---|
 | Gesetz nachbessern | 15 PK | Ausfertigung nach 3 Monaten, Wirkung dauerhaft 75 %. Keine anschließende Normenkontrolle. |
-| Karlsruhe entscheiden lassen (Organstreit, Art. 93 Abs. 1 Nr. 1 GG) | 5 PK | Urteil nach 4–8 Monaten nach der Urteilsformel aus 3.9.1: konform → Gesetz tritt voll in Kraft, Medienklima +3; teilweise → Wirkung 50 % (zählt in der Solidität wie ein teilweise gekipptes Gesetz); widrig → Gesetz gescheitert, Medienklima −5. |
+| Karlsruhe entscheiden lassen (Organstreit, Art. 94 Abs. 1 Nr. 1 GG) | 5 PK | Urteil nach 4–8 Monaten nach der Urteilsformel aus 3.9.1: konform → Gesetz tritt voll in Kraft, Medienklima +3; teilweise → Wirkung 50 % (zählt in der Solidität wie ein teilweise gekipptes Gesetz); widrig → Gesetz gescheitert, Medienklima −5. |
 | Öffentlich Druck machen | 0 PK | Medienklima −6, Traditionelle −3, Etablierte −2, Bürgerliche Mitte −2. Der Bundespräsident lenkt mit Wahrscheinlichkeit 1 − r ein (bei r = 0,8: 20 %); dann tritt das Gesetz voll in Kraft, eine Normenkontrolle bleibt möglich. Sonst ist es gescheitert. |
 
 Ein gescheitertes Gesetz fällt in den Entwurf zurück und kann neu eingebracht werden. Laufende Verfahren stehen in `ausfertigungsVerfahren` und werden monatlich in `tickAusfertigung` (`institutions/ausfertigung.ts`) abgeschlossen. Weil der Beschluss erst mit der Ausfertigung zählt, verkürzt jede Verzögerung die Wirkdauer im Historischen Urteil.
