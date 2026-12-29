@@ -79,15 +79,17 @@ type PerspektivenProps = {
   gesetze: Law[];
   /** Höchstens so viele Gesetze anzeigen (Reihenfolge wie übergeben) */
   max?: number;
+  /** Überschrift weglassen, wenn der Aufrufer schon eine hat */
+  ohneTitel?: boolean;
 };
 
-export function UrteilPerspektivenListe({ gesetze, max }: PerspektivenProps) {
+export function UrteilPerspektivenListe({ gesetze, max, ohneTitel = false }: PerspektivenProps) {
   const { t } = useTranslation('game');
   const mit = gesetze.filter((g) => (g.urteil_perspektiven?.length ?? 0) > 0);
   const anzeigen = max != null ? mit.slice(0, max) : mit;
   return (
     <div className={styles.block}>
-      <h4 className={styles.titel}>{t('urteil.perspektivenTitel')}</h4>
+      {!ohneTitel && <h4 className={styles.titel}>{t('urteil.perspektivenTitel')}</h4>}
       <p className={styles.hinweis}>{t('urteil.perspektivenHinweis')}</p>
       {anzeigen.length === 0 ? (
         <p className={styles.hinweis}>{t('urteil.keinePerspektiven')}</p>

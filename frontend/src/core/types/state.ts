@@ -226,6 +226,10 @@ export interface UrteilGesetzVerlauf {
   blockaden: number;
   /** Interner Merker für die Episodenzählung: war beim letzten Blick blockiert */
   blockiert?: boolean;
+  /** #562: Beginn der letzten Blockade-Episode (nur für die Nachbesprechung) */
+  letzteBlockadeMonat?: number;
+  /** #562: Monat, in dem ein BVerfG-Urteil erstmals beobachtet wurde (nur für die Nachbesprechung) */
+  verfassungsurteilMonat?: number;
 }
 
 /** Ergebnis einer Normenkontrolle (BVerfG); `teilweise_nachgebessert` = rechtzeitig repariert */

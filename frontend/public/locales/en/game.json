@@ -3598,6 +3598,76 @@
     "lobbyingMessage": "Lobby for “{{name}}”? This improves the yes share in the Bundestag."
   },
   "nachbesprechung": {
+    "ueberschrift": "Debriefing",
+    "fortschritt": "Card {{nr}} of {{gesamt}}",
+    "ueberspringen": "Skip",
+    "zurueck": "Back",
+    "weiter": "Next",
+    "zurAuswertung": "Go to results",
+    "nochmal": "View debriefing",
+    "vertiefen_one": "Go deeper: one more card",
+    "immerVertiefen": "Always show all cards from now on",
+    "monat": "Month {{monat}}",
+    "karte": {
+      "legislatur": {
+        "titel": "Your term",
+        "frage": "What happened?",
+        "leer": "There were no particular turning points in this game."
+      },
+      "wertung": {
+        "titel": "What this game rewards",
+        "frage": "These assumptions are built into the score. Would you weigh them differently?",
+        "weitere": "All other assumptions ({{n}})"
+      },
+      "entscheidungen": {
+        "titel": "Your decisions",
+        "frage": "How did you decide, and why?",
+        "gewaehlt": "Your choice: {{option}}",
+        "notizLabel": "Note (optional)",
+        "notizHinweis": "There is no right answer. Notes are neither saved nor transmitted. They disappear when you start a new game or close the page.",
+        "fragen": [
+          "What tipped the balance for you?",
+          "Who benefited from this, and who lost out?",
+          "Would you decide the same way today? Why?"
+        ]
+      },
+      "realitaet": {
+        "titel": "In the game, in reality",
+        "frage": "How does it really work? You experienced this in this game:",
+        "imSpiel": "In the game",
+        "inEcht": "In reality",
+        "quelle": "Source (German): {{name}}",
+        "neuerTab": "opens in a new tab"
+      },
+      "sichten": {
+        "titel": "One law, many views",
+        "frage": "Which voice convinces you, and which one is missing?"
+      }
+    },
+    "moment": {
+      "sturz": "Your government falls.",
+      "neuwahl": "The vote of confidence fails and a new election is called.",
+      "praegend": "“{{gesetz}}” is passed. No other law moved society as much.",
+      "gesetz": "“{{gesetz}}” is passed.",
+      "schulden": "“{{gesetz}}” is passed and paid for with debt.",
+      "umweg": {
+        "vermittlung": "“{{gesetz}}” is only passed after a compromise in the Mediation Committee.",
+        "ebene": "“{{gesetz}}” takes a detour: not at federal level, but through another level.",
+        "einspruch_ueberstimmt": "“{{gesetz}}” is passed over the objection of the Bundesrat."
+      },
+      "gescheitert": {
+        "bundestag": "“{{gesetz}}” fails in the Bundestag and never gets through.",
+        "bundesrat": "“{{gesetz}}” fails in the Bundesrat and never gets through."
+      },
+      "verfassung": {
+        "widrig": "The Federal Constitutional Court strikes down “{{gesetz}}”.",
+        "teilweise": "The Federal Constitutional Court strikes down part of “{{gesetz}}”."
+      },
+      "umschwungHoch": "Your approval rose from {{von}} to {{bis}}% within {{monate}} months.",
+      "umschwungRunter": "Your approval fell from {{von}} to {{bis}}% within {{monate}} months.",
+      "entscheidung": "{{titel}}. Your choice: {{option}}"
+    },
+    "vertiefen_other": "Go deeper: {{count}} more cards",
     "modellannahmen": {
       "gesamtnote": {
         "titel": "What counts in the end",

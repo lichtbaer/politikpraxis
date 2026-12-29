@@ -164,16 +164,20 @@ export function aktualisiereUrteilVerlauf(state: GameState, monat: number): Game
   };
 
   for (const g of state.gesetze) {
-    const eintrag = alt[g.id];
+    if (state.normenkontrollUrteile?.[g.id] != null && alt[g.id]?.verfassungsurteilMonat == null) {
+      setze(g.id, { ...(alt[g.id] ?? { blockaden: 0 }), verfassungsurteilMonat: monat });
+    }
+    const eintrag = (neu ?? alt)[g.id];
     const blockiert = g.status === 'blockiert';
     if (g.status === 'beschlossen') {
       if (eintrag?.beschlossenMonat == null) {
-        setze(g.id, { blockaden: eintrag?.blockaden ?? 0, beschlossenMonat: monat });
+        const { blockiert: _blockiert, ...rest } = eintrag ?? { blockaden: 0 };
+        setze(g.id, { ...rest, beschlossenMonat: monat });
       }
       continue;
     }
     if (blockiert && !eintrag?.blockiert) {
-      setze(g.id, { ...eintrag, blockaden: (eintrag?.blockaden ?? 0) + 1, blockiert: true });
+      setze(g.id, { ...eintrag, blockaden: (eintrag?.blockaden ?? 0) + 1, blockiert: true, letzteBlockadeMonat: monat });
     } else if (!blockiert && eintrag?.blockiert) {
       setze(g.id, { ...eintrag, blockiert: false });
     }

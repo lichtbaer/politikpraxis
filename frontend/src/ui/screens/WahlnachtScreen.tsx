@@ -2,6 +2,7 @@
  * SMA-279: Wahlnacht-Screen (Monat 48) — animierte Hochrechnung, Sieg/Niederlage
  * SMA-343: Anschließend vollständige Spielauswertung
  * SMA-509: Beat 3 Kanzlerbilanz vor der Auswertung
+ * #562: Nachbesprechung nach dem Ergebnis und vor den Punkten
  * #482: Vorzeitiges Spielende (Regierung gestürzt) — ohne Hochrechnung und Wahlergebnis
  */
 import { useState, useEffect } from 'react';
@@ -12,8 +13,11 @@ import { DEFAULT_ELECTION_THRESHOLD } from '../../core/constants';
 import type { SpielendeGrund } from '../../core/types';
 import { SpielauswertungScreen } from './SpielauswertungScreen';
 import { KanzlerbilanzBeat } from './KanzlerbilanzBeat';
+import { Nachbesprechung, type Notizen } from '../components/Nachbesprechung/Nachbesprechung';
 import { generateConfettiPieces, type ConfettiPiece } from './wahlnachtConfetti';
 import styles from './WahlnachtScreen.module.css';
+
+type Beat = 'hochrechnung' | 'nachbesprechung' | 'auswertung' | 'kanzlerbilanz';
 
 const HOCHRECHNUNG_DURATION_MS = 2500;
 
@@ -54,7 +58,9 @@ function Confetti() {
 export function WahlnachtScreen() {
   const { t } = useTranslation('game');
   const { state, content, complexity } = useGameStore();
-  const [beat, setBeat] = useState(1);
+  const [beat, setBeat] = useState<Beat>('hochrechnung');
+  // Bewusst nur im Arbeitsspeicher: Notizen aus der Nachbesprechung werden nie gespeichert oder übertragen.
+  const [notizen, setNotizen] = useState<Notizen>({});
   const [displayPercent, setDisplayPercent] = useState(0);
 
   const wahlergebnis = state.wahlergebnis ?? state.zust.g;
@@ -70,13 +76,14 @@ export function WahlnachtScreen() {
   const vorgezogeneNeuwahl = state.spielendeGrund === 'vorgezogene_neuwahl';
   const vorzeitigesEnde = sturzGrund !== null;
   const legislaturErfolg = !vorzeitigesEnde && (state.legislaturErfolg ?? state.won ?? false);
-  // Beat 1 (Hochrechnung) gibt es nur nach einer Wahl.
-  const anzeigeBeat = vorzeitigesEnde && beat === 1 ? 2 : beat;
+  // Die Hochrechnung gibt es nur nach einer Wahl.
+  const anzeigeBeat: Beat = vorzeitigesEnde && beat === 'hochrechnung' ? 'nachbesprechung' : beat;
+  const mitErgebnis = anzeigeBeat === 'nachbesprechung' || anzeigeBeat === 'auswertung';
   const showKanzlerbilanzDetails = featureActive(complexity, 'wahlnacht_analyse');
   const showArchetyp = complexity >= 4;
 
   useEffect(() => {
-    if (!state.gameOver || beat !== 1 || vorzeitigesEnde) return;
+    if (!state.gameOver || beat !== 'hochrechnung' || vorzeitigesEnde) return;
 
     let rafId: number;
     let timeoutId: ReturnType<typeof setTimeout>;
@@ -92,7 +99,7 @@ export function WahlnachtScreen() {
         rafId = requestAnimationFrame(animate);
       } else {
         setDisplayPercent(wahlergebnis);
-        timeoutId = setTimeout(() => setBeat(2), 800);
+        timeoutId = setTimeout(() => setBeat('nachbesprechung'), 800);
       }
     };
     rafId = requestAnimationFrame(animate);
@@ -107,7 +114,7 @@ export function WahlnachtScreen() {
 
   return (
     <div className={`${styles.overlay} ${legislaturErfolg ? styles.overlayWon : styles.overlayLost}`}>
-      {anzeigeBeat === 1 && (
+      {anzeigeBeat === 'hochrechnung' && (
         <div className={styles.hochrechnung}>
           <h2 className={styles.hochrechnungTitle}>{t('game:wahlnacht.hochrechnung')}</h2>
           <div className={styles.percentDisplay}>
@@ -130,82 +137,99 @@ export function WahlnachtScreen() {
         </div>
       )}
 
-      {anzeigeBeat === 2 && legislaturErfolg && <Confetti />}
+      {mitErgebnis && legislaturErfolg && <Confetti />}
 
-      {anzeigeBeat === 2 && sturzGrund && (
-        <div className={styles.content}>
-          <h1 className={styles.titleLost}>{t('game:endScreen.gestuerzt', 'Regierung gestürzt')}</h1>
-          <p className={styles.subtitle}>{t(STURZ_GRUND_KEY[sturzGrund])}</p>
-          <p className={styles.subtitleHint}>
-            {t('game:endScreen.gestuerztKeineWahl', { month: state.month })}
-          </p>
+      {mitErgebnis && (
+        <div className={styles.content} key={anzeigeBeat}>
+          {sturzGrund ? (
+            <>
+              <h1 className={styles.titleLost}>{t('game:endScreen.gestuerzt', 'Regierung gestürzt')}</h1>
+              <p className={styles.subtitle}>{t(STURZ_GRUND_KEY[sturzGrund])}</p>
+              <p className={styles.subtitleHint}>
+                {t('game:endScreen.gestuerztKeineWahl', { month: state.month })}
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className={legislaturErfolg ? styles.titleWon : styles.titleLost}>
+                {legislaturErfolg
+                  ? t('game:endScreen.won')
+                  : wahlUeberHuerde
+                    // Über der Wahlhürde, aber Gesamtwertung/Agenda verfehlt: „Abgewählt“ wäre sachlich falsch
+                    ? t('game:endScreen.zielVerfehlt', 'Ziel verfehlt')
+                    : t('game:endScreen.lost')}
+              </h1>
+              <p className={styles.subtitle}>
+                {legislaturErfolg
+                  ? t('game:endScreen.wonSubtitle', { percent: wahlergebnis.toFixed(1) })
+                  : t('game:endScreen.lostSubtitle', { percent: wahlergebnis.toFixed(1) })}
+              </p>
+              {vorgezogeneNeuwahl && (
+                <p className={styles.subtitleHint}>
+                  {t('game:endScreen.vorgezogeneNeuwahl', { month: state.month })}
+                </p>
+              )}
+              {!legislaturErfolg && wahlUeberHuerde && (
+                <p className={styles.subtitle}>
+                  {t(
+                    'game:wahlnacht.trotzHuerde',
+                    'Du hast die Wahlhürde überschritten, aber die Gesamtbewertung der Legislatur reicht nicht.',
+                  )}
+                </p>
+              )}
+              {legislaturErfolg && !wahlUeberHuerde && (
+                <p className={styles.subtitle}>
+                  {t(
+                    'game:wahlnacht.ohneHuerde',
+                    'Die Legislatur ist nach Gesamtbewertung erfolgreich, obwohl die Wahlhürde nicht erreicht wurde.',
+                  )}
+                </p>
+              )}
+            </>
+          )}
 
-          <SpielauswertungScreen
-            wahlergebnis={wahlergebnis}
-            gewonnen={false}
-            threshold={threshold}
-            vorzeitigesEnde
-          />
-
-          <button type="button" className={`${styles.restart} ${styles.bilanzCta}`} onClick={() => setBeat(3)}>
-            {t('game:wahlnacht.weiterKanzlerbilanz', 'Kanzlerbilanz ansehen')}
-          </button>
+          {anzeigeBeat === 'nachbesprechung' ? (
+            <Nachbesprechung
+              state={state}
+              notizen={notizen}
+              onNotizen={setNotizen}
+              onWeiter={() => setBeat('auswertung')}
+            />
+          ) : (
+            <>
+              <SpielauswertungScreen
+                wahlergebnis={wahlergebnis}
+                gewonnen={legislaturErfolg}
+                threshold={threshold}
+                vorzeitigesEnde={vorzeitigesEnde}
+              />
+              <button
+                type="button"
+                className={`${styles.restart} ${styles.bilanzCta}`}
+                onClick={() => setBeat('kanzlerbilanz')}
+              >
+                {t('game:wahlnacht.weiterKanzlerbilanz', 'Kanzlerbilanz ansehen')}
+              </button>
+              <button
+                type="button"
+                className={`${styles.restart} ${styles.bilanzCta}`}
+                onClick={() => setBeat('nachbesprechung')}
+              >
+                {t('game:nachbesprechung.nochmal', 'Nachbesprechung ansehen')}
+              </button>
+            </>
+          )}
         </div>
       )}
 
-      {anzeigeBeat === 2 && !sturzGrund && (
-        <div className={styles.content}>
-          <h1 className={legislaturErfolg ? styles.titleWon : styles.titleLost}>
-            {legislaturErfolg
-              ? t('game:endScreen.won')
-              : wahlUeberHuerde
-                // Über der Wahlhürde, aber Gesamtwertung/Agenda verfehlt: „Abgewählt“ wäre sachlich falsch
-                ? t('game:endScreen.zielVerfehlt', 'Ziel verfehlt')
-                : t('game:endScreen.lost')}
-          </h1>
-          <p className={styles.subtitle}>
-            {legislaturErfolg
-              ? t('game:endScreen.wonSubtitle', { percent: wahlergebnis.toFixed(1) })
-              : t('game:endScreen.lostSubtitle', { percent: wahlergebnis.toFixed(1) })}
-          </p>
-          {vorgezogeneNeuwahl && (
-            <p className={styles.subtitleHint}>
-              {t('game:endScreen.vorgezogeneNeuwahl', { month: state.month })}
-            </p>
-          )}
-          {!legislaturErfolg && wahlUeberHuerde && (
-            <p className={styles.subtitle}>
-              {t(
-                'game:wahlnacht.trotzHuerde',
-                'Du hast die Wahlhürde überschritten, aber die Gesamtbewertung der Legislatur reicht nicht.',
-              )}
-            </p>
-          )}
-          {legislaturErfolg && !wahlUeberHuerde && (
-            <p className={styles.subtitle}>
-              {t(
-                'game:wahlnacht.ohneHuerde',
-                'Die Legislatur ist nach Gesamtbewertung erfolgreich, obwohl die Wahlhürde nicht erreicht wurde.',
-              )}
-            </p>
-          )}
-
-          <SpielauswertungScreen wahlergebnis={wahlergebnis} gewonnen={legislaturErfolg} threshold={threshold} />
-
-          <button type="button" className={`${styles.restart} ${styles.bilanzCta}`} onClick={() => setBeat(3)}>
-            {t('game:wahlnacht.weiterKanzlerbilanz', 'Kanzlerbilanz ansehen')}
-          </button>
-        </div>
-      )}
-
-      {anzeigeBeat === 3 && (
+      {anzeigeBeat === 'kanzlerbilanz' && (
         <div className={styles.content}>
           <KanzlerbilanzBeat
             state={state}
             content={content}
             showDetails={showKanzlerbilanzDetails}
             showArchetype={showArchetyp}
-            onWeiter={() => setBeat(2)}
+            onWeiter={() => setBeat('auswertung')}
           />
         </div>
       )}

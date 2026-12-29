@@ -1,8 +1,8 @@
 # Didaktische Rahmung
 
-**Status: Konzept beschlossen (Dezember 2026), Umsetzung offen** — Issue [#527](https://github.com/lichtbaer/politikpraxis/issues/527).
-Kurzfassung in `bundesrepublik_gdd.md`, Kapitel 10. Was hier beschrieben ist, gibt es im Spiel noch nicht,
-sofern nicht anders vermerkt.
+**Status: Schicht 1 und die Karten der Schicht 2 sind umgesetzt (#560, #561, #562). Offen sind die moderierte Runde
+(#563), der Ausbau des Glossars (#564) und die Handreichung (#565).** Übergeordnetes Issue:
+[#527](https://github.com/lichtbaer/politikpraxis/issues/527). Kurzfassung in `bundesrepublik_gdd.md`, Kapitel 10.
 
 ---
 
@@ -85,8 +85,8 @@ Die Karte „Was dieses Spiel belohnt“ nennt die Regeln der Endwertung in Klar
 
 Ändert sich die Wertung (`core/spielziel.ts`, `core/urteil.ts`), muss diese Liste mitgeändert werden.
 
-Die ältere Fünf-Dimensionen-Note (`core/auswertung.ts`) entfällt. Spielziel und Historisches Urteil haben sie ersetzt,
-und ihre Dimension „Demokratie“ misst nur Koalitionsklima und Nähe zur Mitte.
+Die ältere Fünf-Dimensionen-Note ist entfallen (#561). Spielziel und Historisches Urteil haben sie ersetzt, und ihre
+Dimension „Demokratie“ maß nur Koalitionsklima und Nähe zur Mitte.
 
 ---
 
@@ -108,8 +108,19 @@ In der moderierten Runde erscheinen alle fünf in der Reihenfolge Legislatur, En
 - Freitext bleibt im Browser und wird nie übertragen.
 - Karten stehen vor den Punkten, damit die Note nicht das Nachdenken ersetzt.
 - Realitätskarten stützen sich auf Quellen (Grundgesetz, Bundestag, bpb) und bewerten keine Parteien.
-- Voraussetzung für „Deine Entscheidungen“: Der Spielstand muss festhalten, welche Option bei einem Ereignis gewählt
-  wurde. Bisher speichert er nur, dass es eintrat (`firedEvents`).
+- „Deine Entscheidungen“ stützt sich auf das Protokoll `eventEntscheidungen` im Spielstand (#560).
+
+**Umsetzung (#562):**
+
+- Auswahl der Inhalte: `core/nachbesprechung.ts`. Oberfläche: `ui/components/Nachbesprechung/`. Texte und Quellen:
+  `game.json` unter `nachbesprechung` und `data/nachbesprechung/`.
+- Schlüsselmomente nach Vorrang: Ende der Regierung, BVerfG-Urteil, prägendstes Gesetz, gescheitertes Gesetz,
+  Krisenentscheidung, Beschluss auf einem Umweg, stärkster Stimmungsumschwung, Gesetz auf Schulden. Je Gesetz erscheint
+  nur ein Moment. Bei weniger als vier wird mit Entscheidungen und Gesetzen aufgefüllt; sehr ruhige Partien haben weniger.
+- „Was dieses Spiel belohnt“ zeigt vier Annahmen sofort und die übrigen zum Aufklappen.
+- Karten ohne Inhalt entfallen, zum Beispiel „Ein Gesetz, viele Sichten“ ohne beschlossenes Gesetz.
+- „Künftig immer alle Karten zeigen“ steht auf der letzten Karte, weil das Spiel keinen eigenen Einstellungsbildschirm
+  hat. Dann gilt die Reihenfolge der moderierten Runde.
 
 ---
 

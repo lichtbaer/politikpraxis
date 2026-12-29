@@ -3596,6 +3596,76 @@
     "lobbyingMessage": "Lobbying für „{{name}}“ betreiben? Das verbessert die Ja-Quote im Bundestag."
   },
   "nachbesprechung": {
+    "ueberschrift": "Nachbesprechung",
+    "fortschritt": "Karte {{nr}} von {{gesamt}}",
+    "ueberspringen": "Überspringen",
+    "zurueck": "Zurück",
+    "weiter": "Weiter",
+    "zurAuswertung": "Zur Auswertung",
+    "nochmal": "Nachbesprechung ansehen",
+    "vertiefen_one": "Tiefer einsteigen: eine weitere Karte",
+    "immerVertiefen": "Künftig immer alle Karten zeigen",
+    "monat": "Monat {{monat}}",
+    "karte": {
+      "legislatur": {
+        "titel": "Deine Legislatur",
+        "frage": "Was ist passiert?",
+        "leer": "In dieser Partie gab es keine besonderen Wendepunkte."
+      },
+      "wertung": {
+        "titel": "Was dieses Spiel belohnt",
+        "frage": "Diese Annahmen stecken in den Punkten. Würdest du anders gewichten?",
+        "weitere": "Alle übrigen Annahmen ({{n}})"
+      },
+      "entscheidungen": {
+        "titel": "Deine Entscheidungen",
+        "frage": "Wie hast du entschieden, und warum?",
+        "gewaehlt": "Deine Wahl: {{option}}",
+        "notizLabel": "Notiz (freiwillig)",
+        "notizHinweis": "Es gibt keine richtige Antwort. Notizen werden nicht gespeichert und nicht übertragen. Sie verschwinden, wenn du ein neues Spiel beginnst oder die Seite schließt.",
+        "fragen": [
+          "Was hat für dich den Ausschlag gegeben?",
+          "Wer hatte davon Vorteile, wer Nachteile?",
+          "Würdest du heute wieder so entscheiden? Warum?"
+        ]
+      },
+      "realitaet": {
+        "titel": "Im Spiel, in echt",
+        "frage": "Wie ist es wirklich? Das hast du in dieser Partie erlebt:",
+        "imSpiel": "Im Spiel",
+        "inEcht": "In echt",
+        "quelle": "Quelle: {{name}}",
+        "neuerTab": "öffnet in neuem Tab"
+      },
+      "sichten": {
+        "titel": "Ein Gesetz, viele Sichten",
+        "frage": "Welche Stimme überzeugt dich, und welche fehlt dir?"
+      }
+    },
+    "moment": {
+      "sturz": "Deine Regierung stürzt.",
+      "neuwahl": "Die Vertrauensfrage scheitert, es kommt zur Neuwahl.",
+      "praegend": "„{{gesetz}}“ wird beschlossen. Kein anderes Gesetz hat die Gesellschaft so stark bewegt.",
+      "gesetz": "„{{gesetz}}“ wird beschlossen.",
+      "schulden": "„{{gesetz}}“ wird beschlossen und über Schulden bezahlt.",
+      "umweg": {
+        "vermittlung": "„{{gesetz}}“ wird erst nach einer Einigung im Vermittlungsausschuss beschlossen.",
+        "ebene": "„{{gesetz}}“ kommt auf einem Umweg: nicht im Bund, sondern über eine andere Ebene.",
+        "einspruch_ueberstimmt": "„{{gesetz}}“ wird gegen den Einspruch des Bundesrats beschlossen."
+      },
+      "gescheitert": {
+        "bundestag": "„{{gesetz}}“ scheitert im Bundestag und kommt nicht mehr durch.",
+        "bundesrat": "„{{gesetz}}“ scheitert im Bundesrat und kommt nicht mehr durch."
+      },
+      "verfassung": {
+        "widrig": "Das Bundesverfassungsgericht kippt „{{gesetz}}“.",
+        "teilweise": "Das Bundesverfassungsgericht kippt „{{gesetz}}“ zum Teil."
+      },
+      "umschwungHoch": "Deine Zustimmung ist in {{monate}} Monaten von {{von}} auf {{bis}} % gestiegen.",
+      "umschwungRunter": "Deine Zustimmung ist in {{monate}} Monaten von {{von}} auf {{bis}} % gefallen.",
+      "entscheidung": "{{titel}}. Deine Wahl: {{option}}"
+    },
+    "vertiefen_other": "Tiefer einsteigen: {{count}} weitere Karten",
     "modellannahmen": {
       "gesamtnote": {
         "titel": "Was am Ende zählt",
