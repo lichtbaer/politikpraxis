@@ -29,7 +29,7 @@ export const NACHBESSERN_PK = 15;
 export const NACHBESSERN_MONATE = 3;
 export const NACHBESSERN_WIRKUNG = 0.75;
 
-/** Reaktion „Karlsruhe entscheiden lassen“ (Organstreit, Art. 93 Abs. 1 Nr. 1 GG). */
+/** Reaktion „Karlsruhe entscheiden lassen“ (Organstreit, Art. 94 Abs. 1 Nr. 1 GG). */
 export const ORGANSTREIT_PK = 5;
 export const ORGANSTREIT_DAUER_MIN = 4;
 export const ORGANSTREIT_DAUER_SPANNE = 5; // 4–8 Monate

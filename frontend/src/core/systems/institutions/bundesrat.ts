@@ -775,7 +775,7 @@ function wendeBeschlussAn(
   if (voteContext?.content) {
     newState = applyGesetzMedienAkteureNachBeschluss(newState, law, voteContext.complexity, voteContext.content);
   }
-  // Normenkontrolle (Art. 93 GG): wie beim Beschluss ohne Bundesrat — seit jedes Gesetz den
+  // Normenkontrolle (Art. 94 GG): wie beim Beschluss ohne Bundesrat — seit jedes Gesetz den
   // Bundesrat passiert, liefe die Klage-Prüfung ab Stufe 2 sonst ins Leere.
   if (!opts.ohneNormenkontrolle) {
     newState = checkNormenkontrollKlage(newState, law, voteContext?.complexity ?? 4);

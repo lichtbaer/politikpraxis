@@ -699,7 +699,7 @@ export function resolveEingebrachteAbstimmung(
       if (bundle) {
         newState = applyGesetzMedienAkteureNachBeschluss(newState, law, complexity, bundle);
       }
-      // Normenkontrolle: BVerfG-Klage prüfen (Art. 93 GG)
+      // Normenkontrolle: BVerfG-Klage prüfen (Art. 94 GG)
       newState = checkNormenkontrollKlage(newState, law, complexity);
       return addLog(newState, `${law.kurz} beschlossen — Wirkung in ${law.lag} Monaten`, 'g');
     }

@@ -9,14 +9,14 @@ import { nextRandom } from '../../rng';
 import { istVerfassungsaendernd } from './gesetzgebungsverfahren';
 
 /**
- * Normenkontrolle beim Bundesverfassungsgericht (Art. 93 GG).
+ * Normenkontrolle beim Bundesverfassungsgericht (Art. 94 GG).
  *
  * Nach Beschluss eines Gesetzes kann die Opposition oder eine
  * Bundesrat-Fraktion Klage einreichen. Das Verfahren dauert 4-8 Monate.
  */
 
 /**
- * Antragsberechtigung für die abstrakte Normenkontrolle (Art. 93 Abs. 1 Nr. 2 GG):
+ * Antragsberechtigung für die abstrakte Normenkontrolle (Art. 94 Abs. 1 Nr. 2 GG):
  * Bundesregierung, Landesregierung oder ein Viertel der Bundestagsmitglieder.
  * Die Opposition (als Sitzanteil, 0–100%) muss dieses Quorum erreichen; alternativ
  * kann eine zerstrittene Landesregierung als Klägerin auftreten.
@@ -71,7 +71,7 @@ function buildNormenkontrollEvent(law: Law, landKlaeger: BundesratFraktion | nul
     typeLabel: 'Bundesverfassungsgericht',
     title: `Normenkontrollklage: ${law.kurz}`,
     quote: '„Das Gericht wird die Verfassungsmäßigkeit des Gesetzes prüfen." — Präsidentin des BVerfG',
-    context: `${klaegerText} eine abstrakte Normenkontrolle (Art. 93 Abs. 1 Nr. 2 GG) gegen das ${law.kurz} beim Bundesverfassungsgericht eingereicht. Das Verfahren wird mehrere Monate dauern. Das Gesetz bleibt vorerst in Kraft.`,
+    context: `${klaegerText} eine abstrakte Normenkontrolle (Art. 94 Abs. 1 Nr. 2 GG) gegen das ${law.kurz} beim Bundesverfassungsgericht eingereicht. Das Verfahren wird mehrere Monate dauern. Das Gesetz bleibt vorerst in Kraft.`,
     ticker: `BVerfG: Normenkontrollklage gegen ${law.kurz}`,
     choices: [
       {
@@ -123,7 +123,7 @@ export function checkNormenkontrollKlage(
   const oppStaerke = state.opposition?.staerke ?? 40;
   const landKlaeger = findLandKlaeger(state.bundesratFraktionen);
 
-  // Antragsberechtigung (Art. 93 Abs. 1 Nr. 2 GG): Opposition braucht ¼ der
+  // Antragsberechtigung (Art. 94 Abs. 1 Nr. 2 GG): Opposition braucht ¼ der
   // Bundestagssitze, sonst kann nur eine zerstrittene Landesregierung klagen.
   const klageberechtigt = oppStaerke >= NORMENKONTROLLE_OPPOSITION_QUORUM || landKlaeger != null;
   if (!klageberechtigt) return state;

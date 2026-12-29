@@ -2396,7 +2396,6 @@
   },
   "auswertung": {
     "achievementUnlockedToast": "🏆 Erfolg freigeschaltet: {{title}}",
-    "noteHint": "Note aus fünf Dimensionen (Demokratie, Wirtschaft, Gesellschaft, Kommunikation, Effizienz).",
     "spielzielHint": "Gesamtnote aus Legislatur-Bilanz (30 %), Agenda (35 %) und historischem Urteil der Gesetze (35 %). Das Wahlergebnis wirkt als Bonus oder Malus: bis zu +15 Punkte über, bis zu −15 Punkte unter der Wahlhürde.",
     "spielzielPunkte": "{{pts}} von 100 Punkten",
     "spielzielBilanz": "Bilanz (30 %)",
@@ -2406,18 +2405,10 @@
     "spielzielWahlmalus": "Wahlmalus",
     "spielzielAgendaDetail": "Agenda erfüllt: Spieler {{sE}}/{{sG}}, Koalition {{kE}}/{{kG}}",
     "spielzielUrteilDetail": "Historisches Urteil über {{n}} beschlossene Gesetze: Wirksamkeit, Solidität, Legitimation und Kohärenz (je bis 25 Punkte).",
-    "profilHint": "Zusätzliche Profil-Einordnung (fünf Dimensionen):",
     "wahlHuerdeJa": "Mit {{pct}}% liegt dein Wahlergebnis über der Hürde ({{threshold}}%) — {{partei}}.",
     "wahlHuerdeNein": "Mit {{pct}}% liegt dein Wahlergebnis unter der Hürde ({{threshold}}%) — {{partei}}.",
     "legislaturErfolgJa": "Nach Bilanz, Agenda und historischem Urteil wertet das Spiel diese Legislatur als erfolgreich.",
     "legislaturErfolgNein": "Nach Bilanz, Agenda und historischem Urteil reicht die Gesamtwertung nicht für eine erfolgreiche Legislatur.",
-    "dim": {
-      "demokratie": "Demokratie",
-      "wirtschaft": "Wirtschaft",
-      "gesellschaft": "Gesellschaft",
-      "kommunikation": "Kommunikation",
-      "effizienz": "Effizienz"
-    },
     "blockWahl": "Wahlergebnis",
     "wonLine": "Mit {{pct}}% hast du die Wahlhürde ({{threshold}}%) überschritten — {{partei}}.",
     "lostLine": "Mit {{pct}}% liegt dein Ergebnis unter der Hürde ({{threshold}}%) — {{partei}}.",
@@ -2456,7 +2447,8 @@
     "legislaturErfolgNeinOhneGesetz": "Ohne ein einziges beschlossenes Gesetz gilt keine Legislatur als erfolgreich.",
     "legislaturErfolgNeinAgenda": "Auf dieser Stufe zählt die Legislatur nur als Erfolg, wenn alle deine Agenda-Ziele erfüllt sind — erreicht: {{erfuellt}} von {{gesamt}}.",
     "achievementLocked": "Noch nicht freigeschaltet",
-    "blockAchievements": "Errungenschaften"
+    "blockAchievements": "Errungenschaften",
+    "ohneNote": "Keine Gesamtnote: Deine Regierung endete vor der Wahl, die Legislatur wird deshalb nicht bepunktet."
   },
   "charDetail": {
     "close": "Schließen",
@@ -3189,30 +3181,6 @@
     "hilft": "✓ hilft",
     "schadet": "✗ schadet"
   },
-  "bewertungRadar": {
-    "hint": "Hover für Details zu jeder Dimension",
-    "bewertung": "Bewertung",
-    "demokratie": {
-      "label": "Demokratie",
-      "desc": "Koalitionsstabilität und Erfüllung des Koalitionsvertrags"
-    },
-    "wirtschaft": {
-      "label": "Wirtschaft",
-      "desc": "Haushaltssaldo, Arbeitslosigkeit und Konjunkturindex"
-    },
-    "gesellschaft": {
-      "label": "Gesellschaft",
-      "desc": "Milieu-Zustimmung und Gini-Koeffizient (Ungleichheit)"
-    },
-    "kommunikation": {
-      "label": "Kommunikation",
-      "desc": "Medienklima und öffentliche Außenwirkung"
-    },
-    "effizienz": {
-      "label": "Effizienz",
-      "desc": "Beschlossene Gesetze im Verhältnis zum verbrauchten Politischen Kapital"
-    }
-  },
   "shortcuts": {
     "title": "Tastaturkürzel",
     "headerButton": "Tastaturkürzel anzeigen (?)",
@@ -3531,8 +3499,7 @@
       "positiv": "positiv",
       "gemischt": "gemischt",
       "kritisch": "kritisch"
-    },
-    "haushaltslage": "Das Haushaltsdefizit am Legislaturende drückt die Solidität (Faktor {{f}})."
+    }
   },
   "verfassungskompromiss": {
     "titel": "Verfassungskompromiss mit der Opposition",
@@ -3627,5 +3594,111 @@
   "confirm": {
     "einbringenMessage": "„{{name}}“ in den Bundestag einbringen?",
     "lobbyingMessage": "Lobbying für „{{name}}“ betreiben? Das verbessert die Ja-Quote im Bundestag."
+  },
+  "nachbesprechung": {
+    "modellannahmen": {
+      "gesamtnote": {
+        "titel": "Was am Ende zählt",
+        "regel": "Die Gesamtpunkte bestehen zu {{bilanz}} % aus der Legislatur-Bilanz, zu {{agenda}} % aus deiner Agenda und zu {{urteil}} % aus dem Historischen Urteil. Ab {{schwelle}} Punkten gilt die Legislatur als Erfolg.",
+        "einwand": "Andere würden anders gewichten: Zählt mehr, was versprochen wurde, oder mehr, was dabei herauskam?"
+      },
+      "wahl": {
+        "titel": "Die Wahl entscheidet nicht allein",
+        "regel": "Das Wahlergebnis bringt bis zu {{wahl}} Punkte oder kostet bis zu {{wahl}}. Man kann die Wahl verlieren und trotzdem gut regiert haben.",
+        "einwand": "In einer Demokratie urteilen die Wählerinnen und Wähler. Sollte ihr Urteil hier mehr Gewicht haben?"
+      },
+      "zustimmung": {
+        "titel": "Beliebtheit verschafft Spielraum",
+        "regel": "Je höher deine Zustimmung, desto mehr politisches Kapital bekommst du pro Monat. Wer beliebt ist, kann mehr durchsetzen.",
+        "einwand": "Muss Politik beliebt sein, um handeln zu können? Manche Entscheidungen überzeugen erst Jahre später."
+      },
+      "gesetze": {
+        "titel": "Regieren heißt hier: Gesetze machen",
+        "regel": "Viele Gesetze in vielen Politikfeldern bringen Punkte. Ohne ein einziges beschlossenes Gesetz ist kein Erfolg möglich.",
+        "einwand": "Mehr Gesetze sind nicht automatisch bessere Politik. Auch Bewahren, Vereinfachen oder Verzichten kann richtig sein."
+      },
+      "wirkung": {
+        "titel": "Früh wirkt mehr",
+        "regel": "Ein Gesetz zählt voll, wenn es mindestens {{monate}} Monate vor dem Ende der Legislatur wirkt. Späte Gesetze zählen wenig oder gar nicht.",
+        "einwand": "Vieles, was langfristig wirkt, zeigt sich nicht innerhalb von vier Jahren. Benachteiligt die Regel weitsichtige Politik?"
+      },
+      "finanzen": {
+        "titel": "Gedeckte Kosten sind besser",
+        "regel": "Ab Stufe 2 kosten Gesetze ohne Gegenfinanzierung Punkte. Auch ein aufgebrauchter Spielraum der Schuldenbremse senkt das Urteil.",
+        "einwand": "Ob Kredite für Investitionen unsolide oder vernünftig sind, ist in Politik und Wissenschaft umstritten."
+      },
+      "legitimation": {
+        "titel": "Der gerade Weg und breite Mehrheiten",
+        "regel": "Gesetze zählen mehr, wenn sie ohne Umweg und mit breiter Mehrheit beschlossen werden. Vermittlung, Ebenenwechsel und überstimmte Einsprüche kosten Punkte.",
+        "einwand": "Auch eine knappe Mehrheit ist demokratisch legitimiert, und Vermittlung kann ein Gesetz verbessern."
+      },
+      "wort_halten": {
+        "titel": "Wort halten",
+        "regel": "Gesetze, die zu deiner Agenda oder zum Koalitionsvertrag passen, zählen mehr. Welche Richtung du verfolgst, spielt dabei keine Rolle.",
+        "einwand": "Wenn sich die Lage ändert, kann es klüger sein, einen Plan aufzugeben, als an ihm festzuhalten."
+      },
+      "zusammenhalt": {
+        "titel": "Ruhe und Zusammenhalt",
+        "regel": "Eine stabile Regierung, ein zufriedener Koalitionspartner und Milieus, die ähnlich zufrieden sind, bringen Punkte.",
+        "einwand": "Streit gehört zur Demokratie. Eine Reform, die viele aufregt, kann trotzdem notwendig sein."
+      }
+    },
+    "modellgrenzen": {
+      "gesetzesinitiative": {
+        "titel": "Wer Gesetze einbringt",
+        "imSpiel": "Fast alle Gesetze bringst du als Regierung ein.",
+        "inEcht": "Gesetzentwürfe können die Bundesregierung, der Bundesrat und Abgeordnete aus der Mitte des Bundestages einbringen."
+      },
+      "bundesrat": {
+        "titel": "Bundesrat",
+        "imSpiel": "Die 16 Länder sind zu vier Gruppen mit je einer Sprecherin oder einem Sprecher gebündelt.",
+        "inEcht": "Im Bundesrat gibt es keine Fraktionen. Jedes Land hat drei bis sechs Stimmen und kann sie nur einheitlich abgeben."
+      },
+      "vermittlung": {
+        "titel": "Vermittlungsausschuss",
+        "imSpiel": "Ob eine Einigung gelingt, hängt von deinen Beziehungen zu den Ländergruppen und vom Zufall ab. Danach stimmt nur der Bundesrat erneut ab.",
+        "inEcht": "Im Ausschuss verhandeln Mitglieder von Bundestag und Bundesrat über den Text. Ändern sie das Gesetz, muss auch der Bundestag erneut abstimmen."
+      },
+      "ebenenwechsel": {
+        "titel": "Ebenenwechsel",
+        "imSpiel": "Statt im Bund setzt du dieselbe Idee mit Ländern oder Kommunen um, auch wenn das Gesetz im Bundesrat gescheitert ist.",
+        "inEcht": "Wer etwas regeln darf, legt das Grundgesetz fest. Länder können nur Gesetze machen, soweit nicht der Bund zuständig ist, und Gemeinden regeln örtliche Angelegenheiten."
+      },
+      "eu_route": {
+        "titel": "EU-Route",
+        "imSpiel": "Deine Regierung stößt eine EU-Richtlinie oder Verordnung selbst an.",
+        "inEcht": "Nur die Europäische Kommission kann in aller Regel EU-Gesetze vorschlagen. Die Mitgliedstaaten können sie im Rat dazu auffordern, verpflichtet ist sie dazu nicht."
+      },
+      "bverfg": {
+        "titel": "Bundesverfassungsgericht",
+        "imSpiel": "Je weiter ein Gesetz politisch am Rand liegt, desto eher wird geklagt und desto eher kippt es.",
+        "inEcht": "Das Gericht prüft, ob ein Gesetz mit dem Grundgesetz vereinbar ist, nicht wie radikal es ist. Diese Prüfung können die Bundesregierung, eine Landesregierung oder ein Viertel der Bundestagsmitglieder beantragen."
+      },
+      "bundespraesident": {
+        "titel": "Bundespräsident",
+        "imSpiel": "Auf Stufe 4 kann er die Unterschrift verweigern. Wie wahrscheinlich das ist, hängt am politischen Profil des Gesetzes.",
+        "inEcht": "Dass er das Verfahren prüfen darf, ist unstrittig. Umstritten ist, wie weit er den Inhalt prüfen darf; oft wird das auf offenkundige Verfassungsverstöße beschränkt."
+      },
+      "schuldenbremse": {
+        "titel": "Schuldenbremse",
+        "imSpiel": "Du hast einen festen Betrag als Spielraum, den Gesetze aufbrauchen.",
+        "inEcht": "Die Grenze richtet sich nach der Wirtschaftsleistung (0,35 % des BIP) und der Konjunktur. Für Notlagen und für Verteidigungsausgaben über 1 % des BIP gelten Ausnahmen."
+      },
+      "misstrauensvotum": {
+        "titel": "Misstrauensvotum",
+        "imSpiel": "Kommen monatelang zwei von drei Schwächen zusammen (starke Opposition, brüchige Koalition, sehr niedrige Zustimmung), droht deiner Regierung der Sturz.",
+        "inEcht": "Schwäche allein stürzt niemanden. Der Bundestag muss mit der Mehrheit seiner Mitglieder zugleich eine neue Kanzlerin oder einen neuen Kanzler wählen."
+      },
+      "vertrauensfrage": {
+        "titel": "Vertrauensfrage",
+        "imSpiel": "Scheitert sie, folgt sofort eine Neuwahl.",
+        "inEcht": "Eine Neuwahl folgt nicht automatisch. Der Kanzler kann sie vorschlagen, und der Bundespräsident kann den Bundestag binnen 21 Tagen auflösen, solange kein neuer Kanzler gewählt ist."
+      },
+      "wahlhuerde": {
+        "titel": "Wahl",
+        "imSpiel": "Du brauchst einen festen Prozentwert, um die Wahlhürde zu schaffen.",
+        "inEcht": "Einen solchen Wert gibt es nicht. Kanzlerin oder Kanzler wird, wen die Mehrheit der Mitglieder des Bundestages wählt, und dafür braucht es meist eine Koalition."
+      }
+    }
   }
 }

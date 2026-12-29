@@ -13,9 +13,9 @@ import { buildAgendaSidebarRows } from './agendaTracking';
 import { clamp } from './constants';
 import { berechneHistorischesUrteil, URTEIL_OHNE_GESETZE } from './urteil';
 
-const GEWICHT_BILANZ = 0.3;
-const GEWICHT_AGENDA = 0.35;
-const GEWICHT_URTEIL = 0.35;
+export const GEWICHT_BILANZ = 0.3;
+export const GEWICHT_AGENDA = 0.35;
+export const GEWICHT_URTEIL = 0.35;
 
 /** Maximaler Zuschlag bei überschrittener Wahlhürde (Punkte auf Skala 0–100) */
 export const SPIELZIEL_WAHLBONUS_MAX = 15;
