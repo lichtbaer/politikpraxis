@@ -4,12 +4,13 @@ import hashlib
 import logging
 import time
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 from uuid import UUID
 
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import delete, select
+from sqlalchemy import case, delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.security import (
@@ -188,50 +189,78 @@ _LOGIN_LOCKOUT_THRESHOLD = 10  # Fehlversuche bis zur Sperre
 _LOGIN_LOCKOUT_MINUTES = 15  # Sperrdauer in Minuten
 
 
+@lru_cache
+def _dummy_password_hash() -> str:
+    """Vergleichswert für unbekannte Konten, damit die Antwortzeit gleich bleibt."""
+    return hash_password(generate_secure_token())
+
+
+async def _reserve_login_attempt(db: AsyncSession, user_id: UUID) -> None:
+    """Zählt den Versuch atomar, bevor das Passwort geprüft wird.
+
+    Eine einzige UPDATE-Anweisung, damit parallele Anfragen jede für sich zählen.
+    Ist die Sperre abgelaufen, beginnt der Zähler von vorn. Wird sofort committet,
+    weil get_db() bei der HTTPException eines Fehlversuchs zurückrollt.
+    """
+    now = datetime.now(UTC)
+    attempts = case((User.locked_until <= now, 1), else_=User.failed_login_attempts + 1)
+    result = await db.execute(
+        update(User)
+        .where(
+            User.id == user_id,
+            or_(User.locked_until.is_(None), User.locked_until <= now),
+        )
+        .values(
+            failed_login_attempts=attempts,
+            locked_until=case(
+                (
+                    attempts >= _LOGIN_LOCKOUT_THRESHOLD,
+                    now + timedelta(minutes=_LOGIN_LOCKOUT_MINUTES),
+                ),
+                else_=None,
+            ),
+        )
+        .returning(User.failed_login_attempts)
+        .execution_options(synchronize_session=False)
+    )
+    count = result.scalar_one_or_none()
+    await db.commit()
+    if count is None:
+        logger.warning("Login blocked — account locked: %s", user_id)
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=(
+                "Account vorübergehend gesperrt. Bitte warte bis zu "
+                f"{_LOGIN_LOCKOUT_MINUTES} Minuten oder nutze einen Magic Link."
+            ),
+        )
+    if count >= _LOGIN_LOCKOUT_THRESHOLD:
+        logger.warning("Login attempt limit reached (%d): %s", count, user_id)
+
+
 async def authenticate_user(db: AsyncSession, email: str, password: str) -> User:
     email = email.lower().strip()
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
     if not user or not user.password_hash:
+        verify_password(password, _dummy_password_hash())
         logger.warning("Authentication failed: user not found or no password")
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
-    # Lockout check (per account, IP-unabhängig)
-    now = datetime.now(UTC)
-    if user.locked_until and user.locked_until > now:
-        remaining = int((user.locked_until - now).total_seconds() / 60) + 1
-        logger.warning("Login blocked — account locked until %s", user.locked_until)
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=f"Account gesperrt. Bitte warte noch {remaining} Minute(n).",
-        )
-
-    if len(password.encode("utf-8")) > BCRYPT_MAX_PASSWORD_BYTES or not verify_password(
-        password, user.password_hash
-    ):
-        user.failed_login_attempts += 1
-        if user.failed_login_attempts >= _LOGIN_LOCKOUT_THRESHOLD:
-            user.locked_until = now + timedelta(minutes=_LOGIN_LOCKOUT_MINUTES)
-            logger.warning(
-                "Account locked after %d failed attempts: %s",
-                user.failed_login_attempts,
-                user.id,
-            )
-        else:
-            logger.warning(
-                "Authentication failed: wrong password (attempt %d)",
-                user.failed_login_attempts,
-            )
-        # Explizit committen: get_db() rollt bei der folgenden HTTPException zurück,
-        # ein reines flush() würde den Zähler (und damit die Sperre) verwerfen.
-        await db.commit()
+    await _reserve_login_attempt(db, user.id)
+    if not verify_password(password, user.password_hash):
+        logger.warning("Authentication failed: wrong password")
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
-    # Erfolgreicher Login: Zähler zurücksetzen
-    user.failed_login_attempts = 0
-    user.locked_until = None
-    user.last_login = now
-    await db.flush()
+    # Direkt in SQL: das geladene Objekt kennt den neuen Zählerstand nicht.
+    await db.execute(
+        update(User)
+        .where(User.id == user.id)
+        .values(
+            failed_login_attempts=0, locked_until=None, last_login=datetime.now(UTC)
+        )
+        .execution_options(synchronize_session=False)
+    )
     return user
 
 

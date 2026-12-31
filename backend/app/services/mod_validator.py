@@ -48,8 +48,45 @@ class ValidationError(Exception):
         super().__init__(f"Validation failed: {'; '.join(errors)}")
 
 
-def validate_mod_content(content: dict[str, Any]) -> list[str]:
+def _structure_errors(content: dict[str, Any]) -> list[str]:
+    """Grundstruktur: Listen von Objekten — alles Weitere setzt darauf auf."""
     errors: list[str] = []
+    for key in ("characters", "events", "laws"):
+        items = content.get(key, [])
+        if not isinstance(items, list):
+            errors.append(f"{key}: must be a list")
+            continue
+        for i, item in enumerate(items):
+            if not isinstance(item, dict):
+                errors.append(f"{key} [{i}]: must be an object")
+                continue
+            choices = item.get("choices", [])
+            if key == "events" and not (
+                isinstance(choices, list) and all(isinstance(c, dict) for c in choices)
+            ):
+                errors.append(f"{key} [{i}]: choices must be a list of objects")
+            tags = item.get("tags", [])
+            if key == "laws" and not (
+                isinstance(tags, list) and all(isinstance(t, str) for t in tags)
+            ):
+                errors.append(f"{key} [{i}]: tags must be a list of strings")
+            if not isinstance(item.get("type", ""), str):
+                errors.append(f"{key} [{i}]: type must be a string")
+            elif key == "events" and isinstance(choices, list):
+                for j, choice in enumerate(choices):
+                    if isinstance(choice, dict) and not isinstance(
+                        choice.get("type", ""), str
+                    ):
+                        errors.append(
+                            f"{key} [{i}] choice [{j}]: type must be a string"
+                        )
+    return errors
+
+
+def validate_mod_content(content: dict[str, Any]) -> list[str]:
+    errors = _structure_errors(content)
+    if errors:
+        return errors
 
     if "characters" in content:
         for i, char in enumerate(content["characters"]):

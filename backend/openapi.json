@@ -149,6 +149,7 @@
             "items": {
               "$ref": "#/components/schemas/AnalyticsEventRequest"
             },
+            "maxItems": 1000,
             "title": "Events",
             "type": "array"
           }
@@ -2623,6 +2624,7 @@
           "gesetze_beschlossen": {
             "anyOf": [
               {
+                "maximum": 100000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -2635,6 +2637,7 @@
           "gesetze_gescheitert": {
             "anyOf": [
               {
+                "maximum": 100000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -2691,14 +2694,20 @@
             "type": "boolean"
           },
           "partei": {
-            "maxLength": 16,
-            "minLength": 2,
+            "enum": [
+              "sdp",
+              "cdp",
+              "gp",
+              "ldp",
+              "lp"
+            ],
             "title": "Partei",
             "type": "string"
           },
           "pk_verbraucht": {
             "anyOf": [
               {
+                "maximum": 100000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -2711,6 +2720,8 @@
           "saldo_final": {
             "anyOf": [
               {
+                "maximum": 99999.0,
+                "minimum": -99999.0,
                 "type": "number"
               },
               {
@@ -2728,6 +2739,7 @@
           "skandale_gesamt": {
             "anyOf": [
               {
+                "maximum": 100000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -2753,6 +2765,7 @@
             "anyOf": [
               {
                 "maxLength": 64,
+                "pattern": "^[a-z0-9_]*$",
                 "type": "string"
               },
               {
@@ -3749,6 +3762,7 @@
           },
           "description": {
             "default": "",
+            "maxLength": 5000,
             "title": "Description",
             "type": "string"
           },
@@ -3760,6 +3774,7 @@
           },
           "version": {
             "default": "1.0.0",
+            "maxLength": 50,
             "title": "Version",
             "type": "string"
           }

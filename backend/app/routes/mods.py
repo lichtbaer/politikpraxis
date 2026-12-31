@@ -1,9 +1,10 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import get_settings
 from app.db.database import get_db
 from app.limiter import limiter
 from app.models.mod import Mod
@@ -14,8 +15,15 @@ from app.services.mod_validator import validate_mod_content
 
 # Maximum size for mod content (1 MB as JSON)
 MOD_CONTENT_MAX_SIZE = 1_000_000
+MAX_MODS_PER_USER = 20
 
-router = APIRouter()
+
+async def require_mods_enabled() -> None:
+    if not get_settings().mods_enabled:
+        raise HTTPException(status_code=404, detail="Not Found")
+
+
+router = APIRouter(dependencies=[Depends(require_mods_enabled)])
 
 
 @router.get("", response_model=list[ModResponse])
@@ -38,7 +46,8 @@ async def list_mods(request: Request, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/{mod_id}", response_model=ModDetailResponse)
-async def get_mod(mod_id: UUID, db: AsyncSession = Depends(get_db)):
+@limiter.limit("30/minute")
+async def get_mod(request: Request, mod_id: UUID, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Mod).where(Mod.id == mod_id))
     mod = result.scalar_one_or_none()
     if not mod:
@@ -75,6 +84,14 @@ async def create_mod(
         raise HTTPException(
             status_code=422,
             detail=f"Invalid mod content: {'; '.join(validation_errors)}",
+        )
+
+    count = await db.scalar(
+        select(func.count()).select_from(Mod).where(Mod.author_id == user.id)
+    )
+    if (count or 0) >= MAX_MODS_PER_USER:
+        raise HTTPException(
+            status_code=409, detail=f"Maximal {MAX_MODS_PER_USER} Mods pro Konto"
         )
 
     mod = Mod(

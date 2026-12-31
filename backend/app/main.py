@@ -5,9 +5,12 @@ from contextlib import asynccontextmanager
 from typing import cast
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+from sqlalchemy.exc import DataError
 from starlette.responses import Response
 
 from app.config import get_settings
@@ -55,6 +58,25 @@ app.add_exception_handler(
         _rate_limit_exceeded_handler,
     ),
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(_request: Request, exc: RequestValidationError) -> Response:
+    """Wie der FastAPI-Standard, aber ohne die Eingabe zurückzuspiegeln (die kann
+    groß oder, etwa bei NaN, gar nicht als JSON darstellbar sein)."""
+    errors = [
+        {key: err[key] for key in ("type", "loc", "msg") if key in err}
+        for err in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": errors})
+
+
+@app.exception_handler(DataError)
+async def data_error(request: Request, exc: DataError) -> Response:
+    """Werte, die Postgres nicht speichern kann (Überlauf, NUL-Zeichen, NaN)."""
+    logger.warning("Ungültige Daten: %s %s", request.url.path, type(exc.orig).__name__)
+    return JSONResponse(status_code=422, content={"detail": "Ungültige Daten"})
+
 
 app.add_middleware(
     CORSMiddleware,

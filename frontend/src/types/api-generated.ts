@@ -2018,8 +2018,11 @@ export interface components {
              * @default false
              */
             opt_in_community: boolean;
-            /** Partei */
-            partei: string;
+            /**
+             * Partei
+             * @enum {string}
+             */
+            partei: "sdp" | "cdp" | "gp" | "ldp" | "lp";
             /** Pk Verbraucht */
             pk_verbraucht?: number | null;
             /** Saldo Final */
