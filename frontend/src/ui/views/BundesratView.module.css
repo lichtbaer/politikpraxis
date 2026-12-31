@@ -100,12 +100,12 @@
 }
 
 .parteiLand {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: var(--text2);
 }
 
 .laenderListe {
-  font-size: 10px;
+  font-size: var(--text-micro);
   color: var(--text3);
   margin-top: 2px;
 }
@@ -119,7 +119,7 @@
 .balkenLabel {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: var(--text2);
 }
 
@@ -160,7 +160,7 @@
 }
 
 .lobbyBadge {
-  font-size: 9px;
+  font-size: var(--text-micro);
   font-weight: 600;
   padding: 2px 6px;
   border-radius: 3px;
@@ -171,7 +171,7 @@
 }
 
 .gesperrtBadge {
-  font-size: 9px;
+  font-size: var(--text-micro);
   font-weight: 600;
   padding: 2px 6px;
   border-radius: 3px;
@@ -236,7 +236,7 @@
 }
 
 .gesetzestypBadge {
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 999px;
@@ -301,7 +301,7 @@
 }
 
 .mehrheitsLabel {
-  font-size: 10px;
+  font-size: var(--text-micro);
   color: var(--text3);
 }
 
@@ -360,7 +360,7 @@
 
 .laenderZeile {
   display: grid;
-  grid-template-columns: minmax(100px, 1.2fr) auto 1fr minmax(100px, 120px) auto;
+  grid-template-columns: minmax(100px, 0.8fr) auto 1.4fr minmax(100px, 120px) auto;
   gap: 8px;
   align-items: center;
   font-size: 12px;
@@ -385,7 +385,7 @@
 }
 
 .parteiBadge {
-  font-size: 10px;
+  font-size: var(--text-micro);
   padding: 2px 6px;
   border-radius: 4px;
   background: var(--bg3);
@@ -401,7 +401,7 @@
 }
 
 .themaBadge {
-  font-size: 9px;
+  font-size: var(--text-micro);
   padding: 1px 5px;
   border-radius: 3px;
   background: var(--bg3);
@@ -426,14 +426,14 @@
 }
 
 .landBezZahl {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: var(--text2);
   min-width: 22px;
   text-align: right;
 }
 
 .blockadeBadge {
-  font-size: 9px;
+  font-size: var(--text-micro);
   padding: 2px 6px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--red) 25%, transparent);
@@ -455,7 +455,7 @@
 }
 
 .btnBilateral {
-  font-size: 11px;
+  font-size: var(--text-micro);
   padding: 6px 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
