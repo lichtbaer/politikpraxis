@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
+const bootstrap = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('../../store/authStore', () => ({
+  useAuthStore: (select: (s: { bootstrap: typeof bootstrap }) => unknown) => select({ bootstrap }),
+}));
 
 import { AuthCallback } from './AuthCallback';
-import { useAuthStore } from '../../store/authStore';
-
-const bootstrap = vi.fn(() => Promise.resolve());
 
 function renderAt(url: string) {
   return render(
@@ -23,7 +24,6 @@ function renderAt(url: string) {
 describe('AuthCallback', () => {
   beforeEach(() => {
     bootstrap.mockClear();
-    useAuthStore.setState({ bootstrap });
   });
   afterEach(cleanup);
 
