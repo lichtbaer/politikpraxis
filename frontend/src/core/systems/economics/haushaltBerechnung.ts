@@ -3,6 +3,7 @@
  */
 import type { GameState, Haushalt } from '../../types';
 import { featureActive } from '../features';
+import { haushaltsposten, istHaushaltswirksam } from '../../gesetzHaushalt';
 import {
   EINNAHMEN_BASIS,
   PFLICHTAUSGABEN_BASIS,
@@ -27,9 +28,8 @@ export function berechnePflichtausgaben(state: GameState): number {
   if (state.kpi.al > 6) {
     basis += (state.kpi.al - 6) * 2;
   }
-  const beschlossen = state.gesetze.filter((g) => g.status === 'beschlossen');
-  for (const g of beschlossen) {
-    basis += g.pflichtausgaben_delta ?? 0;
+  for (const g of state.gesetze) {
+    if (g.pflichtausgaben_delta && istHaushaltswirksam(state, g)) basis += haushaltsposten(g).pflichtausgaben;
   }
   basis += zinslastFuerPflichtausgaben(state);
   return Math.round(basis);

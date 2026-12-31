@@ -10,6 +10,16 @@ export interface LawEffects {
   al?: number;
 }
 
+/** Wie viel eines Gesetzes über eine Ausweichroute im Bundeshaushalt ankommt (Anteile 0–1) */
+export interface HaushaltsWeg {
+  /** Umgesetzter Teil des Gesetzes (gleicher Anteil wie bei den Gesetzeseffekten) */
+  wirkung: number;
+  /** Anteil des Bundes an Kosten und Einnahmen, der Rest liegt bei Ländern/Kommunen */
+  bund: number;
+  /** Von der EU übernommener Anteil der Ausgaben */
+  kofinanzierung: number;
+}
+
 export type LawStatus = 'entwurf' | 'eingebracht' | 'aktiv' | 'blockiert' | 'beschlossen' | 'ausweich' | 'bt_passed' | 'br_einspruch'
   /** #458: Bundespräsident hat die Ausfertigung verweigert (Art. 82 GG) — Gesetz noch nicht in Kraft */
   | 'ausfertigung';
@@ -81,6 +91,12 @@ export interface Law {
   kosten_laufend?: number;
   einnahmeeffekt?: number;
   pflichtausgaben_delta?: number;
+  /**
+   * Haushaltsanteile eines über eine Ausweichroute beschlossenen Gesetzes, beim Beschluss
+   * festgelegt (siehe `core/gesetzHaushalt.ts`). Fehlt der Wert (regulärer Weg, Altstände),
+   * trägt der Bund die vollen Beträge.
+   */
+  haushaltsWeg?: HaushaltsWeg;
   investiv?: boolean;
   einbringungsLag?: number;
   kommunal_pilot_moeglich?: boolean;

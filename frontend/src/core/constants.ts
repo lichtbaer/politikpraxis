@@ -387,3 +387,15 @@ export const ROUTE_EFFEKT_ANTEIL: Record<RouteType, number> = {
   land: 0.7,
   kommune: 0.45,
 };
+
+/**
+ * Anteil des Bundes an den Kosten und Einnahmen eines über die Route umgesetzten Gesetzes.
+ * - Land: hälftig wie beim Digitalpakt 2.0 (Bund und Länder je 2,5 Mrd. €).
+ * - Kommune: ein Drittel wie in der Städtebauförderung (Bund, Land, Kommune).
+ * - EU: Umsetzung ist Sache des Mitgliedstaats, davon geht die EU-Kofinanzierung ab (eu.ts).
+ */
+export const ROUTE_BUNDESANTEIL: Record<RouteType, number> = {
+  eu: 1,
+  land: 1 / 2,
+  kommune: 1 / 3,
+};
