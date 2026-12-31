@@ -75,6 +75,8 @@ export function CenterPanel() {
         <span className={styles.tickerMessage}>{state.ticker || '—'}</span>
       </div>
       <div className={styles.content}>
+        {/* Die Dialoge liegen als Overlay über der Ansicht, statt sie zu ersetzen: Sonst ist das
+            Brett dahinter leer, und aufgeklappte Karten und Scrollposition gehen verloren. */}
         {state.pendingPartnerWiderstand ? (
           <PartnerWiderstandModal
             partnerName={partnerContent.name}
@@ -103,7 +105,8 @@ export function CenterPanel() {
             }
             onClose={gegenfinanzierungAbbrechen}
           />
-        ) : state.activeEvent ? (
+        ) : null}
+        {state.activeEvent ? (
           <EventCard event={state.activeEvent} onChoice={handleChoice} headerColor={headerColor} currentPk={state.pk} />
         ) : (
           <>

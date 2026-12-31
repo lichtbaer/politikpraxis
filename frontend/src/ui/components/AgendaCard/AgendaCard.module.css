@@ -113,12 +113,12 @@
 .headSide {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .sideLabel {
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -138,7 +138,7 @@
 
 .badge {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 4px;
@@ -148,7 +148,7 @@
 /* SMA-336: Steuergesetz Gold-Badge */
 .steuergesetzBadge {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 4px;
@@ -159,7 +159,7 @@
 /* SMA-336: Kopplungs-Hinweis (wartet auf Steuergesetz) */
 .kopplungsHinweis {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: var(--text2);
   padding: 2px 6px;
   background: var(--bg4);
@@ -198,9 +198,9 @@
 
 .empfohlenBadge {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 3px 6px;
   border-radius: 4px;
   background: var(--green2, rgba(76, 175, 80, 0.2));
   color: var(--green);
@@ -211,9 +211,9 @@
 
 .stanzBadge {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 3px 6px;
   border-radius: 4px;
   display: inline-flex;
   align-items: center;
@@ -254,7 +254,7 @@
 
 .arrow {
   color: var(--text2);
-  font-size: 10px;
+  font-size: var(--text-micro);
 }
 
 .body {
@@ -316,7 +316,7 @@
 }
 
 .haushaltKontext {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: var(--text2);
 }
 
@@ -360,7 +360,7 @@
 }
 
 .tag {
-  font-size: 10px;
+  font-size: var(--text-micro);
   padding: 3px 8px;
   border-radius: 4px;
   background: var(--bg4);
@@ -412,21 +412,21 @@
 .voteLabel,
 .progressLabel {
   display: block;
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: var(--text2);
   margin-top: 4px;
 }
 
 .btChanceBonus {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: var(--green);
 }
 
 .bonusTag {
   margin-left: 8px;
   padding: 2px 6px;
-  font-size: 10px;
+  font-size: var(--text-micro);
   background: var(--green2, rgba(76, 175, 80, 0.2));
   border-radius: 4px;
   color: var(--green);
@@ -437,7 +437,7 @@
   padding: 8px 10px;
   background: var(--bg4);
   border-radius: 4px;
-  font-size: 11px;
+  font-size: var(--text-micro);
 }
 
 .jaBreakdownTitle {
@@ -474,11 +474,11 @@
 .jaBreakdownRisiko {
   margin-top: 4px;
   color: var(--red);
-  font-size: 10px;
+  font-size: var(--text-micro);
 }
 
 .euPhaseTag {
-  font-size: 10px;
+  font-size: var(--text-micro);
   padding: 1px 5px;
   border-radius: 4px;
   background: var(--blue2, rgba(61, 111, 217, 0.15));
@@ -513,7 +513,7 @@
 
 .pendingBadge {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--text-micro);
   padding: 2px 8px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--gold) 12%, transparent);
@@ -591,7 +591,7 @@
   font-weight: 600;
   color: var(--text2);
   border-bottom: 1px solid var(--border);
-  font-size: 11px;
+  font-size: var(--text-micro);
   text-transform: uppercase;
 }
 
@@ -617,7 +617,7 @@
 .routeEmpfohlen {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 600;
   color: var(--gold);
 }
@@ -625,7 +625,7 @@
 .routeSperrgrund {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: var(--text2);
 }
 
@@ -640,7 +640,7 @@
 
 .euRechtsform button {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: var(--text-micro);
   background: transparent;
   color: var(--text2);
   border: none;
@@ -667,7 +667,7 @@
 }
 
 .effectPreviewLabel {
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -705,7 +705,7 @@
 }
 
 .effectArrow {
-  font-size: 9px;
+  font-size: var(--text-micro);
 }
 
 .effectValue {
@@ -716,7 +716,7 @@
 
 .effectLegende {
   margin-left: 10px;
-  font-size: 10px;
+  font-size: var(--text-micro);
   color: var(--text3);
 }
 
@@ -731,7 +731,7 @@
 }
 
 .effectPreviewLag {
-  font-size: 10px;
+  font-size: var(--text-micro);
   color: var(--text3);
   display: inline-flex;
   align-items: center;
@@ -747,7 +747,7 @@
 }
 
 .verfahrenLabel {
-  font-size: 10px;
+  font-size: var(--text-micro);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;

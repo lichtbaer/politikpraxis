@@ -125,8 +125,7 @@
   }
 
   /* Absolut im Brett statt fixed mit gemessener Kopfhöhe: das Brett beginnt genau
-   * unter der Kopfzone. `--chrome-h` misst nur Header + Tableiste, nicht die Banner
-   * darüber — mit sichtbarem Speicher-Hinweis lag der Drawer über der Tableiste. */
+   * unter der Kopfzone. */
   .right {
     position: absolute;
     top: 0;
