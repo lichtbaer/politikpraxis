@@ -11,13 +11,16 @@ import { addLog } from '../../engine';
 import { featureActive } from '../features';
 import { applyMoodChange } from '../kabinett/characters';
 import { adjustMedienKlimaGlobal } from '../medien/medienAkteure';
-import { SCHULDENBREMSE_SPIELRAUM_BASIS } from '../../constants';
+import { MILIEU_TO_ZUST, SCHULDENBREMSE_SPIELRAUM_BASIS } from '../../constants';
+
+/** Milieu-Segmente wie in `state.zust`; `MILIEU_TO_ZUST` löst sie auf die einzelnen Milieus auf. */
+type MilieuSegment = 'arbeit' | 'mitte' | 'prog';
 
 /** Ressort-Kürzungen: Einsparung in Mrd. + Effekte */
 export interface RessortKuerzung {
   kosten_einsparung: number;
   minister_mood: number;
-  milieu_reaktionen: Record<string, number>;
+  milieu_reaktionen: Partial<Record<MilieuSegment, number>>;
   verbands_reaktionen: Record<string, number>;
   medienklima_delta: number;
 }
@@ -42,7 +45,7 @@ const RESSORT_KUERZUNGEN: Record<string, RessortKuerzung> = {
     kosten_einsparung: 10,
     minister_mood: -2,
     milieu_reaktionen: { arbeit: -4, mitte: -2, prog: -1 },
-    verbands_reaktionen: { dgb: -10 },
+    verbands_reaktionen: { gbd: -10 },
     medienklima_delta: -2,
   },
   umwelt: {
@@ -55,7 +58,8 @@ const RESSORT_KUERZUNGEN: Record<string, RessortKuerzung> = {
   wirtschaft: {
     kosten_einsparung: 6,
     minister_mood: -1,
-    milieu_reaktionen: { g: -1, mitte: -1 },
+    // alle Segmente −1, die Mitte zusätzlich −1 (früher `g` = Gesamtzustimmung, kein Milieu)
+    milieu_reaktionen: { mitte: -2, arbeit: -1, prog: -1 },
     verbands_reaktionen: { bdi: -8 },
     medienklima_delta: -1,
   },
@@ -263,10 +267,12 @@ export function wendeGegenfinanzierungAn(
         newState = applyMoodChange(newState, { [minister.id]: ressort.minister_mood });
       }
 
-      // Milieu-Reaktionen
+      // Milieu-Reaktionen: Segment-Delta auf jedes Milieu des Segments, das es auf dieser Stufe gibt
       const milieuZustimmung = { ...(newState.milieuZustimmung ?? {}) };
-      for (const [m, d] of Object.entries(ressort.milieu_reaktionen)) {
-        milieuZustimmung[m] = (milieuZustimmung[m] ?? 50) + d;
+      for (const [id, wert] of Object.entries(milieuZustimmung)) {
+        const segment = MILIEU_TO_ZUST[id];
+        const d = segment ? (ressort.milieu_reaktionen[segment] ?? 0) : 0;
+        if (d !== 0) milieuZustimmung[id] = Math.max(0, Math.min(100, wert + d));
       }
 
       // Verbände

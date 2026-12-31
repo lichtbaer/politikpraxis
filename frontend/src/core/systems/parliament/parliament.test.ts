@@ -212,3 +212,26 @@ describe('berechneJaBreakdown (Issue #270)', () => {
     expect(breakdown.abweichlerRisiko).toBe(0);
   });
 });
+
+describe('resolveEingebrachteAbstimmung — verfehlte Mehrheit', () => {
+  it('loggt das Abstimmungsergebnis nach Abzügen, nicht den Basiswert', () => {
+    // Basis 60 % läge über der Mehrheit; der ideologische Abstand (Malus −40) drückt auf 20 %
+    const law: Law = {
+      ...eeGesetz(), id: 'fern', kurz: 'FG', status: 'eingebracht', ja: 60,
+      ideologie: { wirtschaft: 85, gesellschaft: 85, staat: 85 }, ideologie_wert: 85,
+    };
+    const state = {
+      ...makeState({
+        gesetze: [law],
+        eingebrachteGesetze: [{ gesetzId: 'fern', abstimmungMonat: 5, eingebrachtMonat: 3, lagMonths: 2 }],
+        month: 5,
+      }),
+      spielerPartei: { id: 'sdp' as const, kuerzel: 'SDP', farbe: '#c00', name: 'SDP' },
+      koalitionspartner: { id: 'gp' as const, beziehung: 60, koalitionsvertragScore: 50, schluesselthemenErfuellt: [] },
+    };
+    const { effectiveJa } = berechneJaBreakdown(state, law, 'fern', 2);
+    expect(effectiveJa).toBeLessThan(50);
+    const result = resolveEingebrachteAbstimmung(state, { gesetzId: 'fern' }, { complexity: 2, milieus: [] });
+    expect(result.log[0].msg).toBe(`FG: Bundestag-Mehrheit verfehlt (${Math.floor(effectiveJa)}%)`);
+  });
+});

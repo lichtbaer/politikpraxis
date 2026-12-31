@@ -516,6 +516,8 @@ function transformVerband(api: VerbandApi): import('../core/types').Verband {
     name: api.name,
     politikfeld_id: api.politikfeld_id,
     beziehung_start: api.beziehung_start,
+    staerke: api.staerke,
+    staerke_eu: api.staerke?.eu,
     tradeoffs: (api.tradeoffs ?? []).map((t) => ({
       key: t.key,
       cost_pk: t.cost_pk ?? 0,

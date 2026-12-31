@@ -1973,7 +1973,7 @@
     "subtitle": "Wirtschaftsverbände und Interessengruppen. Gespräche und Trade-offs beeinflussen Beziehungen und Politikfeld-Druck.",
     "gespraechSuchen": "Gespräch suchen",
     "forderungAnnehmen": "Forderung annehmen",
-    "einfluss": "Einfluss",
+    "einfluss": "Einfluss im Bund",
     "konfliktWarnung": "Konflikt-Partner aktiv",
     "politikfeldDruck": "Politikfeld-Druck",
     "keinAktiverDruck": "Kein aktiver Druck",
@@ -2455,6 +2455,8 @@
     "ultimatumWarning": "Nahe Ultimatum-Schwelle (Stimmung ≤ {{threshold}})"
   },
   "logs": {
+    "misstrauensvotumDroht_one": "Misstrauensvotum droht! Die Opposition hat eine eigene Mehrheit in Reichweite – noch {{count}} Monat bis zum Sturz.",
+    "misstrauensvotumDroht_other": "Misstrauensvotum droht! Die Opposition hat eine eigene Mehrheit in Reichweite – noch {{count}} Monate bis zum Sturz.",
     "legislaturBegonnen": "Neue Legislaturperiode begonnen",
     "koalitionsvertrag": "Koalitionsvertrag unterzeichnet",
     "gesetzeVorbereitung": "{{count}} Gesetzentwürfe in Vorbereitung"

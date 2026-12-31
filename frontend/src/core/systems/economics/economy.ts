@@ -1,3 +1,4 @@
+import { logZeit } from '../../log';
 import type { GameState, KPI, Approval, ZustOffsets } from '../../types';
 import {
   clamp,
@@ -95,7 +96,7 @@ export function applyPendingEffects(state: GameState): GameState {
       // ignorierten ihre Untergrenzen 2 bzw. 10.
       newKpi[p.key] = clamp(newKpi[p.key] + p.delta, ...PENDING_KPI_BOUNDS[p.key]);
       newLog.unshift({
-        time: formatTime(state.month),
+        time: logZeit(state.month),
         msg: `Wirkung spürbar: ${p.label}`,
         type: 'g',
       });
@@ -160,10 +161,4 @@ export function scheduleEffects(
     });
   }
   return { ...state, pending: newPending };
-}
-
-function formatTime(month: number): string {
-  const yr = 2025 + Math.floor((month - 1) / 12);
-  const mo = ((month - 1) % 12) + 1;
-  return `${String(mo).padStart(2, '0')}/${yr}`;
 }

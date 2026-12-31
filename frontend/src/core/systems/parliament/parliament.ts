@@ -500,11 +500,16 @@ function btPassedLog(law: Law, monate: number, complexity: number): string {
   return `${law.kurz} durch Bundestag — Bundesratsabstimmung in ${monate} Monaten${quorum}. Lobbying möglich.`;
 }
 
-/** Log bei verfehltem Bundestags-Quorum */
-function btVerfehltLog(law: Law): string {
+/**
+ * Log bei verfehltem Bundestags-Quorum. `ja` ist das Abstimmungsergebnis nach allen Boni und
+ * Abweichlern, nicht der Basiswert `law.ja`. Abgerundet, damit knapp verfehlte 66,4 % nicht
+ * als erreichte Schwelle erscheinen.
+ */
+function btVerfehltLog(law: Law, ja: number): string {
+  const ergebnis = Math.max(0, Math.floor(ja));
   return istVerfassungsaendernd(law)
-    ? `${law.kurz}: Zweidrittelmehrheit im Bundestag verfehlt (Art. 79 Abs. 2 GG, ${law.ja}%)`
-    : `${law.kurz}: Bundestag-Mehrheit verfehlt (${law.ja}%)`;
+    ? `${law.kurz}: Zweidrittelmehrheit im Bundestag verfehlt (Art. 79 Abs. 2 GG, ${ergebnis}%)`
+    : `${law.kurz}: Bundestag-Mehrheit verfehlt (${ergebnis}%)`;
 }
 
 export function abstimmen(
@@ -579,7 +584,7 @@ export function abstimmen(
     );
     return addLog(
       { ...state, gesetze, ...withPause(state) },
-      btVerfehltLog(law),
+      btVerfehltLog(law, effectiveJa),
       'r',
     );
   }
@@ -708,7 +713,7 @@ export function resolveEingebrachteAbstimmung(
   }
   return addLog(
     { ...newState, ...withPause(state) },
-    btVerfehltLog(law),
+    btVerfehltLog(law, effectiveJa),
     'r',
   );
 }
