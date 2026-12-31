@@ -420,6 +420,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
         content: prev.content,
       });
       if (effect.type === 'toast') toast(effect.message, effect.variant);
+      // Ministerial-Initiative: Mit der Auswahl ist auch das Ereignis erledigt → weiterlaufen
+      const ereignisErledigt = prev.state.activeEvent != null && state.activeEvent == null;
+      if (ereignisErledigt && state.speed === 0 && state.speedBeforePause != null) {
+        return { state: { ...state, speed: state.speedBeforePause, speedBeforePause: undefined } };
+      }
       return { state };
     }),
   doGegenfinanzierungAbbrechen: () =>
@@ -552,8 +557,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
         const sign = pkDelta > 0 ? '+' : '';
         toast(`${event.title ?? 'Ereignis'}: ${sign}${pkDelta} PK`, pkDelta > 0 ? 'success' : 'warning');
       }
-      // SMA-295: Auto-Resume nach Event-Auflösung
-      if (next.speed === 0 && next.speedBeforePause != null) {
+      // SMA-295: Auto-Resume nach Event-Auflösung (nicht, solange die Gegenfinanzierung offen ist)
+      if (!next.pendingGegenfinanzierung && next.speed === 0 && next.speedBeforePause != null) {
         next = { ...next, speed: next.speedBeforePause, speedBeforePause: undefined };
       }
       // Freigeschaltete Gesetze in state.gesetze einfügen

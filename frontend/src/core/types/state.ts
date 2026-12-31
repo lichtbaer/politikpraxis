@@ -512,6 +512,8 @@ export interface GameState {
     /** SMA-403: Nach „Trotzdem einbringen“ im Partner-Widerstand-Modal */
     partnerWiderstandConfirmed?: boolean;
     partnerWiderstandKoalitionsMalus?: number;
+    /** Unterstützte Ministerial-Initiative: Die Auswahl schließt deren Ereignis ab */
+    ministerialInitiative?: boolean;
   };
   wahlergebnis?: number;
   charGespraechCooldowns?: Record<string, number>;
