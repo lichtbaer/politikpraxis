@@ -90,11 +90,13 @@ export function scheduleSektorEffekteFromGesetz(state: GameState, gesetzId: stri
   const w0 = ensureWirtschaft(state);
   const pending = [...w0.pendingSektorDeltas];
   const basisMonat = state.month;
+  // Ausweichroute: nur der umgesetzte Teil des Gesetzes wirkt
+  const wirkung = g?.haushaltsWeg?.wirkung ?? 1;
   for (const e of effekte) {
     if (!WIRTSCHAFT_SEKTOR_IDS.includes(e.sektor as (typeof WIRTSCHAFT_SEKTOR_IDS)[number])) continue;
     pending.push({
       sektor: e.sektor,
-      delta: e.delta,
+      delta: e.delta * wirkung,
       wirkungMonat: basisMonat + Math.max(0, e.verzoegerung_monate),
     });
   }

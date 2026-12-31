@@ -575,6 +575,12 @@
 }
 
 /* Route comparison table */
+/* Schmale Bildschirme: Tabelle scrollt, statt aus der Karte zu laufen */
+.routeTableScroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
 .routeTable {
   width: 100%;
   margin-top: 12px;

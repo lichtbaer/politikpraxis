@@ -54,6 +54,14 @@ describe('AgendaCardActions: Ausweichrouten', () => {
     expect(within(routeRow('game:routes.eu')).getByText('55 %')).toBeTruthy();
   });
 
+  it('zeigt die Kosten für den Bundeshaushalt je Route', () => {
+    renderActions(blockedLaw({ kosten_laufend: 4 }));
+    expect(within(routeRow('game:routes.kommune')).getByText('game:agenda.routeHaushaltJahr')).toBeTruthy();
+    cleanup();
+    renderActions(blockedLaw());
+    expect(within(routeRow('game:routes.kommune')).getByText('game:agenda.routeHaushaltKeine')).toBeTruthy();
+  });
+
   it('Städtebündnis aktiv bei kommunal passendem Gesetz', () => {
     renderActions(blockedLaw());
     const btn = within(routeRow('game:routes.kommune')).getByRole('button') as HTMLButtonElement;

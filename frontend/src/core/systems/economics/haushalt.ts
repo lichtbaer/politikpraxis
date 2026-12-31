@@ -1,4 +1,4 @@
-import type { GameState, ContentBundle, Haushalt, SchuldenbremsenStatus } from '../../types';
+import type { GameState, ContentBundle, Haushalt, HaushaltsWeg, SchuldenbremsenStatus } from '../../types';
 import {
   EINNAHMEN_BASIS,
   SCHULDENBREMSE_SPIELRAUM_BASIS,
@@ -12,6 +12,9 @@ import { scheduleSektorEffekteFromGesetz } from './wirtschaft';
 import { withPause, getAutoPauseLevel } from '../../eventPause';
 import { applyMedienHaushaltKrise } from '../medien/medienEvents';
 import { nextRandom } from '../../rng';
+import { addLog } from '../../log';
+import { formatMrd } from '../../../utils/format';
+import { haushaltsposten } from '../../gesetzHaushalt';
 import { schuldenbremseSpielraumDurchGesetz } from '../legislation/verfassungskompromiss';
 
 /** Erstellt initiales Haushalt-Objekt */
@@ -41,7 +44,11 @@ export function createInitialHaushalt(state: GameState): Haushalt {
 
 export { berechneEinnahmen, berechnePflichtausgaben } from './haushaltBerechnung';
 
-/** Wendet Gesetz-Kosten bei Beschluss an */
+/**
+ * Bucht ein Gesetz in den Bundeshaushalt: bei Beschluss, auf Ausweichrouten bei Abschluss der
+ * Route, bei EU-Richtlinien mit der nationalen Umsetzung. `haushaltsposten` rechnet dabei den
+ * Anteil des Bundes aus.
+ */
 export function applyGesetzKosten(state: GameState, gesetzId: string): GameState {
   const haushalt = state.haushalt;
   if (!haushalt) return state;
@@ -49,10 +56,12 @@ export function applyGesetzKosten(state: GameState, gesetzId: string): GameState
   const gesetz = state.gesetze.find((g) => g.id === gesetzId);
   if (!gesetz) return state;
 
-  const kostenEinmalig = gesetz.kosten_einmalig ?? 0;
-  const kostenLaufend = gesetz.kosten_laufend ?? 0;
-  const einnahmeEffekt = gesetz.einnahmeeffekt ?? 0;
-  const pflichtausgabenDelta = gesetz.pflichtausgaben_delta ?? 0;
+  const {
+    einmalig: kostenEinmalig,
+    laufend: kostenLaufend,
+    einnahmen: einnahmeEffekt,
+    pflichtausgaben: pflichtausgabenDelta,
+  } = haushaltsposten(gesetz);
 
   const einnahmeProz = einnahmeEffekt / EINNAHMEN_BASIS;
   const neuerSteuerpolitikModifikator = haushalt.steuerpolitikModifikator + einnahmeProz;
@@ -65,7 +74,7 @@ export function applyGesetzKosten(state: GameState, gesetzId: string): GameState
 
   // SMA-309: Schuldenbremse-Reform löst Lehmann-Ultimatum aus
   let newState = state;
-  if (gesetzId === 'schuldenbremse_reform') {
+  if (gesetzId === 'schuldenbremse_reform' && !gesetz.haushaltsWeg) {
     newState = { ...newState, lehmannUltimatumBeschleunigt: true };
   }
 
@@ -74,7 +83,8 @@ export function applyGesetzKosten(state: GameState, gesetzId: string): GameState
   newState = { ...newState, gesetzBeschlossenMonat };
 
   // #528: Reform der Schuldenbremse schafft Kreditspielraum (keine Einnahmen)
-  const spielraumDelta = schuldenbremseSpielraumDurchGesetz(gesetz);
+  // Eine GG-Änderung gibt es nur über Bundestag und Bundesrat, nicht über eine Ausweichroute
+  const spielraumDelta = gesetz.haushaltsWeg ? 0 : schuldenbremseSpielraumDurchGesetz(gesetz);
   const neuerSchuldenbremseSpielraum =
     spielraumDelta !== 0
       ? (haushalt.schuldenbremseSpielraum ?? SCHULDENBREMSE_SPIELRAUM_BASIS) + spielraumDelta
@@ -95,6 +105,23 @@ export function applyGesetzKosten(state: GameState, gesetzId: string): GameState
   return scheduleSektorEffekteFromGesetz(out, gesetzId);
 }
 
+/** Bucht ein über eine Ausweichroute umgesetztes Gesetz mit dem Anteil des Bundes (inkl. Protokoll). */
+export function bucheAusweichroute(state: GameState, gesetzId: string, weg: HaushaltsWeg): GameState {
+  const gesetze = state.gesetze.map((g) => (g.id === gesetzId ? { ...g, haushaltsWeg: weg } : g));
+  const s = applyGesetzKosten({ ...state, gesetze }, gesetzId);
+  const law = gesetze.find((g) => g.id === gesetzId);
+  if (!s.haushalt || !law) return s;
+
+  const p = haushaltsposten(law);
+  const jahr = p.laufend + p.pflichtausgaben - p.einnahmen;
+  const teile = [
+    ...(Math.abs(jahr) >= 0.05 ? [`${formatMrd(-jahr)}/Jahr`] : []),
+    ...(Math.abs(p.einmalig) >= 0.05 ? [`${formatMrd(-p.einmalig)} einmalig`] : []),
+  ];
+  if (teile.length === 0) return s;
+  return addLog(s, `Bundeshaushalt: ${law.kurz} ${teile.join(', ')} (Anteil des Bundes)`, 'info');
+}
+
 /** SMA-335: Wendet Konjunktur-Effekte aus beschlossenen Steuergesetzen an (mit Lag) */
 function applyKonjunkturEffekteAusGesetzen(state: GameState): GameState {
   const haushalt = state.haushalt;
@@ -113,7 +140,7 @@ function applyKonjunkturEffekteAusGesetzen(state: GameState): GameState {
     const monat = beschlossenMonat[g.id];
     if (monat == null || state.month < monat + lag) continue;
 
-    konjunkturDelta += effekt;
+    konjunkturDelta += effekt * (g.haushaltsWeg?.wirkung ?? 1);
   }
 
   if (konjunkturDelta === 0) return state;

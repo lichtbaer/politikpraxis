@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { featureActive } from '../../../core/systems/features';
+import { haushaltsposten } from '../../../core/gesetzHaushalt';
 import { Coins, RefreshCw, TrendingUp, Zap, Lightbulb, AlertTriangle, Hourglass } from '../../icons';
 import { formatMrd } from '../../../utils/format';
 import { Erklaerung } from '../Erklaerung/Erklaerung';
@@ -25,8 +26,13 @@ interface AgendaCardEffectsProps {
   jahresbudget: number;
 }
 
-export function AgendaCardEffects({ law, complexity, kongruenz, geschaetztePkKosten, spielraum, jahresbudget }: AgendaCardEffectsProps) {
+export function AgendaCardEffects({ law: gesetz, complexity, kongruenz, geschaetztePkKosten, spielraum, jahresbudget }: AgendaCardEffectsProps) {
   const { t, i18n } = useTranslation(['common', 'game']);
+  // Über eine Ausweichroute beschlossen: Anteil des Bundes statt der vollen Kosten zeigen
+  const posten = haushaltsposten(gesetz);
+  const law = gesetz.haushaltsWeg
+    ? { ...gesetz, kosten_einmalig: posten.einmalig, kosten_laufend: posten.laufend, einnahmeeffekt: posten.einnahmen }
+    : gesetz;
   const zahl = new Intl.NumberFormat(i18n.language === 'en' ? 'en-GB' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   return (

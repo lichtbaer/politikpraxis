@@ -570,7 +570,7 @@ describe('Umsetzung und Vertragsverletzungsverfahren (#539)', () => {
     const alt = { ...basis, eu: { ...basis.eu!, umsetzungsfristen: [
       { gesetzId: 'ee', feldId: 'umwelt_energie', fristMonat: 22, umgesetzt: false },
     ] } };
-    const s = monat(alt, 30);
+    const s = advanceEURoute({ ...alt, month: 30 }, undefined, 3);
     expect(s.eu?.umsetzungsfristen[0].umgesetzt).toBe(true);
     expect(s.log.some(l => l.msg.includes('Vertragsverletzung'))).toBe(false);
   });

@@ -3,6 +3,8 @@ import { addLog } from '../log';
 import { ROUTE_EFFEKT_ANTEIL } from '../constants';
 import { nextRandom } from '../rng';
 import { scheduleEffects } from './economics/economy';
+import { bucheAusweichroute } from './economics/haushalt';
+import { haushaltsWegFuerRoute } from '../gesetzHaushalt';
 import { applyGesetzMedienAkteureNachBeschluss } from './medien/medienEvents';
 
 const ROUTE_COSTS: Record<RouteType, number> = { eu: 28, land: 18, kommune: 10 };
@@ -268,6 +270,7 @@ export function advanceRoutes(
       gesetzId: g.id,
     };
     newState = scheduleEffects(newState, lawForEffects);
+    newState = bucheAusweichroute(newState, g.id, haushaltsWegFuerRoute(route));
     const cx = complexity ?? newState.complexity ?? 4;
     if (content) {
       newState = applyGesetzMedienAkteureNachBeschluss(newState, g, cx, content);

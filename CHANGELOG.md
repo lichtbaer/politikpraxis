@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen am Spiel „Bundesrepublik“. Versionen folgen
 [SemVer](https://semver.org/lang/de/); bis 1.0 können Minor-Versionen
 Spielbalance und Spielstände verändern.
 
+## [Unveröffentlicht]
+
+### Balance
+
+- Ausweichrouten belasten jetzt den Bundeshaushalt: Der Bund zahlt für den umgesetzten Teil des Gesetzes seinen Anteil (Länder-Pilot die Hälfte, Städtebündnis ein Drittel, EU-Ebene abzüglich Kofinanzierung), bei EU-Richtlinien erst mit der nationalen Umsetzung. Das Urteil rechnet mit denselben Beträgen statt mit den vollen Kosten. Die Routentabelle zeigt die Kosten vorab.
+
 ## [0.6.0] – 2026-12-20
 
 ### Neu im Spiel

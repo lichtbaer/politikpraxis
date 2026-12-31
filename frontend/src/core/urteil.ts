@@ -33,6 +33,7 @@ import { featureActive } from './systems/features';
 import { getKoalitionsStanz } from './gesetzAgenda';
 import { berechneKongruenz } from './ideologie';
 import { wertungsBeschlosseneGesetze } from './gesetz';
+import { haushaltsposten } from './gesetzHaushalt';
 
 const NEUTRAL = { wirtschaft: 0, gesellschaft: 0, staat: 0 };
 import { buildKoalitionspartnerContent } from '../data/defaults/koalitionspartner';
@@ -241,14 +242,11 @@ export function berechneWirksamkeit(state: GameState, beschlossen: Law[]): { pun
  * Vorzeichen wie `applyGesetzKosten`: `kosten_laufend` erhöht die laufenden Ausgaben,
  * `kosten_einmalig` mindert den kumulierten Saldo (hier mit einem Zehntel pro Jahr),
  * `einnahmeeffekt` erhöht die Einnahmen, `pflichtausgaben_delta` die Pflichtausgaben.
+ * Auf Ausweichrouten zählt nur der Anteil des Bundes (`haushaltsposten`).
  */
 export function haushaltsWirkung(law: Law): number {
-  return (
-    -(law.kosten_laufend ?? 0) +
-    (law.einnahmeeffekt ?? 0) -
-    (law.pflichtausgaben_delta ?? 0) -
-    (law.kosten_einmalig ?? 0) / 10
-  );
+  const p = haushaltsposten(law);
+  return -p.laufend + p.einnahmen - p.pflichtausgaben - p.einmalig / 10;
 }
 
 /** Solide gedeckte Gegenfinanzierung (Kürzung, Steuer-Kopplung, Überschuss — nicht Schulden) */

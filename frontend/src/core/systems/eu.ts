@@ -1,12 +1,14 @@
 /**
  * EU-Engine (SMA-269): Klima-System, 3-Phasen-Ausweichroute, reaktive Richtlinien, Ratsvorsitz.
  */
-import type { GameState, Verband, ContentBundle, EUEventContent, EURechtsform, EUState } from '../types';
+import type { GameState, Verband, ContentBundle, EUEventContent, EURechtsform, EUState, HaushaltsWeg } from '../types';
 import { withPause, getAutoPauseLevel } from '../eventPause';
 import { addLog } from '../log';
 import { verbrauchePK } from '../pk';
 import { featureActive } from './features';
 import { scheduleEffects } from './economics/economy';
+import { bucheAusweichroute } from './economics/haushalt';
+import { ROUTE_BUNDESANTEIL } from '../constants';
 import { applyGesetzMedienAkteureNachBeschluss } from './medien/medienEvents';
 import { nextRandom } from '../rng';
 import { ROUTE_EFFEKT_ANTEIL, EU_ROUTE_EFFEKT_VERWAESSERT, skaliereEffekte } from './levels';
@@ -154,6 +156,8 @@ export interface EURoutenBewertung {
   umsetzungsMonate: number;
   /** #539: Umsetzung ist Spieleraktion (Richtlinie ab Stufe 3), Frist EU_UMSETZUNGSFRIST_MONATE */
   umsetzungManuell?: boolean;
+  /** Voraussichtlicher Anteil der EU an den Umsetzungskosten (0–1, nach aktuellem EU-Klima) */
+  kofinanzierung?: number;
 }
 
 /** Bewertung für EU-Route (PK-Kosten, Dauer, Erfolgschance, Umsetzung) je Rechtsform */
@@ -184,7 +188,10 @@ export function bewerteEURoute(
   const dauer = Math.max(2, baseDauer + param.dauerMod + mod.dauerBonus);
 
   const umsetzungManuell = param.umsetzungsMonate > 0 && featureActive(complexity, 'eu_reaktiv');
-  return { pkKosten, dauer, erfolgschance, umsetzungsMonate: param.umsetzungsMonate, umsetzungManuell };
+  return {
+    pkKosten, dauer, erfolgschance, umsetzungsMonate: param.umsetzungsMonate, umsetzungManuell,
+    kofinanzierung: berechneKofinanzierung(feldId, state),
+  };
 }
 
 function getStarksterEUVerband(
@@ -331,9 +338,14 @@ export function euKompromissAnbieten(state: GameState, gesetzId: string, complex
   );
 }
 
-function berechneKofinanzierung(feldId: string, state: GameState): number {
+/** Anteil der Umsetzungskosten, den die EU trägt (10–50 % je nach EU-Klima des Politikfelds) */
+export function berechneKofinanzierung(feldId: string, state: GameState): number {
   const klima = state.eu?.klima?.[feldId] ?? 50;
   return Math.min(0.5, 0.1 + (klima / 100) * 0.4);
+}
+
+function euHaushaltsWeg(wirkung: number, kofinanzierung: number): HaushaltsWeg {
+  return { wirkung, bund: ROUTE_BUNDESANTEIL.eu, kofinanzierung };
 }
 
 /** Kofinanzierungs-Log (exportiert für Vorstufen-Boni in parliament) */
@@ -377,6 +389,9 @@ export function resolveEURoute(
       };
       s = scheduleEffects(s, lawForEffects);
     }
+    // Der Bund zahlt die Umsetzung abzüglich EU-Kofinanzierung: Verordnung sofort, Richtlinie
+    // erst mit der nationalen Umsetzung (checkUmsetzungsfristen bzw. umsetzenRichtlinie)
+    const haushaltsWeg = euHaushaltsWeg(effektAnteil, kofinanzierung);
     s = applyEUKofinanzierung(s, kofinanzierung);
 
     klima[feldId] = Math.min(100, (klima[feldId] ?? 50) + 10);
@@ -400,9 +415,10 @@ export function resolveEURoute(
     }
 
     const gesetze = s.gesetze.map(g =>
-      g.id === route.gesetzId ? { ...g, status: 'beschlossen' as const } : g,
+      g.id === route.gesetzId ? { ...g, status: 'beschlossen' as const, haushaltsWeg } : g,
     );
     s = { ...s, gesetze, eu: { ...s.eu!, klima, klimaSperre, umsetzungsfristen, aktiveRoute: null } };
+    if (umsetzungsMonate === 0) s = bucheAusweichroute(s, route.gesetzId, haushaltsWeg);
     const cx = complexity ?? s.complexity ?? 4;
     if (content) {
       const lawDone = s.gesetze.find(g => g.id === route.gesetzId);
@@ -494,19 +510,25 @@ function getEUEventsPool(content: ContentBundle): EUEventContent[] {
 
 /**
  * Umsetzungsfristen ohne Spieleraktion (Stufe 2, Altstände): bei Erreichen der Frist als
- * umgesetzt markieren. Die Wirkung ist bereits beim Beschluss eingeplant.
+ * umgesetzt markieren und die Kosten buchen. Die Wirkung ist bereits beim Beschluss eingeplant.
+ * Altstände ohne `haushaltsWeg` bleiben ungebucht.
  */
 function checkUmsetzungsfristen(state: GameState): GameState {
   if (!state.eu?.umsetzungsfristen?.length) return state;
 
-  let geaendert = false;
+  const faellig: string[] = [];
   const umsetzungsfristen = state.eu.umsetzungsfristen.map(u => {
     if (u.manuell || u.umgesetzt || state.month < u.fristMonat) return u;
-    geaendert = true;
+    faellig.push(u.gesetzId);
     return { ...u, umgesetzt: true };
   });
-  if (!geaendert) return state;
-  return { ...state, eu: { ...state.eu!, umsetzungsfristen } };
+  if (faellig.length === 0) return state;
+  let s: GameState = { ...state, eu: { ...state.eu!, umsetzungsfristen } };
+  for (const id of faellig) {
+    const weg = s.gesetze.find(g => g.id === id)?.haushaltsWeg;
+    if (weg) s = bucheAusweichroute(s, id, weg);
+  }
+  return s;
 }
 
 /** Offene Richtlinien, die der Spieler noch national umsetzen muss (#539) */
@@ -589,6 +611,9 @@ export function umsetzenRichtlinie(state: GameState, gesetzId: string): GameStat
   );
   const verspaetet = s.month > frist.fristMonat;
   s = { ...s, eu: { ...s.eu!, umsetzungsfristen } };
+  s = bucheAusweichroute(
+    s, gesetzId, gesetz.haushaltsWeg ?? euHaushaltsWeg(anteil, berechneKofinanzierung(frist.feldId, s)),
+  );
   return addLog(
     s,
     verspaetet
@@ -643,23 +668,23 @@ export function checkEUEreignisse(
     }
   }
 
-  s = checkUmsetzungsfristen(s);
   s = checkVertragsverletzung(s);
 
   return s;
 }
 
-/** Prüft ob aktive EU-Route abgelaufen ist und löst sie auf */
+/** Automatische Umsetzungen buchen (alle Stufen mit EU-Route), abgelaufene EU-Route auflösen */
 export function advanceEURoute(
   state: GameState,
   content?: ContentBundle,
   complexity?: number,
 ): GameState {
-  const route = state.eu?.aktiveRoute;
-  if (!route) return state;
+  const s = checkUmsetzungsfristen(state);
+  const route = s.eu?.aktiveRoute;
+  if (!route) return s;
 
-  if (state.month >= route.startMonat + route.dauer) {
-    return resolveEURoute(state, content, complexity);
+  if (s.month >= route.startMonat + route.dauer) {
+    return resolveEURoute(s, content, complexity);
   }
-  return state;
+  return s;
 }

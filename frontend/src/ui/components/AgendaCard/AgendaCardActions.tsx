@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { featureActive } from '../../../core/systems/features';
+import { ROUTE_BUNDESANTEIL } from '../../../core/constants';
+import { haushaltsposten, haushaltsWegFuerRoute } from '../../../core/gesetzHaushalt';
+import { formatMrd } from '../../../utils/format';
 import { ROUTE_INFO, ROUTE_EFFEKT_ANTEIL, routeSperrgrund } from '../../../core/systems/levels';
 import {
   istEinspruchsverfahren,
@@ -213,6 +216,7 @@ export function AgendaCardActions({
           </button>
         )}
         {law.status === 'blockiert' && law.blockiert === 'bundesrat' && (
+          <div className={styles.routeTableScroll}>
           <table className={styles.routeTable}>
             <thead>
               <tr>
@@ -220,6 +224,7 @@ export function AgendaCardActions({
                 <th>{t('game:agenda.routeKosten')}</th>
                 <th>{t('game:agenda.routeDauer')}</th>
                 <th>{t('game:agenda.routeWirkung')}</th>
+                <th>{t('game:agenda.routeHaushalt')}</th>
                 <th>{t('game:agenda.routeErfolg')}</th>
                 <th></th>
               </tr>
@@ -235,6 +240,15 @@ export function AgendaCardActions({
                 const sperrgrund = routeSperrgrund(law, route);
                 const canRoute = pk >= cost && !sperrgrund;
                 const chance = route === 'kommune' ? 1 : euBew?.erfolgschance ?? routeErfolgschancen?.[route];
+                const kofinanzierung = euBew?.kofinanzierung ?? 0;
+                const posten = haushaltsposten(law, route === 'eu'
+                  ? { wirkung: ROUTE_EFFEKT_ANTEIL.eu, bund: ROUTE_BUNDESANTEIL.eu, kofinanzierung }
+                  : haushaltsWegFuerRoute(route));
+                const proJahr = posten.laufend + posten.pflichtausgaben - posten.einnahmen;
+                const kostenZeilen = [
+                  ...(Math.abs(proJahr) >= 0.05 ? [t('game:agenda.routeHaushaltJahr', { betrag: formatMrd(-proJahr) })] : []),
+                  ...(Math.abs(posten.einmalig) >= 0.05 ? [t('game:agenda.routeHaushaltEinmalig', { betrag: formatMrd(-posten.einmalig) })] : []),
+                ];
                 return (
                   <tr key={route}>
                     <td>
@@ -284,6 +298,11 @@ export function AgendaCardActions({
                       ) : dur}
                     </td>
                     <td>{Math.round(ROUTE_EFFEKT_ANTEIL[route] * 100)} %</td>
+                    <td title={t(`game:agenda.routeHaushaltTooltip.${route}`, { kofinanzierung: Math.round(kofinanzierung * 100) })}>
+                      {kostenZeilen.length === 0
+                        ? t('game:agenda.routeHaushaltKeine')
+                        : kostenZeilen.map((zeile) => <div key={zeile}>{zeile}</div>)}
+                    </td>
                     <td>
                       {chance == null
                         ? t('game:agenda.routeErfolgUnsicher')
@@ -308,6 +327,7 @@ export function AgendaCardActions({
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 

@@ -168,6 +168,17 @@ Alle Routen laufen als Fortschrittsbalken sichtbar auf den Ebenen-Panels. Mehrer
 | Länder-Pilot | 18 PK / 5 Mo | 30 % + 60 % × Stimmanteil befreundeter Länder (max. 90 %) | 70 % |
 | Städtebündnis | 10 PK / 4 Mo | sicher | 45 % |
 
+**Wer zahlt?** (`frontend/src/core/gesetzHaushalt.ts`, `ROUTE_BUNDESANTEIL`): Auch ein Gesetz auf der Ausweichroute belastet den Bundeshaushalt, aber nur für den umgesetzten Teil und nur mit dem Anteil des Bundes. Haushalt, Urteil und Haushaltskritik rechnen mit denselben Beträgen.
+
+| Route | Bund trägt | Gebucht wird | Vorbild |
+|-------|------------|--------------|---------|
+| EU, Verordnung | 100 % abzüglich EU-Kofinanzierung (10–50 % nach EU-Klima) | beim Beschluss im Rat | Umsetzung ist Sache der Mitgliedstaaten |
+| EU, Richtlinie | wie Verordnung | mit der nationalen Umsetzung (Stufe 2 automatisch, ab Stufe 3 Spieleraktion) | dito |
+| Länder-Pilot | 50 % von 70 % | bei Erfolg des Piloten, sonst nichts | Digitalpakt 2.0 (Bund und Länder je zur Hälfte) |
+| Städtebündnis | ein Drittel von 45 % | bei Abschluss | Städtebauförderung (Bundesanteil 33 1/3 %) |
+
+Die EU kofinanziert nur Ausgaben, keine Einsparungen oder Steueränderungen. Konjunktur- und Sektoreffekte wirken mit dem Wirkungsanteil der Route. Eine Reform der Schuldenbremse schafft über eine Ausweichroute keinen Kreditspielraum. In alten Spielständen bereits abgeschlossene Routen werden nicht nachgebucht.
+
 - **Befreundete Länder:** Land-Beziehung ≥ 50 (falls modelliert), sonst Koalitions-Alignment oder MP-Stimmung ≥ 3. Scheitert der Pilot, fällt das Gesetz in die Bundesrats-Blockade zurück (PK verloren, neue Route möglich).
 - **Städtebündnis nur mit kommunalem Bezug:** Tag `kommunen`/`kommune` und Politikfeld mit kommunaler Zuständigkeit (Soziales, Bildung, Infrastruktur/Verkehr, Gesundheit/Pflege, Umwelt/Energie); Tag `kommune` gilt unabhängig vom Politikfeld. Sonst ist der Button deaktiviert und der Grund wird angezeigt.
 

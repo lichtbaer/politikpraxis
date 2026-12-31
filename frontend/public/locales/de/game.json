@@ -2193,6 +2193,15 @@
     "vermittlungsausschuss": "Vermittlungsausschuss anrufen",
     "vermittlungsausschussTooltip": "Art. 77 Abs. 2 GG: Bei Zustimmungsgesetzen kann die Bundesregierung den Vermittlungsausschuss einmal anrufen. Ein Einigungsvorschlag geht zurück in den Bundesrat, der erneut abstimmt.",
     "routeWirkung": "Wirkung",
+    "routeHaushalt": "Bundeshaushalt",
+    "routeHaushaltJahr": "{{betrag}}/J",
+    "routeHaushaltEinmalig": "{{betrag}} einmalig",
+    "routeHaushaltKeine": "keine Kosten",
+    "routeHaushaltTooltip": {
+      "eu": "Der Bund zahlt die Umsetzung, die EU übernimmt beim aktuellen EU-Klima rund {{kofinanzierung}} % der Ausgaben. Bei einer Richtlinie fallen die Kosten erst mit der nationalen Umsetzung an.",
+      "land": "Es kostet nur der umgesetzte Teil des Gesetzes. Bund und beteiligte Länder teilen sich die Kosten zur Hälfte, wie beim Digitalpakt 2.0.",
+      "kommune": "Es kostet nur der umgesetzte Teil des Gesetzes. Bund, Land und Kommunen zahlen je ein Drittel, wie in der Städtebauförderung."
+    },
     "routeErfolg": "Erfolg",
     "routeErfolgSicher": "sicher",
     "routeErfolgUnsicher": "unsicher",
