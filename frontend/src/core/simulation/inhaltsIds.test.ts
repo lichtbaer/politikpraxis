@@ -40,6 +40,17 @@ describe('Gegenfinanzierung: Ressortkürzung', () => {
     }
   });
 
+  it.each([
+    ['bildung', 'bvd', -5], ['gesundheit', 'pvd', -8], ['arbeit', 'gbd', -10],
+    ['umwelt', 'uvb', -5], ['wirtschaft', 'bdi', -8],
+  ])('%s: genau der Fachverband %s reagiert', (ressort, verband, delta) => {
+    const { vorher, nachher } = kuerze(4, ressort);
+    const geaendert = Object.entries(nachher.verbandsBeziehungen!)
+      .map(([id, wert]) => [id, wert - vorher.verbandsBeziehungen![id]] as const)
+      .filter(([, d]) => d !== 0);
+    expect(geaendert).toEqual([[verband, delta]]);
+  });
+
   it('Arbeit: Gewerkschaftsbund und Arbeitsmilieus reagieren', () => {
     const { vorher, nachher } = kuerze(4, 'arbeit');
     const bez = (s: typeof vorher) => s.verbandsBeziehungen?.gbd ?? 50;
