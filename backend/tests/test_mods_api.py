@@ -43,6 +43,13 @@ async def auth_token():
         return r.json()["access_token"]
 
 
+@pytest.fixture(autouse=True)
+def _mods_enabled(monkeypatch):
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "mods_enabled", True)
+
+
 def _auth_headers(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
 
@@ -191,3 +198,53 @@ async def test_get_mod_content_increments_downloads(
 async def test_get_mod_content_not_found(client: AsyncClient):
     r = await client.get(f"/api/mods/{uuid.uuid4()}/content")
     assert r.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_mods_disabled_returns_404(client: AsyncClient, monkeypatch):
+    from app.config import Settings, get_settings
+
+    assert Settings.model_fields["mods_enabled"].default is False
+    monkeypatch.setattr(get_settings(), "mods_enabled", False)
+    assert (await client.get("/api/mods")).status_code == 404
+
+
+@pytest.mark.asyncio
+@requires_db
+async def test_create_mod_limit_per_user(
+    client: AsyncClient, auth_token: str, monkeypatch
+):
+    monkeypatch.setattr("app.routes.mods.MAX_MODS_PER_USER", 0)
+    r = await client.post(
+        "/api/mods",
+        json={"title": "Zu viel", "content": {}},
+        headers={**_auth_headers(auth_token), "X-Real-IP": "10.9.8.7"},
+    )
+    assert r.status_code == 409
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        {"characters": 5},
+        {"characters": ["x"]},
+        {"events": [{"choices": 1}]},
+        {"events": [{"choices": ["x"]}]},
+        {"events": [{"type": []}]},
+        {"events": [{"choices": [{"type": {}}]}]},
+        {"laws": [{"tags": [[]]}]},
+    ],
+)
+def test_validator_reports_wrong_structure(content):
+    from app.services.mod_validator import validate_mod_content
+
+    assert validate_mod_content(content)
+
+
+def test_mod_text_lengths_limited():
+    from app.schemas.mod import ModCreateRequest
+    from pydantic import ValidationError
+
+    for extra in ({"description": "x" * 5001}, {"version": "1" * 51}):
+        with pytest.raises(ValidationError):
+            ModCreateRequest(title="Test", content={}, **extra)

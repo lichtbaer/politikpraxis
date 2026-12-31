@@ -15,6 +15,9 @@ def hash_secret(value: str) -> str:
 
 def verify_secret(plain: str, hashed: str) -> bool:
     """bcrypt-Verify für Passwort oder Refresh-Token."""
+    # bcrypt lehnt mehr als 72 Byte mit ValueError ab; solche Werte passen nie.
+    if len(plain.encode()) > 72:
+        return False
     return bcrypt.checkpw(plain.encode(), hashed.encode())
 
 

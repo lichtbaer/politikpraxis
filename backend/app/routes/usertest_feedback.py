@@ -74,6 +74,8 @@ async def submit_feedback(
     db.add(entry)
     await db.flush()
     await db.refresh(entry)
+    # Verbindung vor dem Mailversand im Hintergrund freigeben
+    await db.commit()
 
     background_tasks.add_task(
         send_feedback_notification_email,
@@ -95,6 +97,13 @@ async def submit_feedback(
         id=str(entry.id),
         created_at=entry.created_at.isoformat(),
     )
+
+
+def _csv_text(value: str | None) -> str:
+    """Freitext für Tabellenprogramme: nie als Formel interpretieren lassen."""
+    if value and value.lstrip(" ").startswith(("=", "+", "-", "@", "\t", "\r", "\n")):
+        return f"'{value}"
+    return value or ""
 
 
 # --- Admin-geschützte Endpoints ---
@@ -173,10 +182,10 @@ async def export_feedback_csv(db: AsyncSession = Depends(get_db)) -> StreamingRe
                 r.bewertung_gesamt,
                 r.verstaendlichkeit,
                 r.fehler_gemeldet,
-                r.fehler_beschreibung or "",
-                r.positives or "",
-                r.verbesserungen or "",
-                r.sonstiges or "",
+                _csv_text(r.fehler_beschreibung),
+                _csv_text(r.positives),
+                _csv_text(r.verbesserungen),
+                _csv_text(r.sonstiges),
                 str(r.game_stat_id) if r.game_stat_id else "",
                 r.created_at.isoformat(),
             ]

@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import smtplib
+from collections.abc import Awaitable, Callable
 from email.message import EmailMessage
 
 from fastapi import HTTPException, status
@@ -13,6 +14,26 @@ logger = logging.getLogger(__name__)
 
 _SMTP_MAX_RETRIES = 3
 _SMTP_RETRY_BASE_DELAY = 2.0  # Sekunden (exponentiell: 2, 4, 8)
+SMTP_TIMEOUT_SECONDS = 10
+
+
+def ensure_mail_configured() -> None:
+    """503, wenn kein Mailversand möglich ist — unabhängig von der Adresse."""
+    if not get_settings().smtp_host:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="E-Mail-Versand ist nicht konfiguriert",
+        )
+
+
+async def deliver_in_background(
+    send: Callable[[str, str], Awaitable[None]], to_email: str, url: str
+) -> None:
+    """Für BackgroundTasks: Die Antwort ist schon raus, Fehler nur protokollieren."""
+    try:
+        await send(to_email, url)
+    except HTTPException:
+        logger.error("E-Mail konnte nicht zugestellt werden (%s)", send.__name__)
 
 
 async def _send_with_retry(msg: EmailMessage) -> None:
@@ -20,7 +41,9 @@ async def _send_with_retry(msg: EmailMessage) -> None:
     settings = get_settings()
 
     def _send_sync() -> None:
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=30) as smtp:
+        with smtplib.SMTP(
+            settings.smtp_host, settings.smtp_port, timeout=SMTP_TIMEOUT_SECONDS
+        ) as smtp:
             if settings.smtp_use_tls:
                 smtp.starttls()
             if settings.smtp_user:

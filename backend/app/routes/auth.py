@@ -1,7 +1,16 @@
 import logging
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Cookie,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+    status,
+)
 from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -37,7 +46,12 @@ from app.services.auth_service import (
     revoke_refresh_cookie,
     validate_refresh_cookie,
 )
-from app.services.email_service import send_magic_link_email, send_password_reset_email
+from app.services.email_service import (
+    deliver_in_background,
+    ensure_mail_configured,
+    send_magic_link_email,
+    send_password_reset_email,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -72,15 +86,22 @@ def clear_refresh_cookie(response: Response) -> None:
 async def request_magic_link(
     request: Request,
     req: MagicLinkEmailRequest,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ):
     """Sendet Magic Link — immer 200 (keine User-Enumeration)."""
+    ensure_mail_configured()
     user = await get_or_create_user_for_magic_link(db, req.email.lower().strip())
     raw = await create_magic_link_token(db, user)
     verify_url = (
         f"{settings.public_api_base_url.rstrip('/')}/auth/magic-link/verify?token={raw}"
     )
-    await send_magic_link_email(req.email, verify_url)
+    # Vor dem Versand committen: gibt die DB-Verbindung frei, und der Link ist
+    # gültig, sobald die Mail ankommt.
+    await db.commit()
+    background_tasks.add_task(
+        deliver_in_background, send_magic_link_email, req.email, verify_url
+    )
     logger.info("Magic link requested for user %s", user.id)
     return MessageResponse(detail="ok")
 
@@ -118,16 +139,21 @@ async def verify_magic_link(
 async def password_reset_request(
     request: Request,
     req: PasswordResetRequestBody,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ):
     """Immer 200 — keine User-Enumeration. Mail nur wenn ein aktives Konto existiert."""
+    ensure_mail_configured()
     user = await get_user_for_password_reset(db, req.email)
     if user:
         raw = await create_password_reset_token(db, user)
         reset_url = (
             f"{settings.frontend_base_url.rstrip('/')}/passwort-reset?token={raw}"
         )
-        await send_password_reset_email(req.email, reset_url)
+        await db.commit()
+        background_tasks.add_task(
+            deliver_in_background, send_password_reset_email, req.email, reset_url
+        )
     return MessageResponse(detail="ok")
 
 
@@ -236,6 +262,8 @@ async def delete_account(
     await revoke_all_refresh_tokens(db, user.id)
     user_id = user.id
     await delete_user_account(db, user)
+    # Erst bestätigen, wenn die Löschung wirklich gespeichert ist
+    await db.commit()
     clear_refresh_cookie(response)
     logger.info("Account deleted: %s", user_id)
     return MessageResponse(detail="ok")

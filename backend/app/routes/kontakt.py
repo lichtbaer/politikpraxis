@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from app.config import get_settings
 from app.dependencies import client_ip
 from app.schemas.kontakt import KontaktAnfrage, KontaktResponse
+from app.services.email_service import SMTP_TIMEOUT_SECONDS
 from app.services.rate_limit import check_and_record
 
 logger = logging.getLogger(__name__)
@@ -39,7 +40,7 @@ def _send_smtp_sync(
     msg["Subject"] = subject
     msg["Reply-To"] = reply_to
 
-    with smtplib.SMTP(smtp_host, smtp_port, timeout=30) as smtp:
+    with smtplib.SMTP(smtp_host, smtp_port, timeout=SMTP_TIMEOUT_SECONDS) as smtp:
         if smtp_use_tls:
             smtp.starttls()
         if smtp_user:
@@ -51,7 +52,7 @@ def _send_smtp_sync(
 async def kontakt_senden(
     request: Request, body: dict[str, Any] = Body(...)
 ) -> KontaktResponse:
-    website = (body.get("website") or "").strip()
+    website = str(body.get("website") or "").strip()
     if website:
         return KontaktResponse(success=True)
 
@@ -59,7 +60,10 @@ async def kontakt_senden(
         anfrage = KontaktAnfrage.model_validate(body)
     except ValidationError as e:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=e.errors()
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=e.errors(
+                include_url=False, include_context=False, include_input=False
+            ),
         ) from e
 
     ip = client_ip(request)

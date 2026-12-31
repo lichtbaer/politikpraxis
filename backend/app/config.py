@@ -52,6 +52,9 @@ class Settings(BaseSettings):
 
     content_dir: str = "app/content"
 
+    # Mod-API (/api/mods). Im Frontend noch nicht eingebunden, daher standardmäßig aus.
+    mods_enabled: bool = False
+
     # Cookie-Security: explizit steuern (Standard: secure wenn nicht Debug)
     cookie_secure: bool | None = None
 
