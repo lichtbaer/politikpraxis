@@ -83,7 +83,7 @@
     "deleteConfirm": "Konto und alle gespeicherten Daten auf dem Server unwiderruflich löschen?",
     "forgotPassword": "Passwort vergessen?",
     "passwordResetModalTitle": "Passwort zurücksetzen",
-    "passwordResetModalHint": "Gib deine E-Mail-Adresse ein. Falls ein Konto mit Passwort existiert, schicken wir dir einen Link.",
+    "passwordResetModalHint": "Gib deine E-Mail-Adresse ein. Falls ein Konto existiert, schicken wir dir einen Link.",
     "passwordResetModalSent": "Falls ein Konto existiert, haben wir dir einen Link gesendet.",
     "passwordResetSendLink": "Link senden",
     "passwordResetModalBack": "Zurück zur Anmeldung",
@@ -95,7 +95,10 @@
     "newPassword": "Neues Passwort",
     "confirmPassword": "Passwort bestätigen",
     "passwordMismatch": "Passwörter stimmen nicht überein",
-    "passwordTooShort": "Passwort muss mindestens 8 Zeichen haben"
+    "passwordTooShort": "Passwort muss mindestens 8 Zeichen haben",
+    "callbackLoading": "Anmeldung…",
+    "callbackPasswordDropped": "Du bist angemeldet. Weil deine E-Mail-Adresse bisher nicht bestätigt war, gilt das alte Passwort dieses Kontos nicht mehr. Ein neues kannst du bei der Anmeldung über „Passwort vergessen?“ setzen.",
+    "callbackContinue": "Weiter"
   },
   "game": {
     "month": "Monat",

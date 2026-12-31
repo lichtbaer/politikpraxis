@@ -39,7 +39,7 @@ from app.services.auth_service import (
     delete_user_account,
     get_current_user,
     get_or_create_user_for_magic_link,
-    get_user_with_password_by_email,
+    get_user_for_password_reset,
     purge_expired_refresh_tokens,
     register_user,
     revoke_all_refresh_tokens,
@@ -114,17 +114,21 @@ async def verify_magic_link(
     db: AsyncSession = Depends(get_db),
 ):
     """Einmal-Link; setzt Refresh-Cookie und leitet ins Frontend."""
-    user = await consume_magic_link_token(db, token)
-    if not user:
+    result = await consume_magic_link_token(db, token)
+    if not result:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired token"
         )
+    user, password_dropped = result
 
     await revoke_all_refresh_tokens(db, user.id)
     raw = await create_refresh_session(db, user)
 
     cb = f"{settings.frontend_base_url.rstrip('/')}/auth/callback"
-    url = f"{cb}?{urlencode({'magic': 'success'})}"
+    params = {"magic": "success"}
+    if password_dropped:
+        params["password"] = "reset"
+    url = f"{cb}?{urlencode(params)}"
     response = RedirectResponse(url=url, status_code=302)
     attach_refresh_cookie(response, raw)
     return response
@@ -138,9 +142,9 @@ async def password_reset_request(
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ):
-    """Immer 200 — keine User-Enumeration. Mail nur wenn Konto mit Passwort existiert."""
+    """Immer 200 — keine User-Enumeration. Mail nur wenn ein aktives Konto existiert."""
     ensure_mail_configured()
-    user = await get_user_with_password_by_email(db, req.email)
+    user = await get_user_for_password_reset(db, req.email)
     if user:
         raw = await create_password_reset_token(db, user)
         reset_url = (

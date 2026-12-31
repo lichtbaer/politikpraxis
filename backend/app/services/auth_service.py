@@ -5,6 +5,7 @@ import logging
 import time
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
+from typing import Any
 from uuid import UUID
 
 import jwt
@@ -50,38 +51,51 @@ def create_access_token(user_id: str) -> str:
     )
 
 
-def decode_token(token: str) -> str | None:
+def _decode_claims(token: str) -> dict[str, Any] | None:
     try:
-        payload = jwt.decode(
-            token, settings.secret_key, algorithms=[settings.algorithm]
-        )
-        return payload.get("sub")
+        return jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
     except jwt.PyJWTError:
         return None
+
+
+def decode_token(token: str) -> str | None:
+    claims = _decode_claims(token)
+    return claims.get("sub") if claims else None
+
+
+async def get_user_for_token(db: AsyncSession, token: str) -> User | None:
+    """Aktiver User zum Access-Token, sonst None.
+
+    Tokens von vor der E-Mail-Bestätigung gelten nicht mehr: Mit der Bestätigung
+    beginnen alle Sitzungen des Kontos neu.
+    """
+    claims = _decode_claims(token)
+    if not claims or not claims.get("sub"):
+        return None
+    try:
+        user_uuid = UUID(claims["sub"])
+    except ValueError:
+        return None
+    result = await db.execute(select(User).where(User.id == user_uuid))
+    user = result.scalar_one_or_none()
+    if not user or not user.is_active:
+        return None
+    # iat hat Sekundenauflösung, daher auf ganze Sekunden abrunden
+    if user.email_verified_at and claims.get("iat", 0) < int(
+        user.email_verified_at.timestamp()
+    ):
+        return None
+    return user
 
 
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: AsyncSession = Depends(get_db),
 ) -> User:
-    user_id = decode_token(credentials.credentials)
-    if not user_id:
+    user = await get_user_for_token(db, credentials.credentials)
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
-        )
-
-    try:
-        user_uuid = UUID(user_id)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
-        ) from exc
-
-    result = await db.execute(select(User).where(User.id == user_uuid))
-    user = result.scalar_one_or_none()
-    if not user or not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found"
         )
     return user
 
@@ -116,12 +130,12 @@ async def purge_expired_password_reset_tokens(db: AsyncSession) -> None:
     )
 
 
-async def get_user_with_password_by_email(db: AsyncSession, email: str) -> User | None:
-    """Nur Konten mit gesetztem Passwort (kein reiner Magic-Link-Account)."""
+async def get_user_for_password_reset(db: AsyncSession, email: str) -> User | None:
+    """Aktives Konto zur Adresse — auch ohne Passwort, um erstmals eins zu setzen."""
     email = email.lower().strip()
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
-    if not user or not user.password_hash:
+    if not user or not user.is_active:
         return None
     return user
 
@@ -155,11 +169,14 @@ async def consume_password_reset_token(
         return None
     uresult = await db.execute(select(User).where(User.id == row.user_id))
     user = uresult.scalar_one_or_none()
-    if not user or not user.is_active or not user.password_hash:
-        logger.warning("Password reset: user not found, inactive, or no password set")
+    if not user or not user.is_active:
+        logger.warning("Password reset: user not found or inactive")
         return None
+    now = datetime.now(UTC)
     user.password_hash = hash_password(new_password)
-    user.last_login = datetime.now(UTC)
+    user.last_login = now
+    if user.email_verified_at is None:
+        user.email_verified_at = now
     row.used = True
     await db.execute(
         delete(PasswordResetToken).where(
@@ -382,7 +399,15 @@ async def create_magic_link_token(db: AsyncSession, user: User) -> str:
     return raw
 
 
-async def consume_magic_link_token(db: AsyncSession, token: str) -> User | None:
+async def consume_magic_link_token(
+    db: AsyncSession, token: str
+) -> tuple[User, bool] | None:
+    """Löst den Link ein. Gibt (User, Passwort verworfen?) zurück.
+
+    Beim ersten Nachweis der Adresse übernimmt der Postfach-Inhaber das Konto: Ein
+    vorher gesetztes, unbestätigtes Passwort gilt danach nicht mehr. Ein neues lässt
+    sich über den Passwort-Reset setzen.
+    """
     await purge_expired_magic_links(db)
     result = await db.execute(
         select(MagicLink).where(MagicLink.token == _hash_magic_token(token))
@@ -396,10 +421,17 @@ async def consume_magic_link_token(db: AsyncSession, token: str) -> User | None:
     if not user:
         logger.warning("Magic link: user not found")
         return None
-    # Erstmalige Verifizierung: inaktiven Account aktivieren
-    if not user.is_active:
+    now = datetime.now(UTC)
+    password_dropped = False
+    if user.email_verified_at is None:
+        password_dropped = user.password_hash is not None
+        user.password_hash = None
+        user.email_verified_at = now
         user.is_active = True
+    elif not user.is_active:
+        logger.warning("Magic link: account is deactivated")
+        return None
     row.used = True
-    user.last_login = datetime.now(UTC)
+    user.last_login = now
     await db.flush()
-    return user
+    return user, password_dropped
