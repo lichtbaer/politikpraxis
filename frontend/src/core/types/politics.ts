@@ -155,6 +155,8 @@ export interface Verband {
   politikfeld_id: string;
   beziehung_start: number;
   tradeoffs?: VerbandTradeoff[];
+  /** Einfluss 1–5 je Ebene */
+  staerke?: Partial<Record<'bund' | 'eu' | 'laender' | 'kommunen', number>>;
   staerke_eu?: number;
 }
 

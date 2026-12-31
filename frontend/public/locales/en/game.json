@@ -2426,6 +2426,8 @@
     "ultimatumWarning": "Near ultimatum threshold (mood ≤ {{threshold}})"
   },
   "logs": {
+    "misstrauensvotumDroht_one": "Vote of no confidence looming! The opposition has its own majority within reach – {{count}} month until your government falls.",
+    "misstrauensvotumDroht_other": "Vote of no confidence looming! The opposition has its own majority within reach – {{count}} months until your government falls.",
     "legislaturBegonnen": "New legislative period begun",
     "koalitionsvertrag": "Coalition agreement signed",
     "gesetzeVorbereitung": "{{count}} draft laws in preparation"
@@ -2473,7 +2475,7 @@
     "subtitle": "Business associations and interest groups. Conversations and trade-offs affect relationships and policy field pressure.",
     "gespraechSuchen": "Seek conversation",
     "forderungAnnehmen": "Accept demand",
-    "einfluss": "Influence",
+    "einfluss": "Federal influence",
     "konfliktWarnung": "Conflict partner active",
     "politikfeldDruck": "Policy field pressure",
     "keinAktiverDruck": "No active pressure",

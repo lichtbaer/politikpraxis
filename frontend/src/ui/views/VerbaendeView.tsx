@@ -70,10 +70,6 @@ function tradeoffFolgen(
   return folgen;
 }
 
-function getEinflussStaerke(): number {
-  return 3;
-}
-
 interface VerbandskarteProps {
   verband: Verband;
   beziehung: number;
@@ -116,8 +112,7 @@ function Verbandskarte({
     konfliktPartner.length > 0 &&
     beziehung < VERBAND_KONFLIKT_SCHWELLE &&
     month > 1;
-  const staerke = getEinflussStaerke();
-  const dotsEl = <DotRating value={staerke} max={5} />;
+  const einfluss = verband.staerke?.bund;
   const canGespraech = pk >= 10;
   const hasTradeoffs = (verband.tradeoffs?.length ?? 0) > 0;
 
@@ -134,10 +129,14 @@ function Verbandskarte({
           </span>
         </div>
       </div>
-      <div className={styles.einfluss}>
-        <span className={styles.einflussLabel}>{t('game:verbaende.einfluss')}</span>
-        <span className={styles.einflussDots}>{dotsEl}</span>
-      </div>
+      {einfluss !== undefined && (
+        <div className={styles.einfluss}>
+          <span className={styles.einflussLabel}>{t('game:verbaende.einfluss')}</span>
+          <span className={styles.einflussDots} role="img" aria-label={`${einfluss}/5`}>
+            <DotRating value={einfluss} max={5} />
+          </span>
+        </div>
+      )}
       <div className={styles.beziehungsBalken}>
         <div className={styles.balkenLabel}>
           <span>{t('game:bundesrat.beziehung')}</span>

@@ -2,7 +2,7 @@ import type { GameState, ContentBundle, EngineDiagnosticEntry, TickLogEntry } fr
 import { withPause, getAutoPauseLevel } from './eventPause';
 import {
   berechnePkRegen, PK_MAX,
-  HISTORY_MAX_MONTHS, KPI_HISTORY_MAX_MONTHS, MAX_LOG_ENTRIES,
+  HISTORY_MAX_MONTHS, KPI_HISTORY_MAX_MONTHS,
   MISSTRAUENSVOTUM_MONATE, trimHistory, MEDIEN_KLIMA_DEFAULT,
 } from './constants';
 import { applyPendingEffects, applyKPIDrift, recalcApproval, decayZustOffsets, roundKpi } from './systems/economics/economy';
@@ -70,14 +70,9 @@ import { logger } from '../utils/logger';
 import { seedRng } from './rng';
 import { updateAgendaHistoryTrackers } from './systems/agendaHistory';
 import { syncMediaState } from './state';
+import { addLog } from './log';
 
-export { addLog } from './log';
-
-function formatTickTime(month: number): string {
-  const yr = 2025 + Math.floor((month - 1) / 12);
-  const mo = ((month - 1) % 12) + 1;
-  return `${String(mo).padStart(2, '0')}/${yr}`;
-}
+export { addLog };
 
 /** Führt Bundesratsabstimmungen durch, wenn brVoteMonth erreicht (nicht während eines laufenden Vermittlungsverfahrens, #276) */
 function processBundesratVotes(state: GameState, content: ContentBundle, complexity: number): GameState {
@@ -730,13 +725,7 @@ const ENGINE_PIPELINE: EnginePhase[] = [
           const lowMonths = ctx.s.lowApprovalMonths ?? 0;
           if (lowMonths >= 3 && lowMonths < MISSTRAUENSVOTUM_MONATE) {
             const remaining = MISSTRAUENSVOTUM_MONATE - lowMonths;
-            ctx.s = {
-              ...ctx.s,
-              log: [
-                { time: formatTickTime(ctx.s.month), msg: `⚠ Misstrauensvotum droht! Noch ${remaining} Monat(e) unter 20% bis zum Sturz.`, type: 'danger' },
-                ...ctx.s.log,
-              ].slice(0, MAX_LOG_ENTRIES),
-            };
+            ctx.s = addLog(ctx.s, 'game:logs.misstrauensvotumDroht', 'danger', { count: remaining });
           }
         },
       },

@@ -16,7 +16,7 @@ const MILIEU_LABELS: Record<MilieuKey, string> = {
  * Primäre Milieus (Index 0) bekommen vollen Gain, sekundäre halben Gain.
  */
 const MILIEU_KEY_MAP: Record<MilieuKey, string[]> = {
-  arbeit: ['arbeit', 'soziale_mitte', 'prekaere'],
+  arbeit: ['soziale_mitte', 'prekaere'],
   mitte: ['buergerliche_mitte', 'soziale_mitte', 'leistungstraeger'],
   prog: ['postmaterielle', 'soziale_mitte'],
 };
@@ -57,7 +57,8 @@ export function medienkampagne(state: GameState, milieu: MilieuKey): GameState {
     const milieuZustimmung = { ...newState.milieuZustimmung };
     for (let i = 0; i < MILIEU_KEY_MAP[milieu].length; i++) {
       const milieuId = MILIEU_KEY_MAP[milieu][i];
-      const current = milieuZustimmung[milieuId] ?? 50;
+      const current = milieuZustimmung[milieuId];
+      if (current === undefined) continue; // Milieu gibt es auf dieser Stufe nicht
       const effectiveGain = i === 0 ? gain : Math.floor(gain / 2);
       milieuZustimmung[milieuId] = Math.min(100, current + effectiveGain);
     }
