@@ -55,8 +55,10 @@ async def admin_audit_log(
 
 router = APIRouter(
     dependencies=[
-        Depends(verify_admin),
+        # Reihenfolge zählt: FastAPI löst Dependencies der Reihe nach auf. Das Limit
+        # steht vor der Anmeldung, damit jede Anfrage gezählt wird.
         Depends(admin_rate_limit),
+        Depends(verify_admin),
         Depends(admin_audit_log),
     ]
 )

@@ -27,6 +27,11 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(
         Boolean(), nullable=False, server_default="true"
     )
+    # Zeitpunkt, zu dem der Zugriff auf das Postfach erstmals nachgewiesen wurde
+    # (Magic-Link oder Passwort-Reset). NULL = Adresse noch unbestätigt.
+    email_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     # Brute-force protection: failed login counter + temporary lockout
     failed_login_attempts: Mapped[int] = mapped_column(
         Integer(), nullable=False, server_default="0"

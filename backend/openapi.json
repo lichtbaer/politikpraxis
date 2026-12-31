@@ -6608,7 +6608,7 @@
     },
     "/api/auth/password-reset/request": {
       "post": {
-        "description": "Immer 200 — keine User-Enumeration. Mail nur wenn Konto mit Passwort existiert.",
+        "description": "Immer 200 — keine User-Enumeration. Mail nur wenn ein aktives Konto existiert.",
         "operationId": "password_reset_request_api_auth_password_reset_request_post",
         "requestBody": {
           "content": {
