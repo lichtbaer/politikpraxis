@@ -1,6 +1,7 @@
 """FastAPI-Dependencies (z.B. Admin Basic-Auth, optionale User-Auth, Client-IP, Locale)."""
 
-from uuid import UUID
+import logging
+import secrets
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi.security import (
@@ -9,20 +10,23 @@ from fastapi.security import (
     HTTPBasicCredentials,
     HTTPBearer,
 )
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.db.database import get_db
 from app.models.user import User
-from app.services.auth_service import decode_token
+from app.services.auth_service import get_user_for_token
 from app.services.content_db_service import VALID_LOCALES
+
+_audit_logger = logging.getLogger("bundesrepublik.admin.audit")
 
 security = HTTPBasic()
 optional_bearer = HTTPBearer(auto_error=False)
 
 
-async def verify_admin(credentials: HTTPBasicCredentials = Depends(security)) -> str:
+async def verify_admin(
+    request: Request, credentials: HTTPBasicCredentials = Depends(security)
+) -> str:
     """Prüft Admin Basic-Auth. Credentials aus ADMIN_USER, ADMIN_PASSWORD."""
     settings = get_settings()
     if not settings.admin_password:
@@ -30,8 +34,6 @@ async def verify_admin(credentials: HTTPBasicCredentials = Depends(security)) ->
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Admin-API nicht konfiguriert (ADMIN_PASSWORD fehlt)",
         )
-    import secrets
-
     user_ok = secrets.compare_digest(
         credentials.username.encode("utf-8"), settings.admin_user.encode("utf-8")
     )
@@ -39,6 +41,10 @@ async def verify_admin(credentials: HTTPBasicCredentials = Depends(security)) ->
         credentials.password.encode("utf-8"), settings.admin_password.encode("utf-8")
     )
     if not (user_ok and pass_ok):
+        # Kein Benutzername im Log: dort landet leicht versehentlich ein Passwort.
+        _audit_logger.warning(
+            "ADMIN_LOGIN_FAILED ip=%s path=%s", client_ip(request), request.url.path
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Ungültige Admin-Credentials",
@@ -54,18 +60,7 @@ async def get_optional_user(
     """Optionale JWT-Auth: gibt User zurück wenn gültig, sonst None."""
     if not credentials:
         return None
-    user_id = decode_token(credentials.credentials)
-    if not user_id:
-        return None
-    try:
-        user_uuid = UUID(user_id)
-    except ValueError:
-        return None
-    result = await db.execute(select(User).where(User.id == user_uuid))
-    user = result.scalar_one_or_none()
-    if not user or not user.is_active:
-        return None
-    return user
+    return await get_user_for_token(db, credentials.credentials)
 
 
 def client_ip(request: Request) -> str:

@@ -213,6 +213,46 @@ async def test_admin_rate_limit_dependency_blocks_after_limit(monkeypatch):
     await _clear_bucket(ip)
 
 
+@requires_db
+@pytest.mark.asyncio
+@pytest.mark.parametrize("auth", [None, ("admin", "falsch")])
+async def test_admin_rate_limit_counts_every_request(monkeypatch, caplog, auth):
+    """Das Limit zählt unabhängig vom Ergebnis der Anmeldung."""
+    from app.config import get_settings
+    from app.main import app
+
+    monkeypatch.setenv("ADMIN_USER", "admin")
+    monkeypatch.setenv("ADMIN_PASSWORD", "test")
+    get_settings.cache_clear()
+    ip = "203.0.113.56"
+    await _clear_bucket(ip)
+    monkeypatch.setattr(
+        admin_rate_limit_service,
+        "time",
+        SimpleNamespace(time=lambda: 1_700_000_000.0),
+    )
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        with caplog.at_level(logging.WARNING, logger="bundesrepublik.admin.audit"):
+            codes = [
+                (
+                    await client.get(
+                        "/api/admin/chars", headers={"x-real-ip": ip}, auth=auth
+                    )
+                ).status_code
+                for _ in range(ADMIN_RATE_LIMIT + 1)
+            ]
+    assert codes == [401] * ADMIN_RATE_LIMIT + [429]
+    logged = [r for r in caplog.records if "ADMIN_LOGIN_FAILED" in r.message]
+    assert len(logged) == (ADMIN_RATE_LIMIT if auth else 0)
+    assert all(ip in r.message and "falsch" not in r.message for r in logged)
+
+    get_settings.cache_clear()
+    await _clear_bucket(ip)
+
+
 # ---------------------------------------------------------------------------
 # admin_audit_log: Logging für Schreib-Operationen (unverändert, In-Process)
 # ---------------------------------------------------------------------------

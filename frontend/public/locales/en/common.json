@@ -83,7 +83,7 @@
     "deleteConfirm": "Permanently delete your account and all server-side data?",
     "forgotPassword": "Forgot password?",
     "passwordResetModalTitle": "Reset password",
-    "passwordResetModalHint": "Enter your email. If an account with a password exists, we will send you a link.",
+    "passwordResetModalHint": "Enter your email address. If an account exists, we will send you a link.",
     "passwordResetModalSent": "If an account exists, we have sent you a link.",
     "passwordResetSendLink": "Send link",
     "passwordResetModalBack": "Back to sign-in",
@@ -95,7 +95,10 @@
     "newPassword": "New password",
     "confirmPassword": "Confirm password",
     "passwordMismatch": "Passwords do not match",
-    "passwordTooShort": "Password must be at least 8 characters"
+    "passwordTooShort": "Password must be at least 8 characters",
+    "callbackLoading": "Signing in…",
+    "callbackPasswordDropped": "You are signed in. Because your email address had not been confirmed before, the old password of this account no longer works. You can set a new one via “Forgot password?” when signing in.",
+    "callbackContinue": "Continue"
   },
   "game": {
     "month": "Month",

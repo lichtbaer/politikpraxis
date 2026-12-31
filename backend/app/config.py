@@ -6,6 +6,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 _logger = logging.getLogger(__name__)
 
 
+# Kürzere Admin-Passwörter lösen beim Start eine Warnung aus
+MIN_ADMIN_PASSWORD_LENGTH = 16
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -107,6 +111,12 @@ def get_settings() -> Settings:
             raise ValueError(
                 "Unsichere Produktionskonfiguration — Server wird nicht gestartet:\n"
                 + "\n".join(f"  - {p}" for p in problems)
+            )
+        if len(s.admin_password) < MIN_ADMIN_PASSWORD_LENGTH:
+            _logger.warning(
+                "ADMIN_PASSWORD ist kürzer als %d Zeichen — "
+                "empfohlen: openssl rand -base64 24",
+                MIN_ADMIN_PASSWORD_LENGTH,
             )
         if not s.smtp_host:
             _logger.warning(

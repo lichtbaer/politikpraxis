@@ -493,7 +493,7 @@ export interface paths {
         put?: never;
         /**
          * Password Reset Request
-         * @description Immer 200 — keine User-Enumeration. Mail nur wenn Konto mit Passwort existiert.
+         * @description Immer 200 — keine User-Enumeration. Mail nur wenn ein aktives Konto existiert.
          */
         post: operations["password_reset_request_api_auth_password_reset_request_post"];
         delete?: never;
