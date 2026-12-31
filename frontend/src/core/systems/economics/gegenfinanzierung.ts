@@ -31,14 +31,14 @@ const RESSORT_KUERZUNGEN: Record<string, RessortKuerzung> = {
     kosten_einsparung: 8,
     minister_mood: -2,
     milieu_reaktionen: { prog: -2, mitte: -1, arbeit: -1 },
-    verbands_reaktionen: { gbd: -5 },
+    verbands_reaktionen: { bvd: -5 },
     medienklima_delta: -2,
   },
   gesundheit: {
     kosten_einsparung: 12,
     minister_mood: -2,
     milieu_reaktionen: { prog: -3, mitte: -2, arbeit: -2 },
-    verbands_reaktionen: { gbd: -8 },
+    verbands_reaktionen: { pvd: -8 },
     medienklima_delta: -3,
   },
   arbeit: {
@@ -52,7 +52,7 @@ const RESSORT_KUERZUNGEN: Record<string, RessortKuerzung> = {
     kosten_einsparung: 5,
     minister_mood: -2,
     milieu_reaktionen: { prog: -3, mitte: -1 },
-    verbands_reaktionen: { gbd: -5 },
+    verbands_reaktionen: { uvb: -5 },
     medienklima_delta: -2,
   },
   wirtschaft: {
