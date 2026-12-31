@@ -4,7 +4,7 @@ import { getEventNamespace } from '../../eventNamespaces';
 import { addLog } from '../../engine';
 import { withPause, getAutoPauseLevel } from '../../eventPause';
 import { applyMoodChange } from '../kabinett/characters';
-import { resolveMinisterialInitiative } from '../legislation/ministerialInitiativen';
+import { gegenfinanzierungFuerInitiative, resolveMinisterialInitiative } from '../legislation/ministerialInitiativen';
 import { resolveMinisterAgenda, AGENDA_EVENT_PREFIX } from '../kabinett/ministerAgenden';
 import { resolveMisstrauensvotum } from '../election/election';
 import { startKommunalPilot } from '../legislation/gesetzLebenszyklus';
@@ -583,6 +583,10 @@ function wendeEventOptionAn(
 
   // Ministerial-Initiative: eigene Auflösung
   if (choice.ministerialAction && state.aktiveMinisterialInitiative && event.id.startsWith('mi_')) {
+    if (choice.ministerialAction === 'unterstuetzen' && medienContent) {
+      const mitAuswahl = gegenfinanzierungFuerInitiative(state, medienContent, complexity);
+      if (mitAuswahl) return mitAuswahl;
+    }
     return resolveMinisterialInitiative(state, choice.ministerialAction);
   }
 

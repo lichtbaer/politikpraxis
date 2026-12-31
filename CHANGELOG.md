@@ -10,6 +10,10 @@ Spielbalance und Spielstände verändern.
 
 - Ausweichrouten belasten jetzt den Bundeshaushalt: Der Bund zahlt für den umgesetzten Teil des Gesetzes seinen Anteil (Länder-Pilot die Hälfte, Städtebündnis ein Drittel, EU-Ebene abzüglich Kofinanzierung), bei EU-Richtlinien erst mit der nationalen Umsetzung. Das Urteil rechnet mit denselben Beträgen statt mit den vollen Kosten. Die Routentabelle zeigt die Kosten vorab.
 
+### Fehlerbehebungen
+
+- Unterstützte Minister-Initiativen fragen jetzt wie jedes andere Gesetz nach einer Gegenfinanzierung. Wer die Auswahl abbricht, entscheidet erneut über die Initiative.
+
 ## [0.6.0] – 2026-12-20
 
 ### Neu im Spiel

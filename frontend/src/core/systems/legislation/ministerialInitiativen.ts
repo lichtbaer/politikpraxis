@@ -1,12 +1,20 @@
-import type { GameState, Character, MinisterialInitiative } from '../../types';
+import type { GameState, Character, ContentBundle, MinisterialInitiative } from '../../types';
 import { addLog } from '../../engine';
 import { withPause } from '../../eventPause';
 import { einbringen } from '../parliament/parliament';
 import { featureActive } from '../features';
 import { resolveCharById } from '../kabinett/characters';
 import { nextRandom } from '../../rng';
+import {
+  berechneOptionen,
+  brauchtGegenfinanzierung,
+  gegenfinanzierungsBedarf,
+} from '../economics/gegenfinanzierung';
+import { getVorstufenBoni } from './gesetzLebenszyklus';
 
 const COOLDOWN_MONTHS = 8;
+/** PK-Rabatt beim Einbringen einer unterstützten Initiative */
+const INITIATIVE_PK_RABATT = 0.2;
 
 /** Zählt erfüllte Bedingungen einer Initiative für einen Charakter */
 function countBedingungen(init: MinisterialInitiative, char: Character): number {
@@ -116,6 +124,36 @@ export function checkMinisterialInitiativen(
   return state;
 }
 
+/** PK-Kosten einer unterstützten Initiative (wie `einbringen` mit `pkRabatt`) */
+export function initiativePkKosten(state: GameState, gesetzId: string): number {
+  return Math.max(2, Math.round(20 * (1 - INITIATIVE_PK_RABATT)) - getVorstufenBoni(state, gesetzId).pkKostenRabatt);
+}
+
+/**
+ * Auch ein Ministergesetz braucht ab Stufe 2 eine Gegenfinanzierung. Öffnet die Auswahl, bevor
+ * die Initiative unterstützt wird; `null`, wenn keine nötig ist. Das Ereignis bleibt offen: Wer
+ * die Auswahl abbricht, steht wieder vor der Initiative, und nichts ist angewandt.
+ */
+export function gegenfinanzierungFuerInitiative(
+  state: GameState,
+  content: ContentBundle,
+  complexity: number,
+): GameState | null {
+  const law = state.gesetze.find(g => g.id === state.aktiveMinisterialInitiative?.gesetzId);
+  if (!law || law.status !== 'entwurf') return null;
+  if (!featureActive(complexity, 'gegenfinanzierung') || !brauchtGegenfinanzierung(law)) return null;
+  return {
+    ...state,
+    pendingGegenfinanzierung: {
+      gesetzId: law.id,
+      optionen: berechneOptionen(state, law, content, complexity),
+      kosten: gegenfinanzierungsBedarf(law),
+      pkKosten: initiativePkKosten(state, law.id),
+      ministerialInitiative: true,
+    },
+  };
+}
+
 /**
  * Spieler-Reaktion auf Ministerial-Initiative.
  */
@@ -149,7 +187,7 @@ export function resolveMinisterialInitiative(
       aktiveMinisterialInitiative: null,
       activeEvent: null,
     };
-    newState = einbringen(newState, mi.gesetzId, { pkRabatt: 0.2 });
+    newState = einbringen(newState, mi.gesetzId, { pkRabatt: INITIATIVE_PK_RABATT });
     return addLog(newState, `${char.name}s Initiative unterstützt — Gesetz eingebracht`, 'g');
   }
 

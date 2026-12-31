@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { makeState, makeLaw } from '../test-helpers';
+import { makeChar, makeState, makeLaw } from '../test-helpers';
+import { resolveEvent } from '../systems/events/events';
 import {
   einbringenCommand,
   gegenfinanzierungAuswaehlenCommand,
@@ -8,7 +9,7 @@ import {
 } from './einbringen';
 import { DEFAULT_CONTENT } from '../../data/defaults/scenarios';
 import type { GegenfinanzierungsOption } from '../systems/economics/gegenfinanzierung';
-import type { GameState, Law } from '../types';
+import type { EventChoice, GameEvent, GameState, Law } from '../types';
 
 const AUSRICHTUNG = { wirtschaft: 0, gesellschaft: 0, staat: 0 };
 
@@ -459,5 +460,63 @@ describe('Einbringen-Reihenfolge: Partner vor Gegenfinanzierung, PK vor allem', 
     expect(res.state.gesetze.find((g) => g.id === 'teure')?.status).toBe('entwurf');
     expect(res.state.pendingGegenfinanzierung).toBeUndefined();
     expect(res.effect.type === 'toast' && res.effect.variant).toBe('warning');
+  });
+});
+
+describe('Gegenfinanzierung bei Ministerial-Initiativen', () => {
+  const ereignis = { id: 'mi_x', title: 'Initiative', choices: [] } as unknown as GameEvent;
+  const unterstuetzen = { label: '', desc: '', cost: 0, type: 'primary', effect: {}, log: '', ministerialAction: 'unterstuetzen' } as EventChoice;
+  const mitInitiative = (law: Law, pk = 50) =>
+    makeState({
+      pk,
+      chars: [makeChar({ id: 'wm', mood: 2 })],
+      gesetze: [law],
+      activeEvent: ereignis,
+      aktiveMinisterialInitiative: { initId: 'x', charId: 'wm', gesetzId: law.id },
+    });
+  const unterstuetze = (s: GameState) =>
+    resolveEvent(s, ereignis, unterstuetzen, { complexity: 3, contentBundle: DEFAULT_CONTENT });
+  const waehle = (s: GameState) =>
+    gegenfinanzierungAuswaehlenCommand(s, {
+      gesetzId: 'teure',
+      option: (s.pendingGegenfinanzierung!.optionen as GegenfinanzierungsOption[]).find((o) => o.key === 'schulden')!,
+      ausrichtung: AUSRICHTUNG,
+      complexity: 3,
+      content: DEFAULT_CONTENT,
+    });
+
+  it('fragt vor dem Einbringen und wendet bis zur Auswahl nichts an', () => {
+    const start = mitInitiative(teureLaw());
+    const offen = unterstuetze(start);
+    expect(offen.pendingGegenfinanzierung).toMatchObject({ gesetzId: 'teure', pkKosten: 16 });
+    // Abbrechen entfernt nur die Auswahl → das Ereignis steht unverändert wieder da
+    expect({ ...offen, pendingGegenfinanzierung: undefined }).toEqual({ ...start, pendingGegenfinanzierung: undefined });
+  });
+
+  it('bringt das Gesetz nach der Auswahl mit Initiativen-Rabatt ein', () => {
+    const start = mitInitiative(teureLaw());
+    const { state: s } = waehle(unterstuetze(start));
+    expect(s.gesetze[0].status).toBe('eingebracht');
+    expect(start.pk - s.pk).toBe(16);
+    expect(s.gegenfinanzierungWahl?.teure).toBe('schulden');
+    expect(s.haushalt!.schuldenbremseSpielraum).toBe(start.haushalt!.schuldenbremseSpielraum! - 3);
+    expect(s.chars[0].mood).toBe(4);
+    expect(s.activeEvent).toBeNull();
+    expect(s.pendingGegenfinanzierung).toBeUndefined();
+  });
+
+  it('zu wenig PK: keine Schulden, Ereignis bleibt offen', () => {
+    const start = mitInitiative(teureLaw(), 10);
+    const { state: s, effect } = waehle(unterstuetze(start));
+    expect(effect).toMatchObject({ type: 'toast', variant: 'warning' });
+    expect(s.gesetze[0].status).toBe('entwurf');
+    expect(s.haushalt).toEqual(start.haushalt);
+    expect(s.activeEvent).toBe(ereignis);
+  });
+
+  it('ohne Finanzierungsbedarf wie bisher direkt', () => {
+    const s = unterstuetze(mitInitiative(simpleLaw()));
+    expect(s.pendingGegenfinanzierung).toBeUndefined();
+    expect(s.gesetze[0].status).toBe('eingebracht');
   });
 });

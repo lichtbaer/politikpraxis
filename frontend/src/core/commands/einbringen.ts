@@ -30,6 +30,7 @@ import { getMedienPkZusatzkosten } from '../systems/medien/medienAkteure';
 import { getVorstufenBoni } from '../systems/legislation/gesetzLebenszyklus';
 import { featureActive } from '../systems/features';
 import { koalitionsrunde } from '../systems/koalition';
+import { initiativePkKosten, resolveMinisterialInitiative } from '../systems/legislation/ministerialInitiativen';
 
 /** Toast-Feedback für Store-Aktionen — keine direkten UI-Importe in der Command-Schicht */
 export type CommandEffect =
@@ -267,7 +268,10 @@ export function gegenfinanzierungAuswaehlenCommand(
   const law = state.gesetze.find((g) => g.id === gesetzId);
   if (!law) return { state, effect: { type: 'none' } };
 
-  const pkKosten = einbringenPkKosten(state, gesetzId, ausrichtung, complexity);
+  const initiative = pendingGegenfinanzierung.ministerialInitiative === true;
+  const pkKosten = initiative
+    ? initiativePkKosten(state, gesetzId)
+    : einbringenPkKosten(state, gesetzId, ausrichtung, complexity);
   if (state.pk < pkKosten) {
     return { state: { ...state, pendingGegenfinanzierung: undefined }, effect: pkZuWenig(pkKosten, state.pk) };
   }
@@ -285,7 +289,7 @@ export function gegenfinanzierungAuswaehlenCommand(
 
   let s = wendeGegenfinanzierungAn(state, law, option, subOption, complexity, content);
   s = { ...s, pendingGegenfinanzierung: undefined };
-  s = einbringen(s, gesetzId, ctx);
+  s = initiative ? resolveMinisterialInitiative(s, 'unterstuetzen') : einbringen(s, gesetzId, ctx);
   const newLaw = s.gesetze.find((g) => g.id === gesetzId);
   if (newLaw && newLaw.status !== 'entwurf') {
     // Mehrperspektiven-Urteil (Solidität): gewählte Gegenfinanzierung festhalten
