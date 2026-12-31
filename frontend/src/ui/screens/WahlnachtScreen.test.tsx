@@ -26,6 +26,11 @@ vi.mock('./KanzlerbilanzBeat', () => ({
     React.createElement('button', { 'data-testid': 'kanzlerbilanz', onClick: props.onWeiter }, 'zurück'),
 }));
 
+vi.mock('../components/Nachbesprechung/Nachbesprechung', () => ({
+  Nachbesprechung: (props: { onWeiter: () => void }) =>
+    React.createElement('button', { 'data-testid': 'nachbesprechung', onClick: props.onWeiter }, 'weiter'),
+}));
+
 import { WahlnachtScreen } from './WahlnachtScreen';
 import { useGameStore } from '../../store/gameStore';
 import { SpielauswertungScreen } from './SpielauswertungScreen';
@@ -79,6 +84,9 @@ describe('WahlnachtScreen — vorzeitiges Spielende (#482)', () => {
     setupStore({ spielendeGrund: 'misstrauensvotum' });
     render(<WahlnachtScreen />);
 
+    // #562: erst die Nachbesprechung, dann die Punkte
+    expect(screen.queryByTestId('auswertung')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('nachbesprechung'));
     expect(screen.getByTestId('auswertung')).toHaveAttribute('data-vorzeitig', 'true');
     expect(vi.mocked(SpielauswertungScreen).mock.calls[0][0]).toMatchObject({
       gewonnen: false,
@@ -90,6 +98,7 @@ describe('WahlnachtScreen — vorzeitiges Spielende (#482)', () => {
     setupStore({ spielendeGrund: 'koalitionsbruch' });
     render(<WahlnachtScreen />);
 
+    fireEvent.click(screen.getByTestId('nachbesprechung'));
     fireEvent.click(screen.getByText('game:wahlnacht.weiterKanzlerbilanz'));
     expect(screen.getByTestId('kanzlerbilanz')).toBeInTheDocument();
     expect(screen.queryByText('game:endScreen.gestuerzt')).not.toBeInTheDocument();
@@ -97,6 +106,11 @@ describe('WahlnachtScreen — vorzeitiges Spielende (#482)', () => {
     fireEvent.click(screen.getByTestId('kanzlerbilanz'));
     expect(screen.getByText('game:endScreen.gestuerzt')).toBeInTheDocument();
     expect(screen.queryByText('game:wahlnacht.hochrechnung')).not.toBeInTheDocument();
+
+    // Zurück aus der Kanzlerbilanz führt zur Auswertung, nicht erneut in die Nachbesprechung
+    expect(screen.getByTestId('auswertung')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('game:nachbesprechung.nochmal'));
+    expect(screen.getByTestId('nachbesprechung')).toBeInTheDocument();
   });
 });
 

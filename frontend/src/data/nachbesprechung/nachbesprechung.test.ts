@@ -43,3 +43,14 @@ describe('Quellen und Werte', () => {
     expect(SPIELZIEL_WAHLBONUS_MAX).toBe(SPIELZIEL_WAHLMALUS_MAX);
   });
 });
+
+describe('Bedientexte (#562)', () => {
+  const schluessel = (o: object, pfad = ''): string[] =>
+    Object.entries(o).flatMap(([k, v]) =>
+      typeof v === 'object' && v !== null ? schluessel(v, `${pfad}${k}.`) : [`${pfad}${k}`],
+    );
+
+  it('haben in beiden Sprachen dieselben Schlüssel', () => {
+    expect(schluessel(en.nachbesprechung).sort()).toEqual(schluessel(de.nachbesprechung).sort());
+  });
+});

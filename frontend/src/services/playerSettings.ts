@@ -8,11 +8,14 @@ export interface PlayerSettings {
   monatszusammenfassung: boolean;
   /** #281: Narrative Just-in-Time-Hinweise (GameTips) anzeigen (Standard: an) */
   hintsEnabled: boolean;
+  /** #562: Vertiefungskarten der Nachbesprechung immer zeigen statt nur auf Knopfdruck (Standard: aus) */
+  vertiefungImmer: boolean;
 }
 
 const DEFAULTS: PlayerSettings = {
   monatszusammenfassung: true,
   hintsEnabled: true,
+  vertiefungImmer: false,
 };
 
 function readRaw(): Partial<PlayerSettings> {
@@ -38,6 +41,8 @@ export function loadPlayerSettings(): PlayerSettings {
         : DEFAULTS.monatszusammenfassung,
     hintsEnabled:
       typeof raw.hintsEnabled === 'boolean' ? raw.hintsEnabled : DEFAULTS.hintsEnabled,
+    vertiefungImmer:
+      typeof raw.vertiefungImmer === 'boolean' ? raw.vertiefungImmer : DEFAULTS.vertiefungImmer,
   };
 }
 
