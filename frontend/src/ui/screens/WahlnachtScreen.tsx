@@ -13,7 +13,8 @@ import { DEFAULT_ELECTION_THRESHOLD } from '../../core/constants';
 import type { SpielendeGrund } from '../../core/types';
 import { SpielauswertungScreen } from './SpielauswertungScreen';
 import { KanzlerbilanzBeat } from './KanzlerbilanzBeat';
-import { Nachbesprechung, type Notizen } from '../components/Nachbesprechung/Nachbesprechung';
+import { Nachbesprechung } from '../components/Nachbesprechung/Nachbesprechung';
+import type { Notizen } from '../components/Nachbesprechung/Karten';
 import { generateConfettiPieces, type ConfettiPiece } from './wahlnachtConfetti';
 import styles from './WahlnachtScreen.module.css';
 

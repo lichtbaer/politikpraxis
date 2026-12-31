@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../../store/gameStore';
 import { useUIStore, type Theme } from '../../store/uiStore';
 import { PARTEI_STARTPUNKTE, SPIELBARE_PARTEIEN } from '../../data/defaults/parteien';
 import { GeschlechtAuswahl, type KanzlerGeschlecht } from '../components/GeschlechtAuswahl/GeschlechtAuswahl';
+import { StufenAuswahl } from '../components/StufenAuswahl/StufenAuswahl';
 import { istStufeVerfuegbar } from '../../config/playtest';
+import { istGleicheRunde, rundeAusLink } from '../../core/moderierteRunde';
+import { loadGame } from '../../services/localStorageSave';
+import { STUFEN } from '../lib/stufen';
 import styles from './GameSetup.module.css';
 
 const THEMES: { id: Theme; swatches: [string, string, string] }[] = [
@@ -15,51 +19,39 @@ const THEMES: { id: Theme; swatches: [string, string, string] }[] = [
   { id: 'lageraum',  swatches: ['#0d1117', '#22d3a0', '#38bdf8'] },
 ];
 
-const COMPLEXITY_LEVELS = [
-  {
-    id: 1,
-    titleKey: 'gameSetup.complexity1Title',
-    bulletsKey: ['gameSetup.complexity1Bullet1', 'gameSetup.complexity1Bullet2', 'gameSetup.complexity1Bullet3'],
-    threshold: 35,
-  },
-  {
-    id: 2,
-    titleKey: 'gameSetup.complexity2Title',
-    bulletsKey: ['gameSetup.complexity2Bullet1', 'gameSetup.complexity2Bullet2', 'gameSetup.complexity2Bullet3'],
-    threshold: 38,
-  },
-  {
-    id: 3,
-    titleKey: 'gameSetup.complexity3Title',
-    bulletsKey: ['gameSetup.complexity3Bullet1', 'gameSetup.complexity3Bullet2', 'gameSetup.complexity3Bullet3'],
-    threshold: 40,
-  },
-  {
-    id: 4,
-    titleKey: 'gameSetup.complexity4Title',
-    bulletsKey: ['gameSetup.complexity4Bullet1', 'gameSetup.complexity4Bullet2', 'gameSetup.complexity4Bullet3'],
-    threshold: 42,
-  },
-] as const;
-
-/** SMA-289: Stufe 1: init mit SDP. Stufe 2+: init erst im Onboarding (Partei-Auswahl). */
-export function GameSetup() {
+/**
+ * SMA-289: Stufe 1: init mit SDP. Stufe 2+: init erst im Onboarding (Partei-Auswahl).
+ * #563: `moderiert` liest Stufe, Zufallsstart und Halbzeit-Stopp aus dem Link.
+ */
+export function GameSetup({ moderiert = false }: { moderiert?: boolean }) {
   const { t } = useTranslation('game');
   const navigate = useNavigate();
-  const { init, setPlayerName, setKanzlerGeschlecht, setComplexity, setSpielerPartei, setAusrichtung } = useGameStore();
+  const { init, setPlayerName, setKanzlerGeschlecht, setComplexity, setSpielerPartei, setAusrichtung, setRunde, loadSaveFromFile } = useGameStore();
+  const { search } = useLocation();
+  const link = moderiert ? rundeAusLink(new URLSearchParams(search)) : null;
+  const runde = link && istStufeVerfuegbar(link.stufe) ? link : null;
 
   const { theme, setTheme } = useUIStore();
   const [name, setName] = useState('');
   const [geschlecht, setGeschlecht] = useState<KanzlerGeschlecht>('sie');
-  const [selectedComplexity, setSelectedComplexity] = useState(() =>
-    COMPLEXITY_LEVELS.find((l) => istStufeVerfuegbar(l.id))?.id ?? 1,
+  const [selectedComplexity, setSelectedComplexity] = useState<number>(() =>
+    STUFEN.find((l) => istStufeVerfuegbar(l.id))?.id ?? 1,
   );
+  const stufe = runde?.stufe ?? selectedComplexity;
+
+  // Nach einem Neuladen mitten in der Runde: begonnene Partie aus diesem Browser anbieten
+  const [gespeichert] = useState(() => {
+    const save = runde ? loadGame() : null;
+    const gespielt = save?.ok ? save.data.gameState.moderierteRunde : undefined;
+    return save?.ok && runde && gespielt && istGleicheRunde(gespielt, runde) ? save.data : null;
+  });
 
   const handleKandidaturAnnehmen = () => {
     setPlayerName(name.trim().slice(0, 30));
     setKanzlerGeschlecht(geschlecht);
-    setComplexity(selectedComplexity);
-    if (selectedComplexity === 1) {
+    setComplexity(stufe);
+    setRunde(runde);
+    if (stufe === 1) {
       const sdp = SPIELBARE_PARTEIEN.find((p) => p.id === 'sdp')!;
       setSpielerPartei({ id: sdp.id, kuerzel: sdp.kuerzel, farbe: sdp.farbe, name: sdp.name });
       setAusrichtung(PARTEI_STARTPUNKTE.sdp);
@@ -68,11 +60,48 @@ export function GameSetup() {
     navigate('/game');
   };
 
+  if (moderiert && !runde) {
+    return (
+      <div className={styles.root}>
+        <div className={styles.content}>
+          <h1 className={styles.title}>{t('moderierteRunde.ungueltigTitel')}</h1>
+          <p>{t('moderierteRunde.ungueltigText')}</p>
+          <button type="button" className={styles.back} onClick={() => navigate('/')}>
+            {t('endScreen.zumHauptmenue')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.root}>
       <div className={styles.content}>
         <h1 className={styles.title}>{t('gameSetup.title')}</h1>
         <p className={styles.subtitle}>{t('gameSetup.subtitle')}</p>
+
+        {runde && (
+          <section className={styles.runde} aria-labelledby="runde-titel">
+            <h2 id="runde-titel" className={styles.rundeTitel}>{t('moderierteRunde.titel')}</h2>
+            <p>
+              {t('moderierteRunde.festgelegt', { stufe: runde.stufe, name: t(`gameSetup.complexity${runde.stufe}Title`), start: runde.start })}
+              {runde.halbzeit && ` ${t('moderierteRunde.festgelegtHalbzeit')}`}
+            </p>
+            <p>{t('moderierteRunde.keinUpload')}</p>
+            {gespeichert && (
+              <button
+                type="button"
+                className={styles.fortsetzen}
+                onClick={() => {
+                  loadSaveFromFile(gespeichert);
+                  navigate('/game');
+                }}
+              >
+                {t('moderierteRunde.fortsetzen', { monat: gespeichert.gameState.month })}
+              </button>
+            )}
+          </section>
+        )}
 
         {/* Block A — Name */}
         <section className={styles.block}>
@@ -99,37 +128,12 @@ export function GameSetup() {
         </section>
 
         {/* Block B — Komplexitätsstufe (SMA-289: Ausrichtung/Partei im Onboarding) */}
-        <section className={styles.block}>
-          <h2 className={styles.blockTitle}>{t('gameSetup.complexityTitle')}</h2>
-          <div className={styles.complexityGrid}>
-            {COMPLEXITY_LEVELS.map((level) => {
-              const verfuegbar = istStufeVerfuegbar(level.id);
-              return (
-                <button
-                  key={level.id}
-                  type="button"
-                  className={`${styles.complexityTile} ${selectedComplexity === level.id ? styles.complexityTileSelected : ''} ${!verfuegbar ? styles.complexityTileLocked : ''}`}
-                  onClick={() => verfuegbar && setSelectedComplexity(level.id)}
-                  disabled={!verfuegbar}
-                  title={!verfuegbar ? t('gameSetup.baldVerfuegbar') : undefined}
-                >
-                  <span className={styles.complexityNum}>{level.id}</span>
-                  <span className={styles.complexityTitle}>{t(level.titleKey)}</span>
-                  <ul className={styles.complexityBullets}>
-                    {level.bulletsKey.map((key) => (
-                      <li key={key}>{t(key)}</li>
-                    ))}
-                  </ul>
-                  <span className={styles.complexityThreshold}>
-                    {verfuegbar
-                      ? t('gameSetup.wahlhuerde', { percent: level.threshold })
-                      : t('gameSetup.baldVerfuegbar')}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        {!runde && (
+          <section className={styles.block}>
+            <h2 className={styles.blockTitle}>{t('gameSetup.complexityTitle')}</h2>
+            <StufenAuswahl value={selectedComplexity} onChange={setSelectedComplexity} />
+          </section>
+        )}
 
         {/* Block C — Design / Spielstil */}
         <section className={styles.block}>

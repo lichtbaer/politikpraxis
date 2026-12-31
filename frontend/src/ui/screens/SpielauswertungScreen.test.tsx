@@ -267,3 +267,16 @@ describe('SpielauswertungScreen — postGameStats nicht sofort', () => {
     expect(vi.mocked(postGameStats)).not.toHaveBeenCalled();
   });
 });
+
+describe('SpielauswertungScreen — moderierte Runde (#563)', () => {
+  it('überträgt nichts und führt zur selben Runde zurück', async () => {
+    setupMocks({ state: { moderierteRunde: { stufe: 2, start: 7, halbzeit: true } } });
+    render(<SpielauswertungScreen {...defaultProps} />);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'game:moderierteRunde.nochmal' }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/runde?stufe=2&start=7&halbzeit=1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Zum Hauptmenü' }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/'));
+    expect(postGameStats).not.toHaveBeenCalled();
+  });
+});

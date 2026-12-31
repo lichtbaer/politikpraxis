@@ -21,6 +21,7 @@ import { Menu } from '../icons';
 import { ScrollText } from 'lucide-react';
 import { MonatszusammenfassungModal } from '../components/MonatszusammenfassungModal/MonatszusammenfassungModal';
 import { Modal } from '../components/Modal/Modal';
+import { HalbzeitStopp } from '../components/HalbzeitStopp/HalbzeitStopp';
 import styles from './Shell.module.css';
 
 /** Alt+number/letter → view tab mapping */
@@ -46,6 +47,7 @@ export function Shell() {
   const aktivesStrukturEvent = useGameStore((s) => s.state.aktivesStrukturEvent);
   const letzterMonatsDiff = useGameStore((s) => s.state.letzterMonatsDiff);
   const laws = useGameStore((s) => s.content.laws);
+  const halbzeitStopp = useGameStore((s) => s.state.moderierteRunde?.halbzeitStopp === 'aktiv');
   const setSpeed = useGameStore((s) => s.setSpeed);
   const togglePause = useGameStore((s) => s.togglePause);
   const speed = useGameStore((s) => s.state.speed);
@@ -70,6 +72,8 @@ export function Shell() {
   // SMA-295: Keyboard-Shortcuts für Zeitsteuerung + Event-Auswahl
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
+      // #563: Während des Halbzeit-Stopps bleiben Zeit und Ereignisse stehen
+      if (useGameStore.getState().state.moderierteRunde?.halbzeitStopp === 'aktiv') return;
       const target = e.target;
       if (
         target instanceof HTMLInputElement ||
@@ -207,6 +211,7 @@ export function Shell() {
       <GameTips />
       {aktivesStrukturEvent && <HaushaltsdebatteScreen />}
       <LegislaturBilanzScreen />
+      {halbzeitStopp && <HalbzeitStopp />}
 
       {openMonatszusammenfassung && letzterMonatsDiff && (
         <MonatszusammenfassungModal

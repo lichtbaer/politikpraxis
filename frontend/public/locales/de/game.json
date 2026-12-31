@@ -3627,7 +3627,8 @@
           "Was hat für dich den Ausschlag gegeben?",
           "Wer hatte davon Vorteile, wer Nachteile?",
           "Würdest du heute wieder so entscheiden? Warum?"
-        ]
+        ],
+        "leer": "In dieser Partie gab es keine Ereignisse, bei denen du entscheiden musstest."
       },
       "realitaet": {
         "titel": "Im Spiel, in echt",
@@ -3635,11 +3636,13 @@
         "imSpiel": "Im Spiel",
         "inEcht": "In echt",
         "quelle": "Quelle: {{name}}",
-        "neuerTab": "öffnet in neuem Tab"
+        "neuerTab": "öffnet in neuem Tab",
+        "leer": "In dieser Partie kam keine der Mechaniken vor, die wir hier mit der Wirklichkeit vergleichen."
       },
       "sichten": {
         "titel": "Ein Gesetz, viele Sichten",
-        "frage": "Welche Stimme überzeugt dich, und welche fehlt dir?"
+        "frage": "Welche Stimme überzeugt dich, und welche fehlt dir?",
+        "leer": "In dieser Partie wurde kein Gesetz beschlossen, zu dem es Stimmen gibt."
       }
     },
     "moment": {
@@ -3769,6 +3772,55 @@
         "imSpiel": "Du brauchst einen festen Prozentwert, um die Wahlhürde zu schaffen.",
         "inEcht": "Einen solchen Wert gibt es nicht. Kanzlerin oder Kanzler wird, wen die Mehrheit der Mitglieder des Bundestages wählt, und dafür braucht es meist eine Koalition."
       }
+    }
+  },
+  "moderierteRunde": {
+    "titel": "Moderierte Runde",
+    "festgelegt": "Für alle festgelegt: Stufe {{stufe}} ({{name}}), Zufallsstart {{start}}.",
+    "festgelegtHalbzeit": "Nach Monat 24 hält das Spiel für ein Gespräch an.",
+    "keinUpload": "In dieser Runde werden keine Ergebnisse an Highscores oder Statistiken übertragen.",
+    "fortsetzen": "Begonnene Partie fortsetzen (Monat {{monat}})",
+    "ungueltigTitel": "Dieser Link ist unvollständig",
+    "ungueltigText": "Die Einstellungen der Runde fehlen oder sind fehlerhaft. Bitte die Person, die die Runde leitet, um den vollständigen Link.",
+    "nochmal": "Runde noch einmal spielen",
+    "drucken": "Drucken oder als PDF sichern",
+    "druckenHinweis": "Enthält alle fünf Karten und deine Notizen.",
+    "druckTitel": "Bundesrepublik: Nachbesprechung",
+    "druckStufe": "Stufe {{stufe}}, Zufallsstart {{start}}",
+    "druckWahl": "Wahlergebnis {{prozent}} %",
+    "druckEnde": "Regierung endete in Monat {{monat}}",
+    "halbzeit": {
+      "titel": "Halbzeit",
+      "text": "Monat 24 ist vorbei, das Spiel steht still. Warte auf deine Gruppe, bevor du weiterspielst.",
+      "bisher": "Das ist bisher passiert",
+      "besprechen": "Zum Besprechen",
+      "fragen": [
+        "Was wolltest du bis hierher erreichen, und was ist daraus geworden?",
+        "Wo hast du nachgegeben, wo nicht, und warum?",
+        "Was nimmst du dir für die zweite Hälfte vor?"
+      ],
+      "weiter": "Weiterspielen"
+    },
+    "erstellen": {
+      "intro": "Für Unterricht, Workshop und Seminar: Stelle hier die Runde ein und gib den Link weiter. Alle Einstellungen stecken im Link. Deine Gruppe braucht kein Konto und muss nichts einstellen.",
+      "halbzeitTitel": "Halbzeit",
+      "halbzeitLabel": "Nach Monat 24 für ein gemeinsames Gespräch anhalten",
+      "startLabel": "Zufallsstart",
+      "startHinweis": "Dieselbe Zahl gibt allen denselben Zufallsstart. Die Partien verlaufen trotzdem verschieden, sobald sich die Entscheidungen unterscheiden.",
+      "neuerStart": "Neue Zahl",
+      "startFehlt": "Bitte eine Zahl ab 1 eintragen",
+      "linkLabel": "Link für die Gruppe",
+      "kopieren": "Link kopieren",
+      "kopiert": "Link kopiert.",
+      "kopierenFehler": "Kopieren war nicht möglich. Markiere den Link und kopiere ihn von Hand.",
+      "testen": "Runde selbst ausprobieren (öffnet in neuem Tab)",
+      "ablaufTitel": "Was in der Runde anders ist",
+      "ablauf": [
+        "Nach dem Spiel erscheinen immer alle fünf Karten der Nachbesprechung, vor den Punkten.",
+        "Die Karten lassen sich mit den eigenen Notizen drucken oder als PDF sichern.",
+        "Es werden keine Ergebnisse an Highscores oder Statistiken übertragen.",
+        "Name, Anrede und ab Stufe 2 die Partei wählen alle selbst."
+      ]
     }
   }
 }

@@ -1,4 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { Navigate } from 'react-router-dom';
+import { rundenPfad } from '../../core/moderierteRunde';
+import { gemerkteRunde } from '../../services/rundenSession';
 import { useGameStore } from '../../store/gameStore';
 import { useAuthStore } from '../../store/authStore';
 import { useContentStore } from '../../store/contentStore';
@@ -11,6 +14,8 @@ import { SaveHintBanner } from '../components/SaveHintBanner/SaveHintBanner';
 export function GameView() {
   const { i18n } = useTranslation();
   const phase = useGameStore((s) => s.phase);
+  const runde = useGameStore((s) => s.runde);
+  const moderiert = useGameStore((s) => s.state.moderierteRunde != null);
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const contentLoaded = useContentStore((s) => s.loaded);
   const contentError = useContentStore((s) => s.error);
@@ -24,12 +29,15 @@ export function GameView() {
   }
 
   if (phase === 'onboarding') {
+    // Neu geladen: zurück zum Rundenstart, sonst begänne unbemerkt eine normale Partie
+    const verloren = runde ? null : gemerkteRunde();
+    if (verloren) return <Navigate to={rundenPfad(verloren)} replace />;
     return <WahlnachtOnboarding />;
   }
 
   return (
     <>
-      {!isLoggedIn && <SaveHintBanner />}
+      {!isLoggedIn && !moderiert && <SaveHintBanner />}
       <Shell />
     </>
   );

@@ -40,6 +40,7 @@ import { DEFAULT_MEDIEN_AKTEURE } from '../data/defaults/medienAkteure';
 import { bildeKabinett, waehleMinisterAusPool } from './kabinett';
 import { MINISTER_AGENDEN_CONFIG } from '../data/defaults/ministerAgenden';
 import { withInitialKoalitionsAgenda } from './onboardingAgenda';
+import { validiereRunde } from './moderierteRunde';
 
 
 /** Baut MediaState aus den flachen GameState-Feldern (Adapter-Periode). */
@@ -790,6 +791,9 @@ export function validateGameState(raw: unknown): GameState {
   if (typeof contentVersion === 'string' && contentVersion.length > 0 && contentVersion.length <= 64) {
     validated.contentVersion = contentVersion;
   }
+
+  const moderierteRunde = validiereRunde(get('moderierteRunde', undefined));
+  if (moderierteRunde) validated.moderierteRunde = moderierteRunde;
 
   // #482: Grund des Spielendes — nur bekannte Werte übernehmen (Whitelist),
   // fehlender/ungültiger Wert = altes Verhalten (Wahlnacht-Ansicht).

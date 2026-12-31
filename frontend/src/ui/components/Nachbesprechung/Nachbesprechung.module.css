@@ -116,6 +116,15 @@
   resize: vertical;
 }
 
+/* Nur im Ausdruck: leere Notizen bleiben als Feld zum Ausfüllen stehen */
+.notizDruck {
+  min-height: 4.5em;
+  padding: 6px 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+}
+
 .vergleich {
   display: grid;
   grid-template-columns: 5.5rem 1fr;
@@ -153,6 +162,10 @@
   align-items: center;
   gap: 12px 20px;
   margin-top: 20px;
+}
+
+.vertiefung .hinweis {
+  margin: 0;
 }
 
 .einstellung {

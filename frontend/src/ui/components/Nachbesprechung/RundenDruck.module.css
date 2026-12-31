@@ -1,0 +1,41 @@
+/* Eigene Farben: Die Spielthemen sind dunkel und auf Papier nicht lesbar. */
+.bogen {
+  --text: #000;
+  --text2: #333;
+  --text3: #444;
+  --bg2: #fff;
+  --bg3: #fff;
+  --bg4: #fff;
+  --border: #999;
+  --border2: #999;
+  --gold: #000;
+
+  color: #000;
+  font-size: 11pt;
+  line-height: 1.4;
+}
+
+.bogen h1 {
+  font-family: var(--serif);
+  font-size: 18pt;
+}
+
+.karte {
+  margin-top: 18pt;
+}
+
+.karte h2 {
+  font-family: var(--serif);
+  font-size: 14pt;
+  break-after: avoid;
+}
+
+.karte li {
+  break-inside: avoid;
+}
+
+.bogen .frage {
+  margin: 0 0 8pt;
+  font-style: italic;
+  break-after: avoid;
+}

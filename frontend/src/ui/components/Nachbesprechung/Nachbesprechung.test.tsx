@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import type { GameState } from '../../../core/types';
 import { useUIStore } from '../../../store/uiStore';
-import { Nachbesprechung, type Notizen } from './Nachbesprechung';
+import { Nachbesprechung } from './Nachbesprechung';
+import type { Notizen } from './Karten';
 
 vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
@@ -100,5 +101,45 @@ describe('Nachbesprechung (#562)', () => {
     klick(`${K}.weiter`);
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /vertiefen/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('Moderierte Runde (#563)', () => {
+  const RUNDE = { stufe: 2, start: 4711, halbzeit: false };
+  // Der Druckbogen hängt außerhalb direkt am body, daher nur im Kartenbereich suchen
+  const karte = () => within(screen.getByRole('region', { name: `${K}.ueberschrift` }));
+
+  it('zeigt immer alle fünf Karten in fester Reihenfolge, auch ohne Inhalt', () => {
+    const leer = { month: 5, gesetze: [], eventEntscheidungen: [], moderierteRunde: RUNDE } as unknown as GameState;
+    render(<Huelle state={leer} />);
+    expect(karte().queryByRole('button', { name: `${K}.ueberspringen` })).toBeNull();
+    for (const [i, name] of ['legislatur', 'entscheidungen', 'realitaet', 'sichten', 'wertung'].entries()) {
+      expect(karte().getByRole('heading', { level: 2 })).toHaveTextContent(`${K}.karte.${name}.titel`);
+      if (i < 4) fireEvent.click(karte().getByRole('button', { name: `${K}.weiter` }));
+    }
+    expect(karte().queryByRole('checkbox')).toBeNull();
+  });
+
+  it('druckt alle fünf Karten samt Notizen und räumt danach auf', () => {
+    const drucken = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const { unmount } = render(<Huelle state={{ ...voll, moderierteRunde: RUNDE }} />);
+    fireEvent.click(karte().getByRole('button', { name: `${K}.weiter` }));
+    fireEvent.change(karte().getByRole('textbox'), { target: { value: 'Meine Gründe' } });
+    for (let i = 0; i < 3; i++) fireEvent.click(karte().getByRole('button', { name: `${K}.weiter` }));
+
+    const bogen = document.querySelector<HTMLElement>('body > .druckbogen')!;
+    expect(within(bogen).getAllByRole('heading', { level: 2 })).toHaveLength(5);
+    expect(bogen).toHaveTextContent('Meine Gründe');
+    expect(bogen.querySelector('textarea, details')).toBeNull();
+    fireEvent.click(karte().getByRole('button', { name: 'game:moderierteRunde.drucken' }));
+    expect(drucken).toHaveBeenCalledOnce();
+
+    unmount();
+    expect(document.body).not.toHaveClass('druckansicht');
+  });
+
+  it('ohne Runde gibt es keinen Druckbogen', () => {
+    render(<Huelle state={voll} />);
+    expect(document.querySelector('.druckbogen')).toBeNull();
   });
 });
