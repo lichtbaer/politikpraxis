@@ -6,12 +6,17 @@ Spielbalance und Spielstände verändern.
 
 ## [Unveröffentlicht]
 
+### Neu im Spiel
+
+- Das Glossar erklärt 35 statt 23 Begriffe, trennt „So im Spiel“ von „In der Wirklichkeit“ und nennt Quellen. Realitätskarten und Spieltipps öffnen direkt den passenden Eintrag.
+
 ### Balance
 
 - Ausweichrouten belasten jetzt den Bundeshaushalt: Der Bund zahlt für den umgesetzten Teil des Gesetzes seinen Anteil (Länder-Pilot die Hälfte, Städtebündnis ein Drittel, EU-Ebene abzüglich Kofinanzierung), bei EU-Richtlinien erst mit der nationalen Umsetzung. Das Urteil rechnet mit denselben Beträgen statt mit den vollen Kosten. Die Routentabelle zeigt die Kosten vorab.
 
 ### Fehlerbehebungen
 
+- Falsche Erklärungen im Glossar berichtigt: Koalitionsvertrag-Score (ein hoher Wert ist schlecht, nicht gut), Haushaltssaldo, Spielraum und Arbeitslosenquote.
 - Unterstützte Minister-Initiativen fragen jetzt wie jedes andere Gesetz nach einer Gegenfinanzierung. Wer die Auswahl abbricht, entscheidet erneut über die Initiative.
 
 ## [0.6.0] – 2026-12-20

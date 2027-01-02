@@ -1,7 +1,7 @@
 # Didaktische Rahmung
 
-**Status: Schicht 1, die Karten der Schicht 2 und die moderierte Runde sind umgesetzt (#560 bis #563). Offen sind der
-Ausbau des Glossars (#564) und die Handreichung (#565).** Übergeordnetes Issue:
+**Status: Schicht 1, Schicht 2 samt Glossar und die moderierte Runde sind umgesetzt (#560 bis #564). Offen ist die
+Handreichung (#565).** Übergeordnetes Issue:
 [#527](https://github.com/lichtbaer/politikpraxis/issues/527). Kurzfassung in `bundesrepublik_gdd.md`, Kapitel 10.
 
 ---
@@ -139,6 +139,17 @@ In der moderierten Runde erscheinen alle fünf in der Reihenfolge Legislatur, En
   `ui/components/Nachbesprechung/RundenDruck.tsx`.
 
 ---
+
+### Glossar
+
+Das Glossar erklärt 35 Begriffe, jeweils getrennt in „So im Spiel“ und „In der Wirklichkeit“. Jede Realitätskarte und
+die passenden Spieltipps öffnen direkt ihren Eintrag. Reine Spielbegriffe ohne amtliche Entsprechung (Politisches
+Kapital, Kongruenz) sind als solche markiert, alle anderen nennen mindestens eine Quelle.
+
+- Einträge und Kategorien: `frontend/src/data/glossar.ts`, Texte: `glossar.entries` in `game.json` (de und en)
+- Adressen aller Quellen: `frontend/src/data/quellen.ts`, auch für die Realitätskarten
+- Ändert sich die Rechtslage oder eine Spielregel, müssen die betroffenen Texte mitgeprüft werden. Zahlen aus den
+  Spielregeln kommen über `glossarWerte` direkt aus den Konstanten.
 
 ## 10.7 Handreichung
 

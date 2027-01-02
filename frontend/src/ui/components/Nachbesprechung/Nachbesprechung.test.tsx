@@ -75,6 +75,18 @@ describe('Nachbesprechung (#562)', () => {
     expect(screen.getByText('Nein')).toBeInTheDocument();
   });
 
+  it('Realitätskarte öffnet den passenden Glossareintrag (#564)', () => {
+    useUIStore.getState().setPlayerSettings({ vertiefungImmer: true });
+    render(<Huelle state={voll} />);
+    klick(`${K}.weiter`);
+    klick(`${K}.weiter`);
+    klick(`${K}.karte.realitaet.glossar game:glossar.entries.wahlhuerde.term`);
+    const dialog = screen.getByRole('dialog');
+    expect([...dialog.querySelectorAll('details[open] > summary')].map((s) => s.textContent)).toEqual(['game:glossar.entries.wahlhuerde.term']);
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('Notizen überstehen den Kartenwechsel und landen nicht im Browser-Speicher', () => {
     render(<Huelle state={voll} />);
     klick(`${K}.weiter`);
@@ -130,7 +142,7 @@ describe('Moderierte Runde (#563)', () => {
     const bogen = document.querySelector<HTMLElement>('body > .druckbogen')!;
     expect(within(bogen).getAllByRole('heading', { level: 2 })).toHaveLength(5);
     expect(bogen).toHaveTextContent('Meine Gründe');
-    expect(bogen.querySelector('textarea, details')).toBeNull();
+    expect(bogen.querySelector('textarea, details, button')).toBeNull();
     fireEvent.click(karte().getByRole('button', { name: 'game:moderierteRunde.drucken' }));
     expect(drucken).toHaveBeenCalledOnce();
 

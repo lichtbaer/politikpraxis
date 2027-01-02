@@ -2750,104 +2750,196 @@
     "title": "Glossary",
     "searchPlaceholder": "Search term…",
     "all": "All",
+    "imSpiel": "In the game",
+    "inEcht": "In reality",
+    "quellen": "Sources (German):",
+    "spielbegriff": "Game term without an official counterpart",
+    "neuerTab": "opens in a new tab",
+    "keineTreffer": "No term found.",
+    "close": "Close glossary",
     "categories": {
-      "grundlagen": "Basics",
-      "haushalt": "Budget",
-      "koalition": "Coalition",
-      "medien": "Media & Public"
+      "grundlagen": "Game & election",
+      "gesetzgebung": "Law-making",
+      "organe": "Institutions",
+      "koalition": "Coalition & opposition",
+      "haushalt": "Budget & economy",
+      "medien": "Public sphere"
     },
     "entries": {
       "pk": {
-        "term": "Political Capital (PK)",
-        "explanation": "Your action resource. Every action costs PK. Regenerates monthly based on your approval."
+        "term": "Political capital (PK)",
+        "spiel": "Your resource for taking action. Almost every action costs PK. Some of it returns each month, and the higher your approval, the more you get.",
+        "echt": "A metaphor, not a measurement: governments cannot push everything through at once because reputation, time and the patience of partners are limited. Nobody keeps a points account of it."
       },
       "zustimmung": {
-        "term": "Approval / Election forecast",
-        "explanation": "How popular your government is. The election result acts as a bonus or penalty: above the election threshold up to +15, below it up to −15 points. Your government wears out over time — the forecast declines over the term unless you counter it. Victory requires the three-pillar score (legislative balance 30%, agenda 35%, historical verdict 35% ± election bonus/penalty) to reach ≥ 40 points."
+        "term": "Approval / election forecast",
+        "spiel": "Shows what percentage would vote for you right now. At level 1 it follows from the key figures, from level 2 from the approval of the milieus. Your government wears out over time. In the end the election result adds or subtracts up to {{wahl}} points.",
+        "echt": "Polls usually survey 1,000 to 2,000 people and have a margin of error of two to four percentage points. They show the mood at the time of the survey and do not predict the election result."
       },
       "kongruenz": {
         "term": "Congruence",
-        "explanation": "How well a law matches your ideological orientation (0–100%). High congruence = less PK cost, low congruence = more effort and resistance."
-      },
-      "arbeitslosigkeit": {
-        "term": "Unemployment",
-        "explanation": "KPI: Unemployment rate in %. Low = good. Influenced by economic drift and laws."
-      },
-      "haushaltssaldo": {
-        "term": "Budget balance",
-        "explanation": "KPI: Revenue minus expenditure in %. Positive = surplus. Negative = deficit. Influenced by laws and economic conditions."
-      },
-      "gini": {
-        "term": "Gini Index",
-        "explanation": "KPI: Measure of inequality (0–100). Low = less inequality. Influenced by social policy."
-      },
-      "zufriedenheit": {
-        "term": "Satisfaction",
-        "explanation": "KPI: General public satisfaction (0–100%). High = good. Influenced by all KPIs and laws."
-      },
-      "koalition": {
-        "term": "Coalition stability",
-        "explanation": "How stable your governing coalition is (0–100%). Calculated from cabinet mood and partner loyalty. Below 15% → Coalition collapse = game over!"
-      },
-      "spielraum": {
-        "term": "Fiscal headroom",
-        "explanation": "Budget funds available for new laws. Derived from revenue minus mandatory spending minus ongoing costs."
-      },
-      "schuldenbremse": {
-        "term": "Debt brake",
-        "explanation": "From level 3: constitutional limit on new debt (Art. 109, 115 GG). The federal government may borrow at most 0.35% of GDP structurally, plus a cyclical component; exceptions only in emergencies. Violations risk austerity measures and loss of confidence."
-      },
-      "medienklima": {
-        "term": "Media climate",
-        "explanation": "How positive media coverage is (0–100). Influences PK costs for laws and campaign success."
+        "spiel": "How well a law matches your political orientation (0 to 100%). From level 2, introducing a law that fits well costs less PK, and one that fits badly costs more.",
+        "echt": "Nobody measures in percent how close a proposal is to a party. Whether it supports a law is settled in manifestos, negotiations and votes."
       },
       "milieus": {
         "term": "Milieus",
-        "explanation": "Voter groups with different ideological profiles. Their approval determines your election forecast."
+        "spiel": "Groups of voters with their own values. They react differently to laws, and from level 2 their approval determines your election forecast. You see four of them at level 2 and all seven from level 3.",
+        "echt": "Milieu models group people by values and lifestyle. The boundaries are blurred, and how well they explain voting behaviour is disputed."
       },
-      "kvScore": {
-        "term": "Coalition agreement score",
-        "explanation": "How many points of the coalition agreement are fulfilled. High score = more stable coalition, low score = partner becomes dissatisfied."
+      "wahlhuerde": {
+        "term": "Election threshold",
+        "spiel": "The percentage your forecast should reach on election day: {{huerdeMin}} to {{huerdeMax}}% depending on the level. Above it you gain points, below it you lose some. You win with an overall score of at least {{schwelle}} points.",
+        "echt": "There is no fixed figure that wins an election. To enter the Bundestag, a party generally needs 5% of second votes; there are exceptions for parties that win three constituencies and for national minorities. The chancellor is whoever the Bundestag elects."
       },
-      "vorstufen": {
-        "term": "Pre-stages",
-        "explanation": "Municipal or state pilots before introducing a law. Grant bonuses on parliament votes, PK costs and Bundesrat approval."
-      },
-      "ebenenwechsel": {
-        "term": "Switching levels",
-        "explanation": "If the Bundesrat blocks a law, the government can advance the idea on another level: city alliance (municipalities), state pilot or EU. The cheaper and safer the route, the smaller its effect. In real federalism this often creates models that are later adopted nationwide."
-      },
-      "bundesrat": {
-        "term": "Bundesrat (Federal Council)",
-        "explanation": "States' chamber (Art. 50 ff. GG): every federal law goes to the Bundesrat after the Bundestag. Consent laws need its approval (35 of 69 votes); for objection laws it can only lodge an objection. Game simplification: the 16 states are grouped into 4 “factions” — in reality there are no factions in the Bundesrat, each state votes as a block."
-      },
-      "einspruchsgesetz": {
-        "term": "Objection vs. consent law",
-        "explanation": "Art. 77/78 GG: Most federal laws are objection laws — they pass unless the Bundesrat lodges an objection by majority (35/69); the Bundestag can reject an objection with an absolute majority (a 2/3 objection needs 2/3). Consent laws (e.g. state administration, taxes shared with the states, constitutional amendments) need active approval; if rejected, the mediation committee and a new vote remain — only then has the law definitively failed."
+      "gesetzesinitiative": {
+        "term": "Right to introduce laws",
+        "spiel": "You, the government, introduce almost all laws. This costs PK. From level 3 your ministers also propose projects of their own.",
+        "echt": "Bills may be introduced by the federal government, the Bundesrat or members of the Bundestag. Government bills go to the Bundesrat first, which can comment on them."
       },
       "gesetzgebungsverfahren": {
         "term": "Legislative process",
-        "explanation": "Government draft → Bundestag (committee deliberation, vote) → Bundesrat (from level 2) → signature by the Federal President → entry into force. The effect on key figures only starts some months after passage."
+        "spiel": "Introduction, committee stage, vote in the Bundestag, from level 2 the Bundesrat, and then the law applies. Its effect on the key figures only starts months later.",
+        "echt": "The Bundestag debates in three readings, with committee work in between. Then the Bundesrat is involved. Finally the government and the Federal President sign, and the law is published in the Federal Law Gazette."
+      },
+      "ausschuss": {
+        "term": "Committee stage",
+        "spiel": "The wait between introducing a law and voting on it: one month at level 1, otherwise up to six. During this time you can still win over votes.",
+        "echt": "Members of all parliamentary groups sit on the committees. This is where the detailed work happens, and bills are often amended. The lead committee recommends to the Bundestag how to vote."
+      },
+      "einspruchsgesetz": {
+        "term": "Objection law and consent law",
+        "spiel": "Shown on every law card. A consent law fails if the Bundesrat says no. Against an objection law it can only lodge an objection, which the Bundestag can reject.",
+        "echt": "Objection laws are the normal case. A law needs consent only where the Basic Law says so, for example for constitutional amendments, for taxes shared with the states, or for some rules on state administration. The Bundestag can reject an objection with the majority of its members."
       },
       "vermittlungsausschuss": {
         "term": "Mediation committee",
-        "explanation": "Joint body of Bundestag and Bundesrat that seeks a compromise in disputes (Art. 77(2) GG). In the game the federal government can call it once for a rejected consent law; the Bundesrat then votes again."
+        "spiel": "If the Bundesrat rejects a consent law, you can call on the committee once. Whether an agreement is reached depends on your relations with the state groups and on chance.",
+        "echt": "Members of the Bundestag and the Bundesrat look for a compromise together. If they propose changes to the law, the Bundestag has to vote again."
+      },
+      "verfassungsaenderung": {
+        "term": "Constitutional amendment",
+        "spiel": "Some laws amend the Basic Law. They need a two-thirds majority, which you can only reach through a compromise with the opposition.",
+        "echt": "This takes two thirds of the members of the Bundestag and two thirds of the votes in the Bundesrat (46 of 69). Some things may not be changed at all, such as the protection of human dignity and the principles of democracy and the federal state."
+      },
+      "vorstufen": {
+        "term": "Pre-stages",
+        "spiel": "From level 2 you can try out a law in municipalities, in states or at EU level first. This takes time and brings advantages in votes and PK costs.",
+        "echt": "Laws can permit trials, for example through experimentation clauses: for a limited time, rules may be set aside to test something new. The constitution sets limits to this."
+      },
+      "ebenenwechsel": {
+        "term": "Switching levels",
+        "spiel": "If the Bundesrat blocks a law, you can advance the idea at another level. A state pilot achieves {{wirkungLand}}% of the effect, a city alliance {{wirkungKommune}}%. The EU route can bring the full effect but takes time.",
+        "echt": "The Basic Law determines who may regulate what. States can only legislate where the federation has no power to. Municipalities manage the affairs of their local community themselves, within the law."
+      },
+      "eu_gesetzgebung": {
+        "term": "EU directive and EU regulation",
+        "spiel": "On the EU route you choose the form. A directive finds a majority more easily but only takes effect once Germany has implemented it. A regulation works at once and is harder to get through.",
+        "echt": "A regulation applies directly in all member states. A directive sets a goal, and the states turn it into national law. As a rule only the European Commission can propose either; usually Parliament and Council decide together."
+      },
+      "bundestag": {
+        "term": "Bundestag",
+        "spiel": "The yes share shows how many members are likely to agree. Above 50% the law passes; constitutional amendments need two thirds.",
+        "echt": "For most decisions a majority of the votes cast is enough. Some need a majority of all members, for example to reject an objection by the Bundesrat. The Bundestag also elects the chancellor."
+      },
+      "bundesrat": {
+        "term": "Bundesrat",
+        "spiel": "From level 2 every law goes there after the Bundestag. The 16 states are bundled into four groups you can negotiate with.",
+        "echt": "Through the Bundesrat the states take part in federal legislation. Each state has three to six votes and can only cast them as a block. A majority takes 35 of 69 votes. There are no parliamentary groups as in the Bundestag."
+      },
+      "bundespraesident": {
+        "term": "Federal President",
+        "spiel": "At level 4 the president can refuse to sign a law. How likely that is depends on the political profile of the law.",
+        "echt": "The president is elected by the Federal Convention, signs laws and has them published. It is undisputed that the president may check whether the procedure was correct. How far the review of the content may go is disputed."
+      },
+      "bundesverfassungsgericht": {
+        "term": "Federal Constitutional Court",
+        "spiel": "From level 3 a law you passed can be challenged. This becomes more likely if the law sits at the political fringe, the opposition is strong or your relations with the states are poor.",
+        "echt": "The court examines whether a law is compatible with the Basic Law. The federal government, a state government or a quarter of the members of the Bundestag can request this. Individuals can also lodge a constitutional complaint. The Bundestag and the Bundesrat each elect half of the 16 judges, for twelve years."
+      },
+      "koalition": {
+        "term": "Coalition",
+        "spiel": "Coalition stability (0 to 100%) shows how firmly your alliance stands. It depends on the mood in the cabinet and on relations with your partner. Below {{koalitionMin}}% the government breaks apart and the game is lost.",
+        "echt": "A temporary alliance between parties that together have a majority. The coalition agreement is politically binding but cannot be enforced in court. Party leaders often settle disputes in the coalition committee."
+      },
+      "kvScore": {
+        "term": "Coalition agreement score",
+        "spiel": "Shows at level 4 how far your laws depart from the coalition agreement: 0 means faithful to it, 100 an open breach. So a high value is bad and leads to conflict with your partner.",
+        "echt": "No official figure measures whether a coalition agreement is kept. The partners have to enforce it themselves, because they cannot sue over it in court."
+      },
+      "opposition": {
+        "term": "Opposition",
+        "spiel": "From level 3 it has a strength from 0 to 100. A poor media climate makes it stronger. A strong opposition attacks you in public, is more likely to challenge laws and can trigger a vote of no confidence.",
+        "echt": "The parties in parliament that are not in government. They scrutinise and criticise the government and present alternatives. A quarter of the members can force a committee of inquiry or call on the Federal Constitutional Court."
+      },
+      "misstrauensvotum": {
+        "term": "Constructive vote of no confidence",
+        "spiel": "Looms when at least two weaknesses coincide for {{misstrauenMonate}} months: a strong opposition, a fragile coalition, very low approval. You can stabilise the coalition, ask for a vote of confidence or resign.",
+        "echt": "The Bundestag can only remove the chancellor by electing someone else to the office at the same time, with a majority of its members. That is why it is called “constructive”."
+      },
+      "vertrauensfrage": {
+        "term": "Vote of confidence",
+        "spiel": "Available once per game from level 3. The more stable the coalition, the better the odds. If it succeeds, your alliance grows stronger. If it fails, a new election follows at once.",
+        "echt": "The chancellor asks the Bundestag whether it still has confidence in them. Without a majority of its members, the Federal President can dissolve the Bundestag within 21 days if the chancellor proposes it. The president does not have to."
+      },
+      "haushaltssaldo": {
+        "term": "Budget balance",
+        "spiel": "The budget tab shows the balance in billions of euros: revenue minus spending. The key figure “Budget”, by contrast, is an index of the fiscal situation. Above zero is good, below zero is bad.",
+        "echt": "When public budgets spend more than they take in, there is a deficit. Part of it moves with the business cycle. What is missing even in normal times is called the structural deficit."
+      },
+      "spielraum": {
+        "term": "Fiscal headroom",
+        "spiel": "Revenue minus mandatory spending. From this you pay the running costs of your laws. What is then left over or missing is the balance.",
+        "echt": "Much spending is laid down in laws, for example the subsidies to the pension fund. Anyone who wants to cut it has to change those laws. In the 2026 federal budget almost 38% goes to labour and social affairs, about 70% of that to pensions."
+      },
+      "schuldenbremse": {
+        "term": "Debt brake",
+        "spiel": "From level 3 you may only take on a fixed amount of new debt, which expensive laws use up. Once it is exhausted, you have to find other funding or change the rule with a two-thirds majority.",
+        "echt": "Leaving the business cycle aside, the federation may borrow at most 0.35% of economic output (GDP); the same limit applies to all states together. There are exceptions for emergencies and, since 2025, for defence and some security spending above 1% of GDP."
       },
       "gegenfinanzierung": {
-        "term": "Counter-financing",
-        "explanation": "Laws with running costs need funding: cuts in a ministry, new debt within the debt brake, linking to a tax law, or a budget surplus. Each option has its own consequences."
+        "term": "Funding a law",
+        "spiel": "If a law costs money permanently, the game asks where it comes from: cuts in a ministry, new debt, a tax law or a surplus. Each way has its own consequences.",
+        "echt": "Revenue and spending in the federal budget must balance. New spending therefore needs money from other items, higher revenue or loans within the debt brake. The Bundestag decides on the budget."
+      },
+      "sondervermoegen": {
+        "term": "Special fund",
+        "spiel": "The game has a law called “Special Fund Climate Protection” (Sondervermögen Klimaschutz) worth €100 billion. It sits outside the debt brake.",
+        "echt": "A separate pot of money beside the regular budget for a fixed purpose, mostly financed by loans. These loans are exempt from the debt brake only if the Basic Law expressly allows it. Since 2025 this applies to up to €500 billion for infrastructure and climate neutrality."
+      },
+      "konjunktur": {
+        "term": "Business cycle",
+        "spiel": "An index from −3 (crisis) to +3 (boom). From level 3 your revenue rises and falls with it. Some laws influence it, and at level 4 it also fluctuates by itself.",
+        "echt": "The ups and downs of the economy: recovery, boom, downturn and stagnation. In a downturn the state collects less tax and spends more on the unemployed."
+      },
+      "arbeitslosigkeit": {
+        "term": "Unemployment",
+        "spiel": "Key figure in percent; low is good. It changes with laws and the state of the economy. High values push down revenue and approval.",
+        "echt": "The rate shows what share of the civilian labour force is registered as unemployed. People who do not register, are ill or take part in a support scheme are not counted."
+      },
+      "gini": {
+        "term": "Gini index",
+        "spiel": "Key figure for inequality from 0 to 100; low means more evenly distributed. Social and tax laws change it most.",
+        "echt": "The Gini coefficient runs from 0 (everyone has the same) to 1 (one person has everything). For incomes in Germany it was 0.29 in 2023 and 0.31 in 2021. The figure does not say how much inequality is fair."
+      },
+      "zufriedenheit": {
+        "term": "Satisfaction",
+        "spiel": "Key figure from 0 to 100; high is good. Laws and events change it, and it feeds into your approval.",
+        "echt": "Surveys measure life satisfaction on a scale from 0 to 10. It describes how people see their own lives and is not a grade for the government."
+      },
+      "medienklima": {
+        "term": "Media climate",
+        "spiel": "A value from 0 to 100 for how favourable reporting on your government is. Scandals lower it. When it is low, the opposition grows, and when it is very low, laws cost more PK.",
+        "echt": "The media are not a single block with one mood. They inform, provide space for debate and hold the powerful to account. That is why they are often called the “fourth estate”. Critical reports are part of that job."
       },
       "framing": {
         "term": "Framing",
-        "explanation": "How a law is presented to the public. The same law can be framed as \"climate protection\" or as \"a burden on the economy\" — with different effects on milieus and the media climate."
+        "spiel": "From level 2 you decide how to present a law when you introduce it. The same law then goes down differently with milieus and media.",
+        "echt": "Framing means placing an issue within a frame of interpretation and so emphasising certain sides of it. Everyone who talks about politics does this, including media and opposition. It is hard to avoid frames altogether. They become a problem when they are one-sided and nobody notices."
       },
       "lobbying": {
         "term": "Lobbying",
-        "explanation": "Targeted influence on political decision-makers. In the game: you can influence associations and Bundesrat factions with PK to secure majorities."
-      },
-      "verfassungsaenderung": {
-        "term": "Constitutional amendment (2/3)",
-        "explanation": "Art. 79(2) GG: Amendments to the Basic Law need two thirds of the members of the Bundestag and two thirds of the Bundesrat's votes (46 of 69). Hardly achievable without parts of the opposition."
+        "spiel": "From level 3 you can spend PK to win votes, with associations and with the state groups in the Bundesrat. So in the game the influence comes from you.",
+        "echt": "It is usually the other way round: associations, companies and organisations try to influence political decisions. Politicians also gain expertise this way. Anyone who contacts the Bundestag or the federal government for this purpose generally has to sign the lobby register."
       }
     }
   },
@@ -3248,7 +3340,7 @@
   "begriffe": {
     "gini_index": {
       "label": "Gini index",
-      "text": "Measures inequality of income distribution. 0 = everyone earns the same, 100 = one person has everything. Germany is normally around 30–33."
+      "text": "Measures inequality of income distribution. 0 = everyone earns the same, 100 = one person has everything. Germany was at 29 in 2023 and 31 in 2021."
     },
     "konjunkturindex": {
       "label": "Economic index",
@@ -3256,7 +3348,7 @@
     },
     "arbeitslosigkeit": {
       "label": "Unemployment",
-      "text": "Share of people without a job among the working-age population. Below 5% counts as full employment. High unemployment strains the budget and satisfaction."
+      "text": "Share of the civilian labour force registered as unemployed. High unemployment strains the budget and approval."
     },
     "zufriedenheit": {
       "label": "Satisfaction",
@@ -3280,7 +3372,7 @@
     },
     "sondervermoegen": {
       "label": "Special fund",
-      "text": "A fund outside the regular budget for large spending (e.g. climate protection, defence). Credit-financed special funds generally count towards the debt brake — they are exempt only if the Basic Law expressly allows it (as for the Bundeswehr in 2022). Politically controversial."
+      "text": "A fund outside the regular budget for large spending (e.g. climate protection, defence). Credit-financed special funds generally count towards the debt brake — they are exempt only if the Basic Law expressly allows it (as for the Bundeswehr in 2022 and for infrastructure and climate neutrality in 2025). Politically controversial."
     },
     "koalitionsstabilitaet": {
       "label": "Coalition stability",
@@ -3650,7 +3742,8 @@
         "inEcht": "In reality",
         "quelle": "Source (German): {{name}}",
         "neuerTab": "opens in a new tab",
-        "leer": "None of the mechanics we compare with reality came up in this game."
+        "leer": "None of the mechanics we compare with reality came up in this game.",
+        "glossar": "More in the glossary: {{begriff}}"
       },
       "sichten": {
         "titel": "One law, many views",
