@@ -2496,104 +2496,196 @@
     "title": "Glossar",
     "searchPlaceholder": "Begriff suchen…",
     "all": "Alle",
+    "imSpiel": "So im Spiel",
+    "inEcht": "In der Wirklichkeit",
+    "quellen": "Quellen:",
+    "spielbegriff": "Spielbegriff ohne amtliche Entsprechung",
+    "neuerTab": "öffnet in neuem Tab",
+    "keineTreffer": "Kein Begriff gefunden.",
+    "close": "Glossar schließen",
     "categories": {
-      "grundlagen": "Grundlagen",
-      "haushalt": "Haushalt",
-      "koalition": "Koalition",
-      "medien": "Medien & Öffentlichkeit"
+      "grundlagen": "Spiel & Wahl",
+      "gesetzgebung": "Gesetzgebung",
+      "organe": "Staatsorgane",
+      "koalition": "Koalition & Opposition",
+      "haushalt": "Haushalt & Lage",
+      "medien": "Öffentlichkeit"
     },
     "entries": {
       "pk": {
         "term": "Politisches Kapital (PK)",
-        "explanation": "Deine Handlungsressource. Jede Aktion kostet PK. Regeneriert monatlich basierend auf deiner Zustimmung."
+        "spiel": "Deine Handlungsressource. Fast jede Aktion kostet PK. Jeden Monat kommt etwas nach, umso mehr, je höher deine Zustimmung ist.",
+        "echt": "Ein Bild, keine Messgröße: Regierungen können nicht alles gleichzeitig durchsetzen, weil Ansehen, Zeit und die Geduld der Partner begrenzt sind. Ein Punktekonto dafür gibt es nicht."
       },
       "zustimmung": {
         "term": "Zustimmung / Wahlprognose",
-        "explanation": "Wie beliebt deine Regierung ist. Das Wahlergebnis wirkt als Bonus oder Malus: über der Wahlhürde bis zu +15, darunter bis zu −15 Punkte. Mit der Zeit nutzt sich deine Regierung ab — die Prognose sinkt über die Legislatur, wenn du nicht gegensteuerst. Gewonnen wird, wenn der Dreipfeiler-Score (Legislatur-Bilanz 30 %, Agenda 35 %, historisches Urteil 35 % ± Wahl-Bonus/Malus) am Ende ≥ 40 Punkte erreicht."
+        "spiel": "Zeigt, wie viel Prozent dich gerade wählen würden. Auf Stufe 1 ergibt sich der Wert aus den Kennzahlen, ab Stufe 2 aus der Zustimmung der Milieus. Mit der Zeit nutzt sich deine Regierung ab. Das Wahlergebnis bringt am Ende bis zu {{wahl}} Punkte Zuschlag oder Abzug.",
+        "echt": "Umfragen befragen meist 1.000 bis 2.000 Menschen und haben eine Fehlertoleranz von zwei bis vier Prozentpunkten. Sie zeigen die Stimmung im Moment der Befragung und sagen den Wahlausgang nicht voraus."
       },
       "kongruenz": {
         "term": "Kongruenz",
-        "explanation": "Wie gut ein Gesetz zu deiner ideologischen Ausrichtung passt (0–100%). Hohe Kongruenz = weniger PK-Kosten, niedrige Kongruenz = mehr Aufwand und Widerstand."
-      },
-      "arbeitslosigkeit": {
-        "term": "Arbeitslosigkeit",
-        "explanation": "KPI: Arbeitslosenquote in %. Niedrig = gut. Wird durch Konjunkturdrift und Gesetze beeinflusst."
-      },
-      "haushaltssaldo": {
-        "term": "Haushaltssaldo",
-        "explanation": "KPI: Einnahmen minus Ausgaben in %. Positiv = Überschuss. Negativ = Defizit. Beeinflusst durch Gesetze und Konjunktur."
-      },
-      "gini": {
-        "term": "Gini-Index",
-        "explanation": "KPI: Maß für Ungleichheit (0–100). Niedrig = weniger Ungleichheit. Beeinflusst durch Sozialpolitik."
-      },
-      "zufriedenheit": {
-        "term": "Zufriedenheit",
-        "explanation": "KPI: Allgemeine Bevölkerungszufriedenheit (0–100%). Hoch = gut. Wird durch alle KPIs und Gesetze beeinflusst."
-      },
-      "koalition": {
-        "term": "Koalitionsstabilität",
-        "explanation": "Wie stabil deine Regierungskoalition ist (0–100%). Berechnet aus Kabinett-Stimmung und Partner-Loyalität. Unter 15% → Koalitionsbruch = Spielverlust!"
-      },
-      "spielraum": {
-        "term": "Spielraum",
-        "explanation": "Haushaltsmittel, die für neue Gesetze verfügbar sind. Ergibt sich aus Einnahmen minus Pflichtausgaben minus laufende Kosten."
-      },
-      "schuldenbremse": {
-        "term": "Schuldenbremse",
-        "explanation": "Ab Stufe 3: Verfassungsgrenze für Neuverschuldung (Art. 109, 115 GG). Der Bund darf strukturell höchstens 0,35 % des BIP neue Kredite aufnehmen, plus Konjunkturkomponente; Ausnahmen nur bei Notlagen. Bei Verletzung drohen Sparmaßnahmen und Vertrauensverlust."
-      },
-      "medienklima": {
-        "term": "Medienklima",
-        "explanation": "Wie positiv die Medienberichterstattung ist (0–100). Beeinflusst PK-Kosten für Gesetze und Wahlkampf-Erfolg."
+        "spiel": "Wie gut ein Gesetz zu deiner politischen Ausrichtung passt (0 bis 100 %). Ab Stufe 2 gilt: Passt es gut, kostet das Einbringen weniger PK, passt es schlecht, kostet es mehr.",
+        "echt": "Wie nah ein Vorhaben einer Partei steht, misst niemand in Prozent. Ob sie ein Gesetz mitträgt, klärt sich in Programmen, Verhandlungen und Abstimmungen."
       },
       "milieus": {
         "term": "Milieus",
-        "explanation": "Wählergruppen mit unterschiedlichen ideologischen Profilen. Ihre Zustimmung bestimmt deine Wahlprognose."
+        "spiel": "Wählergruppen mit eigenen Werten. Sie reagieren unterschiedlich auf Gesetze, und ihre Zustimmung bestimmt ab Stufe 2 deine Wahlprognose. Auf Stufe 2 siehst du vier, ab Stufe 3 alle sieben.",
+        "echt": "Milieumodelle fassen Menschen nach Werten und Lebensstil zusammen. Die Grenzen sind unscharf, und wie gut sich damit Wahlverhalten erklären lässt, ist umstritten."
       },
-      "kvScore": {
-        "term": "Koalitionsvertrag-Score",
-        "explanation": "Wie viele Punkte des Koalitionsvertrags erfüllt sind. Hoher Score = stabilere Koalition, niedriger Score = Partner wird unzufrieden."
+      "wahlhuerde": {
+        "term": "Wahlhürde",
+        "spiel": "Der Prozentwert, den deine Prognose am Wahltag erreichen soll: je nach Stufe {{huerdeMin}} bis {{huerdeMax}} %. Darüber gibt es Punkte, darunter Abzug. Gewonnen hast du mit mindestens {{schwelle}} Punkten in der Gesamtwertung.",
+        "echt": "Einen festen Wert, mit dem man gewinnt, gibt es nicht. Für den Einzug in den Bundestag braucht eine Partei grundsätzlich 5 % der Zweitstimmen; Ausnahmen gelten für Parteien mit drei gewonnenen Wahlkreisen und für nationale Minderheiten. Kanzlerin oder Kanzler wird, wen der Bundestag wählt."
       },
-      "vorstufen": {
-        "term": "Vorstufen",
-        "explanation": "Kommunal- oder Länderpiloten vor dem Einbringen eines Gesetzes. Geben Boni auf BT-Stimmen, PK-Kosten und Bundesrat-Zustimmung."
-      },
-      "ebenenwechsel": {
-        "term": "Ebenenwechsel",
-        "explanation": "Blockiert der Bundesrat ein Gesetz, kann die Regierung die Idee auf einer anderen Ebene voranbringen: Städtebündnis (Kommunen), Länder-Pilot oder EU. Je günstiger und sicherer die Route, desto kleiner ihre Wirkung. Im echten Föderalismus entstehen so oft Vorbilder, die später bundesweit übernommen werden."
-      },
-      "bundesrat": {
-        "term": "Bundesrat",
-        "explanation": "Länderkammer (Art. 50 ff. GG): Jedes Bundesgesetz geht nach dem Bundestag in den Bundesrat. Zustimmungsgesetze brauchen seine Zustimmung (35 von 69 Stimmen), bei Einspruchsgesetzen kann er nur Einspruch einlegen. Spielvereinfachung: Die 16 Länder sind zu 4 „Fraktionen“ gebündelt — real gibt es im Bundesrat keine Fraktionen, jedes Land stimmt einheitlich."
-      },
-      "einspruchsgesetz": {
-        "term": "Einspruchs- vs. Zustimmungsgesetz",
-        "explanation": "Art. 77/78 GG: Die meisten Bundesgesetze sind Einspruchsgesetze — sie kommen zustande, wenn der Bundesrat keinen Einspruch mit Mehrheit (35/69) einlegt; einen Einspruch kann der Bundestag mit absoluter Mehrheit zurückweisen (bei 2/3-Einspruch mit 2/3). Zustimmungsgesetze (z. B. Länderverwaltung, Steuern mit Länderanteil, Grundgesetzänderungen) brauchen die aktive Zustimmung; bei Ablehnung bleibt der Vermittlungsausschuss mit erneuter Abstimmung — erst danach ist das Gesetz endgültig gescheitert."
+      "gesetzesinitiative": {
+        "term": "Gesetzesinitiative",
+        "spiel": "Fast alle Gesetze bringst du als Regierung ein. Das kostet PK. Ab Stufe 3 schlagen auch deine Ministerinnen und Minister eigene Vorhaben vor.",
+        "echt": "Gesetzentwürfe dürfen die Bundesregierung, der Bundesrat und Abgeordnete aus der Mitte des Bundestages einbringen. Entwürfe der Regierung gehen zuerst an den Bundesrat, der dazu Stellung nehmen kann."
       },
       "gesetzgebungsverfahren": {
         "term": "Gesetzgebungsverfahren",
-        "explanation": "Regierungsentwurf → Bundestag (Ausschussberatung, Abstimmung) → Bundesrat (ab Stufe 2) → Ausfertigung durch den Bundespräsidenten → Inkrafttreten. Die Wirkung auf die Kennzahlen setzt erst einige Monate nach dem Beschluss ein."
+        "spiel": "Einbringen, Ausschussphase, Abstimmung im Bundestag, ab Stufe 2 der Bundesrat, dann gilt das Gesetz. Seine Wirkung auf die Kennzahlen setzt erst Monate später ein.",
+        "echt": "Der Bundestag berät in drei Lesungen, dazwischen arbeiten die Ausschüsse. Danach ist der Bundesrat beteiligt. Zum Schluss unterschreiben Regierung und Bundespräsident, und das Gesetz wird im Bundesgesetzblatt verkündet."
+      },
+      "ausschuss": {
+        "term": "Ausschussphase",
+        "spiel": "Die Wartezeit zwischen Einbringen und Abstimmung: ein Monat auf Stufe 1, sonst bis zu sechs. In dieser Zeit kannst du noch für Stimmen werben.",
+        "echt": "In den Ausschüssen sitzen Abgeordnete aller Fraktionen. Dort findet die Detailarbeit statt, und Entwürfe werden oft noch geändert. Der federführende Ausschuss empfiehlt dem Bundestag, wie er abstimmen soll."
+      },
+      "einspruchsgesetz": {
+        "term": "Einspruchs- und Zustimmungsgesetz",
+        "spiel": "Steht auf jeder Gesetzeskarte. Ein Zustimmungsgesetz scheitert, wenn der Bundesrat Nein sagt. Gegen ein Einspruchsgesetz kann er nur Einspruch einlegen, und den kann der Bundestag zurückweisen.",
+        "echt": "Der Regelfall ist das Einspruchsgesetz. Zustimmung braucht ein Gesetz nur, wenn das Grundgesetz es verlangt, etwa bei Grundgesetzänderungen, bei Steuern, an denen die Länder beteiligt sind, oder bei manchen Vorgaben für die Landesverwaltung. Einen Einspruch kann der Bundestag mit der Mehrheit seiner Mitglieder zurückweisen."
       },
       "vermittlungsausschuss": {
         "term": "Vermittlungsausschuss",
-        "explanation": "Gemeinsames Gremium aus Bundestag und Bundesrat, das bei Streit einen Kompromiss sucht (Art. 77 Abs. 2 GG). Im Spiel kann die Bundesregierung ihn bei einem abgelehnten Zustimmungsgesetz einmal anrufen; danach stimmt der Bundesrat erneut ab."
+        "spiel": "Lehnt der Bundesrat ein Zustimmungsgesetz ab, kannst du den Ausschuss einmal anrufen. Ob eine Einigung gelingt, hängt von deinen Beziehungen zu den Ländergruppen und vom Zufall ab.",
+        "echt": "Mitglieder von Bundestag und Bundesrat suchen gemeinsam einen Kompromiss. Schlagen sie Änderungen am Gesetz vor, muss der Bundestag noch einmal abstimmen."
+      },
+      "verfassungsaenderung": {
+        "term": "Grundgesetzänderung",
+        "spiel": "Einige Gesetze ändern das Grundgesetz. Sie brauchen eine Zweidrittelmehrheit, und die erreichst du nur über einen Kompromiss mit der Opposition.",
+        "echt": "Nötig sind zwei Drittel der Mitglieder des Bundestages und zwei Drittel der Stimmen im Bundesrat (46 von 69). Manches darf gar nicht geändert werden, etwa der Schutz der Menschenwürde und die Grundsätze von Demokratie und Bundesstaat."
+      },
+      "vorstufen": {
+        "term": "Vorstufen",
+        "spiel": "Ab Stufe 2 kannst du ein Gesetz vorab in Kommunen, Ländern oder auf EU-Ebene erproben. Das kostet Zeit und bringt Vorteile bei Stimmen und PK-Kosten.",
+        "echt": "Gesetze können Erprobungen erlauben, zum Beispiel mit Experimentierklauseln: Für begrenzte Zeit darf dann von Regeln abgewichen werden, um etwas Neues zu testen. Die Verfassung setzt dafür Grenzen."
+      },
+      "ebenenwechsel": {
+        "term": "Ebenenwechsel",
+        "spiel": "Blockiert der Bundesrat ein Gesetz, kannst du die Idee auf anderer Ebene voranbringen. Ein Länder-Pilot erreicht {{wirkungLand}} % der Wirkung, ein Städtebündnis {{wirkungKommune}} %. Über die EU ist die volle Wirkung möglich, das dauert aber.",
+        "echt": "Wer etwas regeln darf, legt das Grundgesetz fest. Länder können nur Gesetze machen, soweit nicht der Bund zuständig ist. Gemeinden regeln die Angelegenheiten ihrer örtlichen Gemeinschaft im Rahmen der Gesetze selbst."
+      },
+      "eu_gesetzgebung": {
+        "term": "EU-Richtlinie und EU-Verordnung",
+        "spiel": "Auf der EU-Route wählst du die Form. Eine Richtlinie findet leichter eine Mehrheit, wirkt aber erst nach der Umsetzung in Deutschland. Eine Verordnung wirkt sofort und ist schwerer durchzusetzen.",
+        "echt": "Eine Verordnung gilt unmittelbar in allen Mitgliedstaaten. Eine Richtlinie gibt ein Ziel vor, und die Staaten setzen es in eigenes Recht um. Vorschlagen kann beides in der Regel nur die Europäische Kommission; meist entscheiden Parlament und Rat gemeinsam."
+      },
+      "bundestag": {
+        "term": "Bundestag",
+        "spiel": "Die Ja-Quote zeigt, wie viele Abgeordnete voraussichtlich zustimmen. Über 50 % ist das Gesetz angenommen, bei Grundgesetzänderungen sind zwei Drittel nötig.",
+        "echt": "Für die meisten Beschlüsse reicht die Mehrheit der abgegebenen Stimmen. Für manche ist die Mehrheit aller Mitglieder nötig, zum Beispiel um einen Einspruch des Bundesrates zurückzuweisen. Der Bundestag wählt auch die Kanzlerin oder den Kanzler."
+      },
+      "bundesrat": {
+        "term": "Bundesrat",
+        "spiel": "Ab Stufe 2 geht jedes Gesetz nach dem Bundestag dorthin. Die 16 Länder sind zu vier Gruppen gebündelt, mit denen du verhandeln kannst.",
+        "echt": "Über den Bundesrat wirken die Länder an der Gesetzgebung des Bundes mit. Jedes Land hat drei bis sechs Stimmen und kann sie nur einheitlich abgeben. Für eine Mehrheit braucht es 35 von 69 Stimmen. Fraktionen wie im Bundestag gibt es nicht."
+      },
+      "bundespraesident": {
+        "term": "Bundespräsident",
+        "spiel": "Auf Stufe 4 kann er die Unterschrift unter ein Gesetz verweigern. Wie wahrscheinlich das ist, hängt vom politischen Profil des Gesetzes ab.",
+        "echt": "Die Bundesversammlung wählt ihn. Er fertigt Gesetze aus und lässt sie verkünden. Dass er dabei prüfen darf, ob das Verfahren stimmt, ist unstrittig. Wie weit er auch den Inhalt prüfen darf, ist umstritten."
+      },
+      "bundesverfassungsgericht": {
+        "term": "Bundesverfassungsgericht",
+        "spiel": "Ab Stufe 3 kann gegen ein beschlossenes Gesetz geklagt werden. Das wird wahrscheinlicher, wenn das Gesetz politisch am Rand liegt, die Opposition stark ist oder dein Verhältnis zu den Ländern schlecht ist.",
+        "echt": "Das Gericht prüft, ob ein Gesetz mit dem Grundgesetz vereinbar ist. Beantragen können das die Bundesregierung, eine Landesregierung oder ein Viertel der Mitglieder des Bundestages. Auch einzelne Menschen können Verfassungsbeschwerde erheben. Die 16 Richterinnen und Richter wählen je zur Hälfte Bundestag und Bundesrat, für zwölf Jahre."
+      },
+      "koalition": {
+        "term": "Koalition",
+        "spiel": "Die Koalitionsstabilität (0 bis 100 %) zeigt, wie fest dein Bündnis steht. Sie hängt von der Stimmung im Kabinett und vom Verhältnis zum Partner ab. Unter {{koalitionMin}} % zerbricht die Regierung, und das Spiel ist verloren.",
+        "echt": "Ein Bündnis auf Zeit zwischen Parteien, die zusammen eine Mehrheit haben. Der Koalitionsvertrag bindet politisch, lässt sich aber nicht einklagen. Streit klären die Spitzen der Parteien oft im Koalitionsausschuss."
+      },
+      "kvScore": {
+        "term": "Koalitionsvertrag-Score",
+        "spiel": "Zeigt auf Stufe 4, wie weit deine Gesetze vom Koalitionsvertrag abweichen: 0 heißt vertragstreu, 100 offener Bruch. Ein hoher Wert ist also schlecht und führt zum Streit mit dem Partner.",
+        "echt": "Ob ein Koalitionsvertrag eingehalten wird, misst keine amtliche Zahl. Die Partner müssen es selbst durchsetzen, denn vor Gericht können sie die Vereinbarungen nicht einklagen."
+      },
+      "opposition": {
+        "term": "Opposition",
+        "spiel": "Ab Stufe 3 hat sie eine Stärke von 0 bis 100. Schlechtes Medienklima macht sie stärker. Eine starke Opposition greift dich öffentlich an, klagt eher gegen Gesetze und kann ein Misstrauensvotum anstoßen.",
+        "echt": "Die Parteien im Parlament, die nicht regieren. Sie kontrollieren und kritisieren die Regierung und zeigen Alternativen. Ein Viertel der Abgeordneten kann einen Untersuchungsausschuss erzwingen oder das Bundesverfassungsgericht anrufen."
+      },
+      "misstrauensvotum": {
+        "term": "Konstruktives Misstrauensvotum",
+        "spiel": "Droht, wenn {{misstrauenMonate}} Monate lang mindestens zwei Schwächen zusammenkommen: starke Opposition, brüchige Koalition, sehr niedrige Zustimmung. Du kannst die Koalition stabilisieren, die Vertrauensfrage stellen oder zurücktreten.",
+        "echt": "Der Bundestag kann die Kanzlerin oder den Kanzler nur stürzen, indem er zugleich mit der Mehrheit seiner Mitglieder eine andere Person ins Amt wählt. Deshalb heißt es „konstruktiv“."
+      },
+      "vertrauensfrage": {
+        "term": "Vertrauensfrage",
+        "spiel": "Ab Stufe 3 einmal pro Partie möglich. Je stabiler die Koalition, desto besser die Chance. Gelingt sie, festigt das dein Bündnis. Scheitert sie, folgt sofort eine Neuwahl.",
+        "echt": "Die Kanzlerin oder der Kanzler fragt den Bundestag, ob er ihr oder ihm noch vertraut. Fehlt die Mehrheit der Mitglieder, kann der Bundespräsident den Bundestag auf Vorschlag aus dem Kanzleramt binnen 21 Tagen auflösen. Er muss es nicht."
+      },
+      "haushaltssaldo": {
+        "term": "Haushaltssaldo",
+        "spiel": "Der Haushalts-Tab zeigt den Saldo in Milliarden Euro: Einnahmen minus Ausgaben. Die Kennzahl „Haushalt“ ist dagegen ein Index der Haushaltslage. Über null ist gut, unter null schlecht.",
+        "echt": "Geben öffentliche Haushalte mehr aus, als sie einnehmen, entsteht ein Defizit. Ein Teil davon schwankt mit der Konjunktur. Was auch in normalen Zeiten fehlt, heißt strukturelles Defizit."
+      },
+      "spielraum": {
+        "term": "Spielraum",
+        "spiel": "Einnahmen minus Pflichtausgaben. Daraus bezahlst du die laufenden Kosten deiner Gesetze. Was dann übrig bleibt oder fehlt, ist der Saldo.",
+        "echt": "Viele Ausgaben stehen in Gesetzen, zum Beispiel die Zuschüsse an die Rentenkasse. Wer sie kürzen will, muss diese Gesetze ändern. Im Bundeshaushalt 2026 entfallen knapp 38 % auf Arbeit und Soziales, davon rund 70 % auf die Rente."
+      },
+      "schuldenbremse": {
+        "term": "Schuldenbremse",
+        "spiel": "Ab Stufe 3 darfst du nur einen festen Betrag an neuen Schulden machen, den teure Gesetze aufbrauchen. Ist er erschöpft, musst du anders finanzieren oder die Regel mit Zweidrittelmehrheit ändern.",
+        "echt": "Der Bund darf ohne Konjunktureinfluss höchstens neue Kredite von 0,35 % der Wirtschaftsleistung (BIP) aufnehmen; für die Länder zusammen gilt dieselbe Grenze. Ausnahmen gibt es für Notlagen und seit 2025 für Verteidigung und einige Sicherheitsausgaben oberhalb von 1 % des BIP."
       },
       "gegenfinanzierung": {
         "term": "Gegenfinanzierung",
-        "explanation": "Gesetze mit laufenden Kosten brauchen eine Finanzierung: Kürzung in einem Ressort, neue Schulden im Rahmen der Schuldenbremse, Kopplung an ein Steuergesetz oder ein Haushaltsüberschuss. Jede Variante hat eigene Folgen."
+        "spiel": "Kostet ein Gesetz dauerhaft Geld, fragt das Spiel, woher es kommt: Kürzung in einem Ressort, neue Schulden, ein Steuergesetz oder ein Überschuss. Jeder Weg hat eigene Folgen.",
+        "echt": "Der Bundeshaushalt muss in Einnahmen und Ausgaben ausgeglichen sein. Neue Ausgaben brauchen deshalb Geld aus anderen Posten, höhere Einnahmen oder Kredite im Rahmen der Schuldenbremse. Über den Haushalt beschließt der Bundestag."
+      },
+      "sondervermoegen": {
+        "term": "Sondervermögen",
+        "spiel": "Im Spiel gibt es das Gesetz „Sondervermögen Klimaschutz“ mit 100 Mrd. €. Es steht außerhalb der Schuldenbremse.",
+        "echt": "Ein eigener Geldtopf neben dem normalen Haushalt für einen festen Zweck, meist über Kredite finanziert. Nur wenn das Grundgesetz es ausdrücklich erlaubt, zählen diese Kredite nicht zur Schuldenbremse. Das gilt seit 2025 für bis zu 500 Mrd. € für Infrastruktur und Klimaneutralität."
+      },
+      "konjunktur": {
+        "term": "Konjunktur",
+        "spiel": "Ein Index von −3 (Krise) bis +3 (Boom). Ab Stufe 3 steigen und fallen damit deine Einnahmen. Einige Gesetze beeinflussen ihn, und auf Stufe 4 schwankt er auch von selbst.",
+        "echt": "Das Auf und Ab der Wirtschaft mit Aufschwung, Hochkonjunktur, Abschwung und Stagnation. Im Abschwung nimmt der Staat weniger Steuern ein und gibt mehr für Arbeitslose aus."
+      },
+      "arbeitslosigkeit": {
+        "term": "Arbeitslosigkeit",
+        "spiel": "Kennzahl in Prozent, niedrig ist gut. Sie verändert sich durch Gesetze und die Wirtschaftslage. Hohe Werte drücken Einnahmen und Zustimmung.",
+        "echt": "Die Quote gibt an, welcher Anteil aller zivilen Erwerbspersonen arbeitslos gemeldet ist. Wer sich nicht meldet, krank ist oder an einer Fördermaßnahme teilnimmt, wird nicht mitgezählt."
+      },
+      "gini": {
+        "term": "Gini-Index",
+        "spiel": "Kennzahl für Ungleichheit von 0 bis 100, niedrig heißt gleicher verteilt. Vor allem Sozial- und Steuergesetze verändern sie.",
+        "echt": "Der Gini-Koeffizient reicht von 0 (alle haben gleich viel) bis 1 (eine Person hat alles). Für die Einkommen in Deutschland lag er 2023 bei 0,29 und 2021 bei 0,31. Wie viel Ungleichheit gerecht ist, sagt die Zahl nicht."
+      },
+      "zufriedenheit": {
+        "term": "Zufriedenheit",
+        "spiel": "Kennzahl von 0 bis 100, hoch ist gut. Gesetze und Ereignisse verändern sie, und sie fließt in deine Zustimmung ein.",
+        "echt": "Lebenszufriedenheit wird in Befragungen auf einer Skala von 0 bis 10 erhoben. Sie beschreibt, wie Menschen ihr eigenes Leben einschätzen, und ist kein Zeugnis für die Regierung."
+      },
+      "medienklima": {
+        "term": "Medienklima",
+        "spiel": "Ein Wert von 0 bis 100 dafür, wie freundlich über deine Regierung berichtet wird. Skandale senken ihn. Ist er niedrig, wächst die Opposition, und ist er sehr niedrig, kosten Gesetze mehr PK.",
+        "echt": "Medien sind kein einheitlicher Block mit einer Stimmung. Sie informieren, bieten Raum für Debatten und kontrollieren die Mächtigen. Deshalb werden sie oft „vierte Gewalt“ genannt. Kritische Berichte gehören zu dieser Aufgabe."
       },
       "framing": {
         "term": "Framing",
-        "explanation": "Wie ein Gesetz der Öffentlichkeit präsentiert wird. Das gleiche Gesetz kann als \"Klimaschutz\" oder als \"Wirtschaftsbelastung\" geframt werden — mit unterschiedlichen Effekten auf Milieus und Medienklima."
+        "spiel": "Ab Stufe 2 entscheidest du beim Einbringen, wie du ein Gesetz darstellst. Dasselbe Gesetz kommt dann bei Milieus und Medien unterschiedlich an.",
+        "echt": "Framing heißt, einen Sachverhalt in einen Deutungsrahmen zu stellen und damit bestimmte Seiten zu betonen. Das tun alle, die über Politik sprechen, auch Medien und Opposition. Ganz ohne Rahmen geht es kaum. Heikel wird es, wenn er einseitig ist und das nicht auffällt."
       },
       "lobbying": {
         "term": "Lobbying",
-        "explanation": "Gezieltes Einwirken auf politische Entscheidungsträger. Im Spiel: du kannst Verbände und Bundesratsfraktionen mit PK beeinflussen um Mehrheiten zu sichern."
-      },
-      "verfassungsaenderung": {
-        "term": "Grundgesetzänderung (2/3)",
-        "explanation": "Art. 79 Abs. 2 GG: Änderungen des Grundgesetzes brauchen zwei Drittel der Mitglieder des Bundestages und zwei Drittel der Stimmen des Bundesrates (46 von 69). Ohne Teile der Opposition kaum erreichbar."
+        "spiel": "Ab Stufe 3 kannst du mit PK um Stimmen werben, bei Verbänden und bei den Ländergruppen im Bundesrat. Im Spiel geht der Einfluss also von dir aus.",
+        "echt": "Meist ist es umgekehrt: Verbände, Unternehmen und Organisationen versuchen, Entscheidungen der Politik zu beeinflussen. Die Politik erhält so auch Fachwissen. Wer dafür Kontakt zu Bundestag oder Bundesregierung sucht, muss sich in der Regel ins Lobbyregister eintragen."
       }
     }
   },
@@ -3246,7 +3338,7 @@
   "begriffe": {
     "gini_index": {
       "label": "Gini-Index",
-      "text": "Misst die Ungleichheit der Einkommensverteilung. 0 = alle verdienen gleich viel, 100 = eine Person hat alles. Deutschland liegt normalerweise bei 30–33."
+      "text": "Misst die Ungleichheit der Einkommensverteilung. 0 = alle verdienen gleich viel, 100 = eine Person hat alles. Deutschland lag 2023 bei 29 und 2021 bei 31."
     },
     "konjunkturindex": {
       "label": "Konjunkturindex",
@@ -3254,7 +3346,7 @@
     },
     "arbeitslosigkeit": {
       "label": "Arbeitslosigkeit",
-      "text": "Anteil der Menschen ohne Job an allen Erwerbsfähigen. Unter 5% gilt als Vollbeschäftigung. Hohe Arbeitslosigkeit belastet den Haushalt und die Zufriedenheit."
+      "text": "Anteil der registrierten Arbeitslosen an allen zivilen Erwerbspersonen. Hohe Arbeitslosigkeit belastet den Haushalt und die Zustimmung."
     },
     "zufriedenheit": {
       "label": "Zufriedenheit",
@@ -3278,7 +3370,7 @@
     },
     "sondervermoegen": {
       "label": "Sondervermögen",
-      "text": "Ein Fonds außerhalb des regulären Haushalts für große Ausgaben (z. B. Klimaschutz, Rüstung). Kreditfinanzierte Sondervermögen zählen grundsätzlich zur Schuldenbremse — ausgenommen sind sie nur, wenn das Grundgesetz es ausdrücklich erlaubt (wie 2022 bei der Bundeswehr). Politisch umstritten."
+      "text": "Ein Fonds außerhalb des regulären Haushalts für große Ausgaben (z. B. Klimaschutz, Rüstung). Kreditfinanzierte Sondervermögen zählen grundsätzlich zur Schuldenbremse — ausgenommen sind sie nur, wenn das Grundgesetz es ausdrücklich erlaubt (wie 2022 bei der Bundeswehr und 2025 bei Infrastruktur und Klimaneutralität). Politisch umstritten."
     },
     "koalitionsstabilitaet": {
       "label": "Koalitionsstabilität",
@@ -3648,7 +3740,8 @@
         "inEcht": "In echt",
         "quelle": "Quelle: {{name}}",
         "neuerTab": "öffnet in neuem Tab",
-        "leer": "In dieser Partie kam keine der Mechaniken vor, die wir hier mit der Wirklichkeit vergleichen."
+        "leer": "In dieser Partie kam keine der Mechaniken vor, die wir hier mit der Wirklichkeit vergleichen.",
+        "glossar": "Mehr im Glossar: {{begriff}}"
       },
       "sichten": {
         "titel": "Ein Gesetz, viele Sichten",

@@ -145,6 +145,7 @@ export function Nachbesprechung({ state, notizen, onNotizen, onWeiter }: Props) 
             id,
             inhalt:
               id === 'wertung' ? <WertungKarte druck />
+              : id === 'realitaet' ? <RealitaetKarte ids={grenzen} druck />
               : id === 'entscheidungen' ? <EntscheidungenKarte entscheidungen={entscheidungen} notizen={notizen} />
               : inhalt[id](),
           }))}

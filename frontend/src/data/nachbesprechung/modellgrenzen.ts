@@ -2,24 +2,29 @@
  * #561: Wo das Spiel vereinfacht („Im Spiel / In echt“). Texte liegen in
  * `game:nachbesprechung.modellgrenzen.<id>` (`titel`, `imSpiel`, `inEcht`).
  * Jede Realitätsaussage muss durch die genannte Quelle gedeckt sein (geprüft: 23.12.2026).
+ * `glossar` verweist auf den passenden Eintrag in `data/glossar.ts` (#564).
  */
+import type { GlossarKey } from '../glossar';
+import { QUELLEN, type Quelle } from '../quellen';
+
 export interface Modellgrenze {
   id: string;
-  quelle: { name: string; url: string };
+  quelle: Quelle;
+  glossar: GlossarKey;
 }
 
 export const MODELLGRENZEN = [
-  { id: 'gesetzesinitiative', quelle: { name: 'Art. 76 GG', url: 'https://www.gesetze-im-internet.de/gg/art_76.html' } },
-  { id: 'bundesrat', quelle: { name: 'Art. 51 GG', url: 'https://www.gesetze-im-internet.de/gg/art_51.html' } },
-  { id: 'vermittlung', quelle: { name: 'Art. 77 GG', url: 'https://www.gesetze-im-internet.de/gg/art_77.html' } },
-  { id: 'ebenenwechsel', quelle: { name: 'Art. 70 GG', url: 'https://www.gesetze-im-internet.de/gg/art_70.html' } },
-  { id: 'eu_route', quelle: { name: 'bpb: Gang der europäischen Gesetzgebung', url: 'https://www.bpb.de/themen/europaeische-union/dossier-europaeische-union/570676/gang-der-europaeischen-gesetzgebung/' } },
-  { id: 'bverfg', quelle: { name: 'Art. 94 GG', url: 'https://www.gesetze-im-internet.de/gg/art_94.html' } },
-  { id: 'bundespraesident', quelle: { name: 'bpb: Das Amt des Bundespräsidenten und sein Prüfungsrecht', url: 'https://www.bpb.de/shop/zeitschriften/apuz/31307/das-amt-des-bundespraesidenten-und-sein-pruefungsrecht/' } },
-  { id: 'schuldenbremse', quelle: { name: 'Art. 115 GG', url: 'https://www.gesetze-im-internet.de/gg/art_115.html' } },
-  { id: 'misstrauensvotum', quelle: { name: 'Art. 67 GG', url: 'https://www.gesetze-im-internet.de/gg/art_67.html' } },
-  { id: 'vertrauensfrage', quelle: { name: 'Art. 68 GG', url: 'https://www.gesetze-im-internet.de/gg/art_68.html' } },
-  { id: 'wahlhuerde', quelle: { name: 'Art. 63 GG', url: 'https://www.gesetze-im-internet.de/gg/art_63.html' } },
+  { id: 'gesetzesinitiative', quelle: QUELLEN.gg76, glossar: 'gesetzesinitiative' },
+  { id: 'bundesrat', quelle: QUELLEN.gg51, glossar: 'bundesrat' },
+  { id: 'vermittlung', quelle: QUELLEN.gg77, glossar: 'vermittlungsausschuss' },
+  { id: 'ebenenwechsel', quelle: QUELLEN.gg70, glossar: 'ebenenwechsel' },
+  { id: 'eu_route', quelle: QUELLEN.euGesetzgebung, glossar: 'eu_gesetzgebung' },
+  { id: 'bverfg', quelle: QUELLEN.gg94, glossar: 'bundesverfassungsgericht' },
+  { id: 'bundespraesident', quelle: QUELLEN.bundespraesident, glossar: 'bundespraesident' },
+  { id: 'schuldenbremse', quelle: QUELLEN.gg115, glossar: 'schuldenbremse' },
+  { id: 'misstrauensvotum', quelle: QUELLEN.gg67, glossar: 'misstrauensvotum' },
+  { id: 'vertrauensfrage', quelle: QUELLEN.gg68, glossar: 'vertrauensfrage' },
+  { id: 'wahlhuerde', quelle: QUELLEN.gg63, glossar: 'wahlhuerde' },
 ] as const satisfies readonly Modellgrenze[];
 
 export type ModellgrenzeId = (typeof MODELLGRENZEN)[number]['id'];

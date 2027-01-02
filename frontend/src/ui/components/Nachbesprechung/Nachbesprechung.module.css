@@ -147,6 +147,19 @@
   color: var(--gold);
 }
 
+.glossarLink {
+  align-self: flex-start;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  color: var(--gold);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
 .srOnly {
   position: absolute;
   width: 1px;

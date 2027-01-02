@@ -1,5 +1,5 @@
 /** Inhalte der fünf Nachbesprechungskarten, gemeinsam für Bildschirm, Ausdruck und Halbzeit-Stopp. */
-import { useId } from 'react';
+import { useCallback, useId, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { EventEntscheidung, Law } from '../../../core/types';
@@ -9,7 +9,9 @@ import {
   modellannahmenWerte,
   type ModellannahmeId,
 } from '../../../data/nachbesprechung/modellannahmen';
+import type { GlossarKey } from '../../../data/glossar';
 import { MODELLGRENZEN, type ModellgrenzeId } from '../../../data/nachbesprechung/modellgrenzen';
+import { Glossar } from '../Glossar/Glossar';
 import { UrteilPerspektivenListe } from '../UrteilAuswertung/UrteilAuswertung';
 import styles from './Nachbesprechung.module.css';
 
@@ -153,31 +155,41 @@ export function EntscheidungenKarte({
   );
 }
 
-export function RealitaetKarte({ ids }: { ids: ModellgrenzeId[] }) {
+export function RealitaetKarte({ ids, druck = false }: { ids: ModellgrenzeId[]; druck?: boolean }) {
   const { t } = useTranslation('game');
+  const [glossarKey, setGlossarKey] = useState<GlossarKey | null>(null);
+  const schliesseGlossar = useCallback(() => setGlossarKey(null), []);
   if (ids.length === 0) return <p>{t('game:nachbesprechung.karte.realitaet.leer')}</p>;
   return (
-    <ul className={styles.liste}>
-      {ids.map((id) => {
-        const k = `game:nachbesprechung.modellgrenzen.${id}`;
-        const { quelle } = MODELLGRENZEN.find((g) => g.id === id)!;
-        return (
-          <li key={id} className={styles.eintrag}>
-            <h3 className={styles.eintragTitel}>{t(`${k}.titel`)}</h3>
-            <dl className={styles.vergleich}>
-              <dt>{t('game:nachbesprechung.karte.realitaet.imSpiel')}</dt>
-              <dd>{t(`${k}.imSpiel`)}</dd>
-              <dt>{t('game:nachbesprechung.karte.realitaet.inEcht')}</dt>
-              <dd>{t(`${k}.inEcht`)}</dd>
-            </dl>
-            <a className={styles.quelle} href={quelle.url} target="_blank" rel="noopener noreferrer">
-              {t('game:nachbesprechung.karte.realitaet.quelle', { name: quelle.name })}
-              <span className={styles.srOnly}> ({t('game:nachbesprechung.karte.realitaet.neuerTab')})</span>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul className={styles.liste}>
+        {ids.map((id) => {
+          const k = `game:nachbesprechung.modellgrenzen.${id}`;
+          const { quelle, glossar } = MODELLGRENZEN.find((g) => g.id === id)!;
+          return (
+            <li key={id} className={styles.eintrag}>
+              <h3 className={styles.eintragTitel}>{t(`${k}.titel`)}</h3>
+              <dl className={styles.vergleich}>
+                <dt>{t('game:nachbesprechung.karte.realitaet.imSpiel')}</dt>
+                <dd>{t(`${k}.imSpiel`)}</dd>
+                <dt>{t('game:nachbesprechung.karte.realitaet.inEcht')}</dt>
+                <dd>{t(`${k}.inEcht`)}</dd>
+              </dl>
+              <a className={styles.quelle} href={quelle.url} target="_blank" rel="noopener noreferrer">
+                {t('game:nachbesprechung.karte.realitaet.quelle', { name: quelle.name })}
+                <span className={styles.srOnly}> ({t('game:nachbesprechung.karte.realitaet.neuerTab')})</span>
+              </a>
+              {!druck && (
+                <button type="button" className={styles.glossarLink} onClick={() => setGlossarKey(glossar)}>
+                  {t('game:nachbesprechung.karte.realitaet.glossar', { begriff: t(`game:glossar.entries.${glossar}.term`) })}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {glossarKey && <Glossar startKey={glossarKey} onClose={schliesseGlossar} />}
+    </>
   );
 }
 

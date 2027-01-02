@@ -5,6 +5,7 @@ import { useUIStore } from '../../../store/uiStore';
 import type { GameState, ViewName } from '../../../core/types';
 import { TABS } from '../EbenenTabBar/tabs';
 import type { TFunction } from 'i18next';
+import type { GlossarKey } from '../../../data/glossar';
 import { empfohleneAusweichroute, routeKostenUndDauer, ROUTE_EFFEKT_ANTEIL } from '../../../core/systems/levels';
 import { Lightbulb } from '../../icons';
 import styles from './GameTips.module.css';
@@ -23,8 +24,8 @@ interface Tip {
   maxComplexity?: number;
   /** Optionaler Hinweis auf relevanten Tab/View */
   viewHint?: string;
-  /** #281: Verweis auf einen Glossar-Eintrag (Key aus Glossar.tsx GLOSSAR_KEYS) — öffnet das Glossar direkt dort */
-  glossarKey?: string;
+  /** #281: Verweis auf einen Glossar-Eintrag (data/glossar.ts) — öffnet das Glossar direkt dort */
+  glossarKey?: GlossarKey;
   /** #281: Platzhalter für den Tipp-Text, aus dem aktuellen Spielstand */
   params?: (state: GameState, t: TFunction) => Record<string, string | number> | null;
 }
@@ -41,6 +42,7 @@ const TIPS: Tip[] = [
     i18nKey: 'erstesGesetz',
     triggerMonth: 1,
     viewHint: 'agenda',
+    glossarKey: 'gesetzesinitiative',
   },
   {
     id: 'geschwindigkeit',
@@ -65,6 +67,7 @@ const TIPS: Tip[] = [
     i18nKey: 'gesetzWirkung',
     triggerMonth: 4,
     condition: (s) => s.gesetze.some(g => g.status === 'eingebracht' || g.status === 'aktiv'),
+    glossarKey: 'gesetzgebungsverfahren',
   },
   {
     id: 'erstes_ultimatum',
@@ -148,6 +151,7 @@ const TIPS: Tip[] = [
     triggerMonth: 5,
     minComplexity: 3,
     viewHint: 'verbaende',
+    glossarKey: 'lobbying',
   },
   {
     id: 'minister_agenda',
@@ -161,12 +165,14 @@ const TIPS: Tip[] = [
     id: 'halbzeit',
     i18nKey: 'halbzeit',
     triggerMonth: 24,
+    glossarKey: 'zustimmung',
   },
   {
     id: 'wahlkampf_start',
     i18nKey: 'wahlkampfStart',
     triggerMonth: 43,
     viewHint: 'wahlkampf',
+    glossarKey: 'wahlhuerde',
   },
 ];
 

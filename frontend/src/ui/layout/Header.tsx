@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '../../store/gameStore';
@@ -115,7 +115,7 @@ export function Header() {
   };
 
   /**
-   * #281: Glossar auf Anfrage (z. B. aus einem GameTip) mit vorausgefüllter Suche öffnen.
+   * #281: Glossar auf Anfrage (z. B. aus einem GameTip) direkt beim passenden Eintrag öffnen.
    *
    * Abgeleitet statt per Effekt gesetzt: eine offene Anfrage ist eine, deren
    * `openGlossarRequestId` noch nicht weggeklickt wurde. Das Schließen merkt
@@ -126,11 +126,13 @@ export function Header() {
     openGlossarRequestId !== 0 &&
     openGlossarRequestId !== dismissedGlossarRequestId &&
     !!openGlossarKey;
+  // Stabil halten: Die Kopfzeile rendert in jedem Monat neu, und ein neues onClose würde den
+  // Fokus im offenen Dialog zurücksetzen (useModalA11y).
+  const schliesseGlossar = useCallback(() => {
+    setManualGlossarOpen(false);
+    setDismissedGlossarRequestId(openGlossarRequestId);
+  }, [openGlossarRequestId]);
   const showGlossar = manualGlossarOpen || glossarRequestOpen;
-  const glossarInitialSearch =
-    glossarRequestOpen && openGlossarKey
-      ? tGame(`glossar.entries.${openGlossarKey}.term`)
-      : '';
 
   return (
     <header className={styles.header}>
@@ -302,11 +304,8 @@ export function Header() {
       )}
       {showGlossar && (
         <Glossar
-          initialSearch={glossarInitialSearch}
-          onClose={() => {
-            setManualGlossarOpen(false);
-            setDismissedGlossarRequestId(openGlossarRequestId);
-          }}
+          startKey={glossarRequestOpen ? openGlossarKey : null}
+          onClose={schliesseGlossar}
         />
       )}
       {showLoginModal && <LoginModal onClose={() => setShowLoginModal(false)} />}

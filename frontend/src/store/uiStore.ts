@@ -1,3 +1,4 @@
+import type { GlossarKey } from '../data/glossar';
 import { create } from 'zustand';
 import { loadPlayerSettings, savePlayerSettings, type PlayerSettings } from '../services/playerSettings';
 
@@ -26,7 +27,7 @@ interface UIStore {
   /** #282: „Weiter bis zum nächsten Ereignis" — beschleunigter Vorlauf mit Auto-Stopp */
   fastForwardActive: boolean;
   /** #281: Glossar-Schlüssel, zu dem gerade eine Öffnung angefordert wurde (z. B. aus einem GameTip) */
-  openGlossarKey: string | null;
+  openGlossarKey: GlossarKey | null;
   /** #281: Zähler, der bei jeder Öffnungsanfrage erhöht wird (auch bei gleichem Key erneut auslösbar) */
   openGlossarRequestId: number;
   /**
@@ -46,7 +47,7 @@ interface UIStore {
   requestFocusEreignisprotokoll: () => void;
   setShowShortcutHelp: (show: boolean) => void;
   setFastForwardActive: (active: boolean) => void;
-  requestOpenGlossar: (key: string) => void;
+  requestOpenGlossar: (key: GlossarKey) => void;
   setIntroTourActive: (active: boolean) => void;
 }
 
