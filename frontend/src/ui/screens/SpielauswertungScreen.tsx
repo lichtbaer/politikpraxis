@@ -28,6 +28,7 @@ import { fetchCommunityStats, getOrCreateStatsSessionId, postGameStats } from '.
 import { useUIStore } from '../../store/uiStore';
 import { PLAYTEST_CONFIG } from '../../config/playtest';
 import { UserTestFeedbackModal } from '../components/UserTestFeedbackModal/UserTestFeedbackModal';
+import { rundenPfad } from '../../core/moderierteRunde';
 import styles from './SpielauswertungScreen.module.css';
 import { UrteilTeilpunkteListe } from '../components/UrteilAuswertung/UrteilAuswertung';
 
@@ -76,6 +77,8 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
 
   const titel = berechneTitel(state);
   const spielziel = state.spielziel;
+  /** #563: In der moderierten Runde wird nichts übertragen, auch nicht anonym */
+  const runde = state.moderierteRunde;
   const wahlUeberHuerde = state.wahlUeberHuerde ?? (wahlergebnis >= threshold);
   const top3 = berechneTop3Gesetze(state);
   const topPf = berechneTopPolitikfeld(state);
@@ -154,7 +157,7 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
   ]);
 
   const sendStatsOnce = useCallback(async () => {
-    if (submittedRef.current) return true;
+    if (runde || submittedRef.current) return true;
     submittedRef.current = true;
     try {
       const result = await postGameStats({ ...buildPayload(), opt_in_community: optIn }, accessToken);
@@ -169,7 +172,7 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
       console.warn(e);
       return false;
     }
-  }, [accessToken, buildPayload, optIn, showToast, t]);
+  }, [accessToken, buildPayload, optIn, runde, showToast, t]);
 
   useEffect(() => {
     if (!optIn) return;
@@ -190,7 +193,7 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
   const handleNeuesSpiel = async () => {
     await sendStatsOnce();
     resetGame();
-    navigate('/setup');
+    navigate(runde ? rundenPfad(runde) : '/setup');
   };
 
   const handleNochmalPartei = async () => {
@@ -514,20 +517,24 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
         </div>
       )}
 
-      <div className={styles.noteRow}>
-        <input
-          id="stats-opt-in"
-          type="checkbox"
-          checked={optIn}
-          onChange={(e) => setOptIn(e.target.checked)}
-        />
-        <label htmlFor="stats-opt-in">
-          {t(
-            'game:auswertung.optIn',
-            'Ich möchte zu den anonymen Community-Statistiken beitragen. Es werden keine persönlichen Daten übertragen.',
-          )}
-        </label>
-      </div>
+      {runde ? (
+        <p className={styles.muted}>{t('game:moderierteRunde.keinUpload')}</p>
+      ) : (
+        <div className={styles.noteRow}>
+          <input
+            id="stats-opt-in"
+            type="checkbox"
+            checked={optIn}
+            onChange={(e) => setOptIn(e.target.checked)}
+          />
+          <label htmlFor="stats-opt-in">
+            {t(
+              'game:auswertung.optIn',
+              'Ich möchte zu den anonymen Community-Statistiken beitragen. Es werden keine persönlichen Daten übertragen.',
+            )}
+          </label>
+        </div>
+      )}
 
       {PLAYTEST_CONFIG.playtest_modus && (
         <div className={styles.feedbackHint}>
@@ -544,14 +551,16 @@ export function SpielauswertungScreen({ wahlergebnis, gewonnen, threshold, vorze
 
       <div className={styles.actions}>
         <button type="button" className={styles.btnPrimary} onClick={() => void handleNeuesSpiel()}>
-          {t('game:endScreen.neueLegislatur', 'Neues Spiel')}
+          {runde ? t('game:moderierteRunde.nochmal') : t('game:endScreen.neueLegislatur', 'Neues Spiel')}
         </button>
-        <button type="button" className={styles.btnSecondary} onClick={() => void handleNochmalPartei()}>
-          {t('game:auswertung.nochmalPartei', 'Nochmal als {{partei}}', {
-            partei: spielerPartei?.kuerzel ?? 'SDP',
-          })}
-        </button>
-        {isLoggedIn && (
+        {!runde && (
+          <button type="button" className={styles.btnSecondary} onClick={() => void handleNochmalPartei()}>
+            {t('game:auswertung.nochmalPartei', 'Nochmal als {{partei}}', {
+              partei: spielerPartei?.kuerzel ?? 'SDP',
+            })}
+          </button>
+        )}
+        {isLoggedIn && !runde && (
           <button type="button" className={styles.btnSecondary} onClick={() => void handleSaveAuswertung()}>
             {t('game:auswertung.save', 'Auswertung speichern')}
           </button>

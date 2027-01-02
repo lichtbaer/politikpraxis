@@ -24,6 +24,10 @@ export function LegalFooter() {
           ·
         </span>
         <Link to="/highscores">{t('highscores.pageTitle')}</Link>
+        <span className={styles.sep} aria-hidden="true">
+          ·
+        </span>
+        <Link to="/runde/neu">{t('nav.moderierteRunde')}</Link>
       </nav>
       <p className={styles.copy}>© 2025 Politikpraxis Projekt · Contributors</p>
     </footer>

@@ -162,87 +162,6 @@
   border-left: 3px solid var(--gold);
 }
 
-/* ─── Komplexitäts-Kacheln ─────────────────────────────────────────────────── */
-
-.complexityGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-}
-
-.complexityTile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 14px 12px;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
-  text-align: left;
-}
-
-.complexityTile:hover {
-  background: var(--bg3);
-  border-color: var(--border2);
-}
-
-.complexityTileSelected {
-  border-color: var(--gold);
-  background: var(--bg3);
-  box-shadow: 0 0 0 2px var(--gold);
-}
-
-/* SMA-332: Gesperrte Stufen — ausgegraut, nicht klickbar */
-.complexityTileLocked {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.complexityTileLocked:hover {
-  background: var(--bg2);
-  border-color: var(--border);
-}
-
-.complexityNum {
-  font-family: var(--sans);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--gold);
-  line-height: 1;
-}
-
-.complexityTitle {
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.2;
-}
-
-.complexityBullets {
-  font-family: var(--sans);
-  font-size: 11px;
-  color: var(--text3);
-  margin: 0;
-  padding-left: 14px;
-  line-height: 1.4;
-}
-
-.complexityBullets li {
-  margin-bottom: 2px;
-}
-
-.complexityThreshold {
-  font-family: var(--sans);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text2);
-  margin-top: auto;
-}
-
 /* ─── Theme Picker ─────────────────────────────────────────────────────────── */
 
 .themeGrid {
@@ -350,11 +269,37 @@
 }
 
 @media (max-width: 640px) {
-  .complexityGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .themeGrid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+/* ─── Moderierte Runde (#563) ─────────────────────────────────────────────── */
+
+.runde {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 14px;
+  color: var(--text2);
+  background: var(--bg3);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+}
+
+.fortsetzen {
+  margin-top: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg2);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.rundeTitel {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--text);
 }

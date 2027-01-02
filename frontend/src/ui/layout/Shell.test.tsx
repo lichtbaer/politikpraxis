@@ -9,6 +9,7 @@ vi.mock('../panels/LeftPanel', () => ({ LeftPanel: () => null }));
 vi.mock('../panels/CenterPanel', () => ({ CenterPanel: () => null }));
 vi.mock('../panels/RightPanel', () => ({ RightPanel: () => null }));
 vi.mock('../components/CharacterDetail/CharacterDetail', () => ({ CharacterDetail: () => null }));
+vi.mock('../components/HalbzeitStopp/HalbzeitStopp', () => ({ HalbzeitStopp: () => null }));
 vi.mock('../screens/WahlnachtScreen', () => ({ WahlnachtScreen: () => null }));
 vi.mock('../components/Toast/Toast', () => ({ Toast: () => null }));
 vi.mock('../components/GameTips/GameTips', () => ({ GameTips: () => null }));

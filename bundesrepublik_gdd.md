@@ -784,7 +784,7 @@ Ein blockiertes Gesetz ist kein Fehler — es ist der Beginn der Ebenenmechanik.
 
 ## 10. Didaktische Rahmung
 
-**Status: Karten der Schichten 1 und 2 umgesetzt (#560–#562), moderierte Runde, Glossar und Handreichung offen (#527).** Ausführlich in `docs/game-design/didaktik.md`.
+**Status: Karten der Schichten 1 und 2 sowie moderierte Runde umgesetzt (#560–#563), Glossar und Handreichung offen (#527).** Ausführlich in `docs/game-design/didaktik.md`.
 
 ### 10.1 Leitgedanke und Nutzergruppen
 

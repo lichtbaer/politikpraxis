@@ -23,6 +23,7 @@ import type {
 import type { MedienAkteurContent } from '../../data/defaults/medienAkteure';
 import type { MonatsDiff } from './monatszusammenfassung';
 import type { WirtschaftsState } from './wirtschaft';
+import type { ModerierteRundeState } from '../moderierteRunde';
 
 /** #462: Rechtsform einer EU-Route — Richtlinie (mit Umsetzungsfrist) oder Verordnung (unmittelbar) */
 export type EURechtsform = 'richtlinie' | 'verordnung';
@@ -372,6 +373,8 @@ export interface GameState {
 
   /** Seed für den deterministischen PRNG (Mulberry32). Einmalig bei Spielstart gesetzt. */
   rngSeed: number;
+  /** #563: Einstellungen der moderierten Runde; fehlt in normalen Partien. */
+  moderierteRunde?: ModerierteRundeState;
   /**
    * #244: Content-Version (`GET /api/content/version`), mit der das Spiel begonnen
    * wurde — `'offline'` beim gebündelten Fallback-Content. Einmalig bei Spielstart

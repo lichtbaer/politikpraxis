@@ -245,7 +245,8 @@
   },
   "nav": {
     "legalFooter": "Rechtliches",
-    "back": "← Zurück"
+    "back": "← Zurück",
+    "moderierteRunde": "Für Unterricht und Workshop"
   },
   "offline": {
     "banner": "Offline-Modus: Server nicht erreichbar — vereinfachter Spielinhalt, Spielstände werden nur lokal gespeichert.",

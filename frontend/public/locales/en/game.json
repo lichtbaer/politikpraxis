@@ -3640,7 +3640,8 @@
           "What tipped the balance for you?",
           "Who benefited from this, and who lost out?",
           "Would you decide the same way today? Why?"
-        ]
+        ],
+        "leer": "There were no events in this game that required a decision from you."
       },
       "realitaet": {
         "titel": "In the game, in reality",
@@ -3648,11 +3649,13 @@
         "imSpiel": "In the game",
         "inEcht": "In reality",
         "quelle": "Source (German): {{name}}",
-        "neuerTab": "opens in a new tab"
+        "neuerTab": "opens in a new tab",
+        "leer": "None of the mechanics we compare with reality came up in this game."
       },
       "sichten": {
         "titel": "One law, many views",
-        "frage": "Which voice convinces you, and which one is missing?"
+        "frage": "Which voice convinces you, and which one is missing?",
+        "leer": "No law with recorded voices was passed in this game."
       }
     },
     "moment": {
@@ -3782,6 +3785,55 @@
         "imSpiel": "You need a fixed percentage to clear the election threshold.",
         "inEcht": "No such figure exists. The chancellor is whoever a majority of Bundestag members elects, and that usually takes a coalition."
       }
+    }
+  },
+  "moderierteRunde": {
+    "titel": "Moderated session",
+    "festgelegt": "Set for everyone: level {{stufe}} ({{name}}), random start {{start}}.",
+    "festgelegtHalbzeit": "After month 24 the game stops for a discussion.",
+    "keinUpload": "In this session, no results are sent to highscores or statistics.",
+    "fortsetzen": "Continue your game (month {{monat}})",
+    "ungueltigTitel": "This link is incomplete",
+    "ungueltigText": "The session settings are missing or invalid. Please ask the person running the session for the full link.",
+    "nochmal": "Play this session again",
+    "drucken": "Print or save as PDF",
+    "druckenHinweis": "Contains all five cards and your notes.",
+    "druckTitel": "Bundesrepublik: Debriefing",
+    "druckStufe": "Level {{stufe}}, random start {{start}}",
+    "druckWahl": "Election result {{prozent}}%",
+    "druckEnde": "Government ended in month {{monat}}",
+    "halbzeit": {
+      "titel": "Halftime",
+      "text": "Month 24 is over and the game is paused. Wait for your group before you continue.",
+      "bisher": "What has happened so far",
+      "besprechen": "To discuss",
+      "fragen": [
+        "What did you want to achieve by now, and what came of it?",
+        "Where did you give in, where did you not, and why?",
+        "What do you plan for the second half?"
+      ],
+      "weiter": "Continue playing"
+    },
+    "erstellen": {
+      "intro": "For classes, workshops and seminars: set up the session here and share the link. The link contains all settings. Your group needs no account and does not have to configure anything.",
+      "halbzeitTitel": "Halftime",
+      "halbzeitLabel": "Stop after month 24 for a group discussion",
+      "startLabel": "Random start",
+      "startHinweis": "The same number gives everyone the same random start. Games still develop differently as soon as decisions differ.",
+      "neuerStart": "New number",
+      "startFehlt": "Please enter a number from 1 upwards",
+      "linkLabel": "Link for the group",
+      "kopieren": "Copy link",
+      "kopiert": "Link copied.",
+      "kopierenFehler": "Copying failed. Select the link and copy it manually.",
+      "testen": "Try the session yourself (opens in a new tab)",
+      "ablaufTitel": "What is different in a session",
+      "ablauf": [
+        "After the game, all five debriefing cards always appear, before the score.",
+        "The cards can be printed or saved as a PDF together with your own notes.",
+        "No results are sent to highscores or statistics.",
+        "Everyone chooses their own name, form of address and, from level 2, their party."
+      ]
     }
   }
 }

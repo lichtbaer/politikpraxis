@@ -3,6 +3,9 @@ import { logger } from '../utils/logger';
 import i18n from '../i18n';
 import type { GameState, ContentBundle, GameEvent, EventChoice, SpeedLevel, RouteType, EURechtsform, ViewName, SpielerParteiState, KoalitionspartnerParteiId } from '../core/types';
 import { createInitialState } from '../core/state';
+import { seedRng } from '../core/rng';
+import { beendeHalbzeitStopp, mitRunde, pruefeHalbzeitStopp, type ModerierteRunde } from '../core/moderierteRunde';
+import { merkeRunde } from '../services/rundenSession';
 import { ELECTION_THRESHOLDS_BY_COMPLEXITY, DEFAULT_ELECTION_THRESHOLD } from '../core/constants';
 import { tick, addLog } from '../core/engine';
 import { getFastForwardStopReason } from '../core/fastForward';
@@ -119,6 +122,10 @@ interface GameStore {
   spielerPartei: SpielerParteiState | null;
   /** #283: Vom Spieler gewählte Koalitionskonstellation im Onboarding (Stufe 3+), sonst automatisch */
   koalitionspartnerOverride: KoalitionspartnerParteiId | null;
+  /** #563: Moderierte Runde für das nächste `init()`; laufende Partien lesen `state.moderierteRunde` */
+  runde: ModerierteRunde | null;
+  setRunde: (runde: ModerierteRunde | null) => void;
+  doHalbzeitWeiter: () => void;
   /** Cloud-Spielstand-UUID (game_saves.id), z. B. für POST /api/game/{id}/agenda */
   cloudSaveId: string | null;
   setCloudSaveId: (id: string | null) => void;
@@ -223,10 +230,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
   ausrichtungApplied: false,
   spielerPartei: null,
   koalitionspartnerOverride: null,
+  runde: null,
   cloudSaveId: null,
 
   init: (content?: ContentBundle) => {
-    const { ausrichtung, ausrichtungApplied, complexity, spielerPartei, playerName, kanzlerGeschlecht, koalitionspartnerOverride } = get();
+    const { ausrichtung, ausrichtungApplied, complexity, spielerPartei, playerName, kanzlerGeschlecht, koalitionspartnerOverride, runde } = get();
     const c = content ?? getContentBundle();
     const spielerParteiState =
       spielerPartei ??
@@ -235,6 +243,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
         return p ? { id: p.id, kuerzel: p.kuerzel, farbe: p.farbe, name: p.name } : undefined;
       })();
     const kanzlerName = playerName.trim() || undefined;
+    // Schon die Auswahl des Ereignis-Pools würfelt
+    if (runde) seedRng(runde.start);
     let initial = createInitialState(
       c,
       complexity,
@@ -244,6 +254,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       kanzlerGeschlecht,
       koalitionspartnerOverride ?? undefined,
     );
+    if (runde) initial = mitRunde(initial, runde);
     if (!ausrichtungApplied && (ausrichtung.wirtschaft !== 0 || ausrichtung.gesellschaft !== 0 || ausrichtung.staat !== 0)) {
       initial = applyAusrichtung(initial, ausrichtung);
       set({ ausrichtungApplied: true });
@@ -279,6 +290,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     // Fehlerzähler des Cloud-Autosaves gehört zum alten Spiel; sonst bleibt ein
     // Spieler nach 3 Fehlern für die restliche Sitzung ohne Cloud-Save.
     resetAutosaveFailures();
+    get().setRunde(null);
     set({
       phase: 'onboarding',
       state: createInitialState(content, get().complexity),
@@ -290,6 +302,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   setCloudSaveId: (cloudSaveId) => set({ cloudSaveId }),
+
+  setRunde: (runde) => {
+    merkeRunde(runde);
+    set({ runde });
+  },
+
+  doHalbzeitWeiter: () => set((prev) => ({ state: beendeHalbzeitStopp(prev.state) })),
 
   setPlayerName: (playerName) => set({ playerName }),
 
@@ -327,6 +346,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
         }
       }
     }
+    const vorHalbzeit = nextState;
+    nextState = pruefeHalbzeitStopp(nextState);
+    const halbzeitStopp = nextState !== vorHalbzeit;
+    if (halbzeitStopp) {
+      useUIStore.getState().setFastForwardActive(false);
+      useUIStore.getState().setOpenMonatszusammenfassung(false);
+    }
     set({ state: nextState });
     // Notify player when an engine system crashed during tick
     const engineFehler = (nextState.engineDiagnostics ?? []).filter(d => d.month === nextState.month);
@@ -344,6 +370,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (
       phase === 'playing' &&
       !nextState.gameOver &&
+      !halbzeitStopp &&
       nextState.month > prevMonth &&
       diff &&
       useUIStore.getState().playerSettings.monatszusammenfassung
@@ -867,6 +894,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         cloudSaveId: save.cloudSaveId ?? null,
         phase: 'playing',
       });
+      get().setRunde(state.moderierteRunde ?? null);
       warneBeiContentVersionAbweichung(state.contentVersion);
     } catch {
       logger.warn('Ungültiger Spielstand – Laden abgebrochen (loadSaveFromFile)');

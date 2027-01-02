@@ -1,7 +1,7 @@
 # Didaktische Rahmung
 
-**Status: Schicht 1 und die Karten der Schicht 2 sind umgesetzt (#560, #561, #562). Offen sind die moderierte Runde
-(#563), der Ausbau des Glossars (#564) und die Handreichung (#565).** Übergeordnetes Issue:
+**Status: Schicht 1, die Karten der Schicht 2 und die moderierte Runde sind umgesetzt (#560 bis #563). Offen sind der
+Ausbau des Glossars (#564) und die Handreichung (#565).** Übergeordnetes Issue:
 [#527](https://github.com/lichtbaer/politikpraxis/issues/527). Kurzfassung in `bundesrepublik_gdd.md`, Kapitel 10.
 
 ---
@@ -121,6 +121,22 @@ In der moderierten Runde erscheinen alle fünf in der Reihenfolge Legislatur, En
 - Karten ohne Inhalt entfallen, zum Beispiel „Ein Gesetz, viele Sichten“ ohne beschlossenes Gesetz.
 - „Künftig immer alle Karten zeigen“ steht auf der letzten Karte, weil das Spiel keinen eigenen Einstellungsbildschirm
   hat. Dann gilt die Reihenfolge der moderierten Runde.
+
+**Moderierte Runde (#563):**
+
+- `/runde/neu` stellt den Link zusammen (Verweis „Für Unterricht und Workshop“ in der Fußzeile). Der Link hat die Form
+  `/runde?stufe=2&start=4711&halbzeit=1`. Ein unvollständiger Link startet keine normale Partie, sondern zeigt einen Hinweis.
+- Gleicher Link und gleiche Entscheidungen ergeben dieselbe Partie. Sobald sich Entscheidungen unterscheiden, laufen die
+  Partien auseinander. Name, Anrede und ab Stufe 2 die Partei wählen die Teilnehmenden selbst.
+- Der Halbzeit-Stopp zeigt nach Monat 24 die bisherigen Schlüsselmomente und drei offene Fragen. Weiter geht es per Knopf;
+  das Spiel kann nicht prüfen, ob die Gruppe so weit ist.
+- Alle fünf Karten erscheinen immer, auch ohne Inhalt, damit die Gruppe dieselben Karten vor sich hat. „Überspringen“ entfällt.
+- Der Ausdruck enthält Karten und Notizen, aber nicht die Note, weil die Karten vor den Punkten stehen.
+- Es geht keine Spielstatistik an den Server, auch nicht anonym. Eingeloggte speichern ihren Spielstand weiter in der Cloud.
+- Die Einstellungen stehen im Spielstand (`moderierteRunde`) und im `sessionStorage`. Nach einem Neuladen führt das Spiel
+  zur Runde zurück und bietet die begonnene Partie an.
+- Code: `core/moderierteRunde.ts`, `ui/screens/RundeErstellen.tsx`, `ui/components/HalbzeitStopp/`,
+  `ui/components/Nachbesprechung/RundenDruck.tsx`.
 
 ---
 

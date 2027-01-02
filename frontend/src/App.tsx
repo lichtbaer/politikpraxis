@@ -20,6 +20,9 @@ const StatistikenPage = lazy(() =>
 const HighscoresPage = lazy(() =>
   import('./ui/screens/HighscoresPage').then((m) => ({ default: m.HighscoresPage })),
 );
+const RundeErstellen = lazy(() =>
+  import('./ui/screens/RundeErstellen').then((m) => ({ default: m.RundeErstellen })),
+);
 const Datenschutz = lazy(() => import('./ui/screens/Datenschutz').then((m) => ({ default: m.Datenschutz })));
 const Impressum = lazy(() => import('./ui/screens/Impressum').then((m) => ({ default: m.Impressum })));
 const Kontakt = lazy(() => import('./ui/screens/Kontakt').then((m) => ({ default: m.Kontakt })));
@@ -60,6 +63,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<MainMenu />} />
           <Route path="/setup" element={<GameSetup />} />
+          <Route path="/runde" element={<GameSetup moderiert />} />
+          <Route path="/runde/neu" element={<RundeErstellen />} />
           <Route path="/game" element={<GameView />} />
           <Route path="/credits" element={<Credits />} />
           <Route path="/datenschutz" element={<Datenschutz />} />

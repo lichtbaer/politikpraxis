@@ -278,3 +278,23 @@ select:focus-visible {
     transition-delay: 0s !important;
   }
 }
+
+/* #563: Druckbogen der moderierten Runde. Nur solange er eingehängt ist (Klasse am body),
+ * ersetzt er beim Drucken die Seite. */
+.druckbogen {
+  display: none;
+}
+
+@media print {
+  body.druckansicht {
+    background: #fff;
+  }
+
+  body.druckansicht > :not(.druckbogen) {
+    display: none !important;
+  }
+
+  body.druckansicht > .druckbogen {
+    display: block;
+  }
+}

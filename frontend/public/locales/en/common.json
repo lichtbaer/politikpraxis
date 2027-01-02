@@ -245,7 +245,8 @@
   },
   "nav": {
     "legalFooter": "Legal",
-    "back": "← Back"
+    "back": "← Back",
+    "moderierteRunde": "For classes and workshops"
   },
   "offline": {
     "banner": "Offline mode: server unreachable — simplified game content, saves are stored locally only.",
